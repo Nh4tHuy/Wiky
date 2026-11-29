@@ -10,7 +10,7 @@
     <!-- Google Fonts: Quicksand & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -18,7 +18,8 @@
     <meta name="robots" content="noindex, nofollow"/>
 
     <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        var __t = localStorage.theme || localStorage.getItem('wiky-theme');
+        if (__t ? __t === 'dark' : !window.matchMedia('(prefers-color-scheme: light)').matches) {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');
@@ -26,204 +27,74 @@
 
         tailwind.config = {
             darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { 
-                        sans: ['"Quicksand"', '"Plus Jakarta Sans"', 'sans-serif'] 
-                    },
-                    colors: {
-                        pastel: {
-                            50: '#f0f7ff',
-                            100: '#e0effe',
-                            200: '#bae0fd',
-                            300: '#7cc8fc',
-                            400: '#38acf8',
-                            500: '#0284c7', // Xanh giáo dục tươi sáng
-                            600: '#0369a1',
-                            700: '#075985',
-                            800: '#0c4a6e',
-                            900: '#082f49',
-                        },
-                        sunshine: {
-                            400: '#fbbf24',
-                            500: '#f59e0b',
-                        }
-                    },
-                    boxShadow: {
-                        'glass-sm': '0 4px 20px -2px rgba(2, 132, 199, 0.08), 0 2px 6px -1px rgba(2, 132, 199, 0.04)',
-                        'glass-md': '0 10px 30px -4px rgba(2, 132, 199, 0.12), 0 4px 12px -2px rgba(2, 132, 199, 0.06)',
-                        'glass-lg': '0 20px 45px -6px rgba(2, 132, 199, 0.2)',
-                        'glow': '0 0 20px rgba(2, 132, 199, 0.35)',
-                    }
+            theme: { extend: {
+                fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'] },
+                colors: { pastel: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#1d1d1f',600:'#000000',700:'#2c2c2e',800:'#1c1c1e',900:'#111113',950:'#000000'}, slate: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#1d1d1f',900:'#0f0f10',950:'#000000'}, sky: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, blue: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, indigo: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, purple: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, violet: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, cyan: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, teal: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, sunshine: {400:'#fbbf24',500:'#f59e0b'} },
+                boxShadow: {
+                    'glass-sm': '0 4px 20px -4px rgba(0,0,0,.15)',
+                    'glass-md': '0 10px 30px -6px rgba(0,0,0,.2)',
+                    'glass-lg': '0 20px 45px -8px rgba(0,0,0,.3)',
+                    'glow': '0 0 24px rgba(255,255,255,.25)'
                 }
-            }
+            } }
         }
     </script>
 
     <style>
-        body {
-            transition: background-color 0.4s ease, color 0.4s ease;
-        }
-
-        /* Glassmorphism Classes */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.82);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-        }
-        .dark .glass-panel {
-            background: rgba(12, 28, 48, 0.8);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(56, 172, 248, 0.2);
-        }
-
-        .glass-card {
-            background: rgba(255, 255, 255, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.95);
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .dark .glass-card {
-            background: rgba(15, 33, 58, 0.72);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(56, 172, 248, 0.18);
-        }
-        .glass-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(2, 132, 199, 0.45);
-            box-shadow: 0 14px 30px -6px rgba(2, 132, 199, 0.18);
-        }
-        .dark .glass-card:hover {
-            border-color: rgba(124, 200, 252, 0.4);
-            box-shadow: 0 14px 30px -6px rgba(2, 132, 199, 0.28);
-        }
-
-        .glass-table-row {
-            transition: background-color 0.18s ease;
-        }
-        .glass-table-row:hover {
-            background-color: rgba(2, 132, 199, 0.06);
-        }
-        .dark .glass-table-row:hover {
-            background-color: rgba(56, 172, 248, 0.14);
-        }
-
-        @keyframes cardFadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .card-animate {
-            animation: cardFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
-            will-change: transform, opacity;
-        }
-
-        @keyframes shimmerPulse {
-            0%, 100% { opacity: 0.45; }
-            50% { opacity: 0.9; }
-        }
-        .skeleton-shimmer {
-            animation: shimmerPulse 1.4s ease-in-out infinite;
-        }
-
-        .glass-pill {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-        }
-        .dark .glass-pill {
-            background: rgba(18, 41, 71, 0.7);
-            border: 1px solid rgba(56, 172, 248, 0.22);
-        }
-
-        /* Ambient floating shapes */
-        .floating-shapes {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            margin: 0; padding: 0;
-            pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
-        }
-        .floating-shapes li {
-            position: absolute; display: block; list-style: none;
-            width: 20px; height: 20px;
-            background: rgba(255, 255, 255, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.08);
-            animation: floatUp 24s linear infinite;
-            bottom: -150px; border-radius: 12px; backdrop-filter: blur(3px);
-            will-change: transform, opacity;
-        }
-        .dark .floating-shapes li {
-            background: rgba(56, 172, 248, 0.08);
-            border: 1px solid rgba(56, 172, 248, 0.2);
-        }
-        .floating-shapes li:nth-child(1) { left: 8%; width: 48px; height: 48px; animation-duration: 22s; border-radius: 50%; }
-        .floating-shapes li:nth-child(2) { left: 22%; width: 34px; height: 34px; animation-delay: 2s; animation-duration: 26s; }
-        .floating-shapes li:nth-child(3) { left: 45%; width: 56px; height: 56px; animation-delay: 4s; border-radius: 18px; }
-        .floating-shapes li:nth-child(4) { left: 68%; width: 30px; height: 30px; animation-duration: 18s; border-radius: 50%; }
-        .floating-shapes li:nth-child(5) { left: 82%; width: 42px; height: 42px; animation-delay: 3s; }
-        .floating-shapes li:nth-child(6) { left: 93%; width: 50px; height: 50px; animation-delay: 6s; border-radius: 50%; }
-
-        @keyframes floatUp {
-            0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.8; }
-            100% { transform: translate3d(0, -1150px, 0) rotate(420deg); opacity: 0; }
-        }
-
-        @keyframes floatOrb {
-            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-            50% { transform: translate3d(25px, -30px, 0) scale(1.06); }
-        }
-        .orb-ambient {
-            position: absolute; border-radius: 50%; filter: blur(65px); pointer-events: none;
-            animation: floatOrb 20s ease-in-out infinite alternate;
-        }
-
-        mark.search-highlight {
-            background-color: #fef08a;
-            color: #854d0e;
-            font-weight: 800;
-            padding: 1px 4px;
-            border-radius: 4px;
-        }
-        .dark mark.search-highlight {
-            background-color: #854d0e;
-            color: #fef08a;
-        }
-
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(2, 132, 199, 0.3); border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(2, 132, 199, 0.55); }
-        .dark ::-webkit-scrollbar-thumb { background: rgba(56, 172, 248, 0.3); }
-
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        .spin { animation: spin 1s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-        #toastContainer {
-            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-            z-index: 100; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 8px;
-        }
-        .toast-msg {
-            background: rgba(15, 23, 42, 0.94); color: white; padding: 10px 20px; border-radius: 99px;
-            font-size: 13px; font-weight: 700; box-shadow: 0 10px 25px -3px rgba(0,0,0,0.25);
-            animation: toastIn 0.25s forwards, toastOut 0.25s 2.7s forwards;
-            display: flex; align-items: center; gap: 8px; backdrop-filter: blur(8px);
-        }
-        @keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
-    </style>
+:root{--w:0,0,0;--ink:#1d1d1f;--bg:#f5f5f7;--line:rgba(0,0,0,.1);--glass:rgba(255,255,255,.74);--glass2:rgba(255,255,255,.94);--shadow:0 14px 40px -18px rgba(0,0,0,.25);--ease:cubic-bezier(.32,.72,0,1)}
+.dark{--w:255,255,255;--ink:#f5f5f7;--bg:#000;--line:rgba(255,255,255,.12);--glass:rgba(22,22,24,.62);--glass2:rgba(24,24,26,.92);--shadow:0 20px 50px -20px rgba(0,0,0,.85)}
+html body{background:var(--bg)!important;background-image:none!important;font-family:'Be Vietnam Pro',-apple-system,'SF Pro Display',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .4s,color .4s}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 50% -5%,rgba(var(--w),.12),transparent 70%),linear-gradient(rgba(var(--w),.04) 1px,transparent 1px) 0 0/72px 72px,linear-gradient(90deg,rgba(var(--w),.04) 1px,transparent 1px) 0 0/72px 72px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%)}
+.font-extrabold,.font-black,.font-bold{font-weight:600!important}
+h1,h2,h3{letter-spacing:-.025em}
+.glass-panel{background:linear-gradient(160deg,rgba(var(--w),.06),rgba(var(--w),.01) 55%),var(--glass);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(var(--w),.1)}
+.glass-card{background:linear-gradient(160deg,rgba(var(--w),.06),rgba(var(--w),.01) 55%),var(--glass);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(var(--w),.1);transition:transform .5s var(--ease),border-color .4s,box-shadow .4s}
+.glass-card:hover{transform:translateY(-4px);border-color:rgba(var(--w),.3);box-shadow:var(--shadow),inset 0 1px 0 rgba(var(--w),.16)}
+.glass-card:active{transform:scale(.985);transition-duration:.1s}
+.glass-pill{background:rgba(var(--w),.05);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);transition:background .3s,transform .35s var(--ease),border-color .3s}
+.glass-pill:hover{background:rgba(var(--w),.1)}
+button:active,.glass-pill:active{transition-duration:.1s}
+.glass-table-row{transition:background-color .25s}
+.glass-table-row:hover{background-color:rgba(var(--w),.06)}
+@keyframes cardFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card-animate{animation:cardFadeIn .5s var(--ease) both;will-change:transform,opacity}
+@keyframes shimmerPulse{0%,100%{opacity:.4}50%{opacity:.85}}
+.skeleton-shimmer{animation:shimmerPulse 1.6s ease-in-out infinite}
+.floating-shapes{position:fixed;inset:0;margin:0;padding:0;pointer-events:none;z-index:1;overflow:hidden}
+.floating-shapes li{position:absolute;display:block;list-style:none;width:20px;height:20px;background:rgba(var(--w),.04);border:1px solid rgba(var(--w),.1);animation:floatUp 28s linear infinite;bottom:-150px;border-radius:12px;will-change:transform,opacity}
+.floating-shapes li:nth-child(1){left:8%;width:48px;height:48px;animation-duration:26s;border-radius:50%}
+.floating-shapes li:nth-child(2){left:22%;width:34px;height:34px;animation-delay:2s;animation-duration:30s}
+.floating-shapes li:nth-child(3){left:45%;width:56px;height:56px;animation-delay:4s;border-radius:18px}
+.floating-shapes li:nth-child(4){left:68%;width:30px;height:30px;animation-duration:22s;border-radius:50%}
+.floating-shapes li:nth-child(5){left:82%;width:42px;height:42px;animation-delay:3s}
+.floating-shapes li:nth-child(6){left:93%;width:50px;height:50px;animation-delay:6s;border-radius:50%}
+@keyframes floatUp{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(0,-1150px,0) rotate(300deg);opacity:0}}
+@keyframes floatOrb{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(25px,-30px,0) scale(1.06)}}
+.orb-ambient{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;background:rgba(var(--w),.07)!important;animation:floatOrb 24s ease-in-out infinite alternate}
+@keyframes radarPing{0%{transform:scale(.95);opacity:.8}50%{transform:scale(1.15);opacity:.3}100%{transform:scale(.95);opacity:.8}}
+.radar-pulse{animation:radarPing 2.4s infinite ease-in-out}
+mark.search-highlight{background:var(--ink);color:var(--bg);font-weight:600;padding:1px 5px;border-radius:5px}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(var(--w),.25);border-radius:99px}::-webkit-scrollbar-thumb:hover{background:rgba(var(--w),.45)}
+.hide-scrollbar::-webkit-scrollbar{display:none}.hide-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.line-clamp-1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#toastContainer{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.toast-msg{background:var(--glass2);color:var(--ink);border:1px solid var(--line);padding:10px 20px;border-radius:99px;font-size:13px;font-weight:500;box-shadow:var(--shadow);animation:toastIn .45s var(--ease) forwards,toastOut .25s 2.7s forwards;display:flex;align-items:center;gap:8px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+/* nút chính: đen ở giao diện sáng, trắng ở giao diện tối */
+html.dark .bg-pastel-500,html.dark .bg-pastel-500 *{background-color:#fff;color:#000!important}
+html.dark .bg-pastel-500 *{background-color:transparent}
+html.dark .hover\:bg-pastel-600:hover{background-color:#e5e5ea!important}
+html.dark [class*="from-pastel-600"]{background-image:linear-gradient(135deg,#fff,#aeaeb2)!important;color:#000!important}
+html.dark [class*="from-pastel-600"] *{color:#000!important}
+html.dark .text-pastel-500:not([class*="dark:text-"]),html.dark .text-pastel-600:not([class*="dark:text-"]),html.dark .text-pastel-700:not([class*="dark:text-"]),html.dark .text-pastel-800:not([class*="dark:text-"]){color:#f5f5f7}
+html.dark .bg-pastel-100:not([class*="dark:bg-"]),html.dark .bg-pastel-50:not([class*="dark:bg-"]){background-color:rgba(255,255,255,.08)}
+@media (prefers-reduced-transparency:reduce){.glass-panel,.glass-card,.glass-pill,.toast-msg{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body class="antialiased min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e6f4fe] to-[#ddf0fd] dark:from-[#051324] dark:via-[#091e38] dark:to-[#08182d] text-slate-800 dark:text-slate-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-pastel-200 selection:text-pastel-900">
 
@@ -684,6 +555,7 @@
         document.getElementById('themeToggle').addEventListener('click', () => {
             document.documentElement.classList.toggle('dark');
             localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            try { localStorage.setItem('wiky-theme', localStorage.theme); } catch (e) {}
         });
 
         function showToast(message, isError = false) {
