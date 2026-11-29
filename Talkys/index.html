@@ -1,66 +1,75 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="dark">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Talkys - Trợ Lý Tạo Giọng Đọc AI</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>tailwind.config={darkMode:'class'}</script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@0.469.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <style>
-:root{--ink:#0f172a;--soft:#52627a;--blue:#1558C9;--blue2:#2563eb;--line:rgba(21,88,201,.16);--glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.9);--field:rgba(255,255,255,.92);--tint:rgba(21,88,201,.08);--shadow:0 14px 34px -16px rgba(21,88,201,.3)}
-.dark{--ink:#eaf1ff;--soft:#9db1d3;--blue:#60a5fa;--blue2:#3b82f6;--line:rgba(96,165,250,.22);--glass:rgba(10,18,38,.72);--glass2:rgba(12,22,46,.9);--field:rgba(8,15,32,.85);--tint:rgba(96,165,250,.12);--shadow:0 14px 34px -14px rgba(0,0,0,.7);color-scheme:dark}
+:root{--w:0,0,0;--ink:#1d1d1f;--soft:#6e6e73;--blue:#1d1d1f;--blue2:#1d1d1f;--bg:#f5f5f7;--pri:#1d1d1f;--on:#fff;--line:rgba(0,0,0,.1);--glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.92);--field:rgba(255,255,255,.9);--tint:rgba(0,0,0,.045);--shadow:0 14px 40px -18px rgba(0,0,0,.25);--ease:cubic-bezier(.32,.72,0,1);--ibg:linear-gradient(150deg,#fff,#d8d8de)}
+.dark{--w:255,255,255;--ink:#f5f5f7;--soft:#8e8e93;--blue:#f5f5f7;--blue2:#f5f5f7;--bg:#000;--pri:#fff;--on:#000;--line:rgba(255,255,255,.12);--glass:rgba(22,22,24,.62);--glass2:rgba(24,24,26,.9);--field:rgba(255,255,255,.05);--tint:rgba(255,255,255,.06);--shadow:0 20px 50px -20px rgba(0,0,0,.8);--ibg:linear-gradient(150deg,#48484c,#141416 70%);color-scheme:dark}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #sidebar>div:last-child,#main-scroll-container{overscroll-behavior:contain}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;color:var(--ink);background:linear-gradient(135deg,#eef4ff 0%,#e3f1fd 55%,#f6faff 100%) fixed}
-.dark body{background:linear-gradient(135deg,#050a18,#0a1633 60%,#050a18) fixed}
-.t-soft{color:var(--soft)}.t-blue{color:var(--blue)}.t-ink{color:var(--ink)}
-.glass-bar{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-.glass-panel{background:var(--glass);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-right:1px solid var(--line)}
-.glass-card,.glass-modal{background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:var(--shadow)}
-.glass-modal{background:var(--glass2)}
+body{font:400 15px/1.55 'Be Vietnam Pro',-apple-system,'SF Pro Display',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 50% -5%,rgba(var(--w),.14),transparent 70%),linear-gradient(rgba(var(--w),.045) 1px,transparent 1px) 0 0/72px 72px,linear-gradient(90deg,rgba(var(--w),.045) 1px,transparent 1px) 0 0/72px 72px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%)}
+.t-soft{color:var(--soft)}.t-blue{color:var(--ink)}.t-ink{color:var(--ink)}
+.glass-bar{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--line)}
+.glass-panel{background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);border-right:1px solid var(--line)}
+.glass-card,.glass-modal{background:linear-gradient(160deg,rgba(var(--w),.07),rgba(var(--w),.015) 55%),var(--glass);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--line);box-shadow:var(--shadow),inset 0 1px 0 rgba(var(--w),.12);border-radius:24px!important}
+.glass-modal{background:var(--glass2);animation:pop .6s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}}
 .glass-tile,.glass-inset{background:var(--tint);border:1px solid var(--line)}
-.field{color:var(--ink);background:var(--field);border:1px solid var(--line);min-height:2.75rem;font-size:.92rem;transition:border-color .2s,box-shadow .2s}
+.glass-tile{border-radius:20px!important}
+.field{color:var(--ink);background:var(--field);border:1px solid var(--line);min-height:2.75rem;font-size:.92rem;transition:border-color .3s,box-shadow .3s}
 .field::placeholder{color:var(--soft);opacity:.7}
-.field:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
-.dark select option{background:#0c162e;color:#eaf1ff}
-button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid rgba(37,99,235,.55);outline-offset:2px}
-.btn,.btn-soft,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:2.75rem;padding:0 1.25rem;border-radius:9999px;font-weight:600;font-size:.9rem;white-space:nowrap;transition:filter .2s,background .2s,border-color .2s}
-.btn{color:#fff;background:linear-gradient(135deg,#1558C9,#2563eb);box-shadow:0 8px 18px -8px rgba(21,88,201,.6)}
-.btn:hover:not(:disabled){filter:brightness(1.08)}
-.btn-soft{color:var(--blue);background:var(--tint);border:1px solid var(--line)}
-.btn-soft:hover:not(:disabled){background:rgba(21,88,201,.14)}
+.field:focus{outline:none;border-color:rgba(var(--w),.5);box-shadow:0 0 0 4px rgba(var(--w),.1)}
+.dark select option{background:#1c1c1e;color:#f5f5f7}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn,.btn-soft,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:2.75rem;padding:0 1.35rem;border-radius:9999px;font-weight:500;font-size:.9rem;white-space:nowrap;transition:transform .35s var(--ease),background .3s,box-shadow .3s,border-color .3s}
+.btn:active:not(:disabled),.btn-soft:active:not(:disabled),.btn-ghost:active:not(:disabled),.icon-btn:active,.chip:active,.tab-btn:active{transform:scale(.95);transition-duration:.1s}
+.btn{color:var(--on);background:var(--pri);box-shadow:0 6px 24px rgba(var(--w),.12),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn:hover:not(:disabled){box-shadow:0 8px 34px rgba(var(--w),.22),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn-soft{color:var(--ink);background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.2)}
+.btn-soft:hover:not(:disabled){background:rgba(var(--w),.1)}
 .btn-ghost{color:var(--soft)}.btn-ghost:hover{background:var(--tint);color:var(--ink)}
 .btn svg,.btn-soft svg,.btn-ghost svg{width:18px;height:18px}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:9999px;color:var(--soft);background:var(--tint);border:1px solid var(--line);transition:background .2s,color .2s}
-.icon-btn:hover{color:var(--blue);background:rgba(21,88,201,.14)}.icon-btn svg{width:18px;height:18px}
-.icon-btn.is-ok{color:#059669;border-color:rgba(5,150,105,.4);background:rgba(16,185,129,.12)}
-.icon-btn.is-warn{color:#d97706;border-color:rgba(217,119,6,.45);background:rgba(245,158,11,.12)}
-.tab-btn{display:flex;align-items:center;justify-content:center;gap:.45rem;height:2.6rem;border-radius:9999px;font-weight:600;font-size:.9rem;color:var(--soft);transition:all .2s}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:9999px;color:var(--soft);background:var(--tint);border:1px solid var(--line);transition:transform .35s var(--ease),background .3s,color .3s}
+.icon-btn:hover{color:var(--ink);background:rgba(var(--w),.12)}.icon-btn svg{width:18px;height:18px}
+.icon-btn.is-ok{color:#30d158;border-color:rgba(48,209,88,.4);background:rgba(48,209,88,.12)}
+.icon-btn.is-warn{color:#ff9f0a;border-color:rgba(255,159,10,.45);background:rgba(255,159,10,.12)}
+.tab-btn{display:flex;align-items:center;justify-content:center;gap:.45rem;height:2.6rem;border-radius:9999px;font-weight:500;font-size:.9rem;color:var(--soft);transition:transform .35s var(--ease),background .3s,color .3s}
 .tab-btn:hover{color:var(--ink)}
-.tab-btn.active{color:#fff;background:linear-gradient(135deg,#1558C9,#2563eb);box-shadow:0 8px 18px -8px rgba(21,88,201,.6)}
+.tab-btn.active{color:var(--on);background:var(--pri);box-shadow:0 6px 24px rgba(var(--w),.14)}
 .seg{display:inline-flex;padding:3px;border-radius:9999px;background:var(--tint);border:1px solid var(--line)}
-.seg button{height:2.2rem;padding:0 .95rem;border-radius:9999px;font-size:.84rem;font-weight:600;color:var(--soft);transition:all .2s}
-.seg button.on{color:#fff;background:linear-gradient(135deg,#1558C9,#2563eb)}
-.chip{height:2rem;padding:0 .8rem;border-radius:9999px;font-size:.8rem;font-weight:600;color:var(--blue);background:var(--tint);border:1px solid var(--line);transition:background .2s}
-.chip:hover,.chip.on{background:rgba(21,88,201,.16)}
-.chip.on{border-color:var(--blue2)}
-.note{border-left:3px solid var(--blue2);background:var(--tint);border-radius:.6rem;padding:.6rem .8rem}
+.seg button{height:2.2rem;padding:0 .95rem;border-radius:9999px;font-size:.84rem;font-weight:500;color:var(--soft);transition:background .3s,color .3s}
+.seg button.on{color:var(--on);background:var(--pri)}
+.chip{height:2rem;padding:0 .8rem;border-radius:9999px;font-size:.8rem;font-weight:500;color:var(--ink);background:var(--tint);border:1px solid var(--line);transition:background .3s,border-color .3s,transform .35s var(--ease)}
+.chip:hover{background:rgba(var(--w),.12)}
+.chip.on{border-color:var(--ink);background:rgba(var(--w),.14)}
+.note{border-left:2px solid rgba(var(--w),.5);background:var(--tint);border-radius:.7rem;padding:.6rem .8rem}
+.ibox{background:var(--pri)!important;color:var(--on)!important;box-shadow:0 4px 18px rgba(var(--w),.25)}
+.badge-pri{background:var(--pri);color:var(--on)}
+main h2.t-ink{font-size:clamp(28px,4vw,44px);font-weight:600;letter-spacing:-.035em;line-height:1.1;background:linear-gradient(180deg,var(--ink) 40%,var(--soft));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+#current-year{font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent}
-input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:9999px;background:var(--line)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:#fff;border:3px solid var(--blue2);box-shadow:0 2px 6px rgba(21,88,201,.35)}
-input[type=range]::-moz-range-track{height:5px;border-radius:9999px;background:var(--line)}
-input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--blue2)}
-::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(21,88,201,.35);border-radius:9999px}
-.toast{display:flex;align-items:center;gap:.6rem;padding:.6rem 1.1rem;border-radius:9999px;font-size:.84rem;font-weight:600;color:var(--ink);background:var(--glass2);border:1px solid var(--line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:opacity .3s}
-.toast::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--blue2)}
-.toast.success::before{background:#10b981}.toast.error::before{background:#f43f5e}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9999px;background:rgba(var(--w),.18)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.45);transition:transform .25s var(--ease)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+input[type=range]::-moz-range-track{height:4px;border-radius:9999px;background:rgba(var(--w),.18)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(var(--w),.25);border-radius:9999px}
+.toast{display:flex;align-items:center;gap:.6rem;padding:.65rem 1.1rem;border-radius:9999px;font-size:.84rem;font-weight:500;color:var(--ink);background:var(--glass2);border:1px solid var(--line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);transition:opacity .3s}
+.toast::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--ink)}
+.toast.success::before{background:#30d158}.toast.error::before{background:#ff453a}
 .key-row{display:flex;gap:.5rem}
 @media (max-width:767px){.glass-panel{background:var(--glass2)}}
 @media (max-width:640px),(pointer:coarse){.glass-bar,.glass-panel,.glass-card{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){.glass-bar,.glass-panel,.glass-card,.glass-modal,.toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -68,8 +77,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 <header class="glass-bar px-4 sm:px-6 py-3 flex items-center justify-between z-30 shrink-0">
   <div class="flex items-center gap-3">
     <button onclick="toggleSidebar()" class="icon-btn md:hidden" title="Cài đặt giọng"><i data-lucide="sliders-horizontal"></i></button>
-    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg,#1558C9,#2563eb)"><i data-lucide="mic" class="w-5 h-5"></i></div>
-    <h1 class="font-extrabold text-lg tracking-tight t-ink">Talkys AI - Wiky</h1>
+    <div class="w-10 h-10 rounded-xl flex items-center justify-center ibox"><i data-lucide="mic" class="w-5 h-5"></i></div>
+    <h1 class="font-semibold text-lg tracking-tight t-ink">Talkys AI - Wiky</h1>
   </div>
   <div class="flex items-center gap-2">
     <button onclick="toggleDarkMode()" class="icon-btn" title="Giao diện sáng/tối"><i data-lucide="moon" id="dark-mode-icon"></i></button>
@@ -81,7 +90,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <aside id="sidebar" class="w-80 md:w-[22rem] glass-panel flex flex-col shrink-0 transition-transform duration-200 absolute md:relative z-20 h-full -translate-x-full md:translate-x-0">
     <div class="p-4 grid grid-cols-2 gap-2 shrink-0" style="border-bottom:1px solid var(--line)">
       <button onclick="setActiveTab('generator')" id="nav-generator" class="tab-btn active"><i data-lucide="wand-2" class="w-4 h-4"></i>Soạn Thảo</button>
-      <button onclick="setActiveTab('history')" id="nav-history" class="tab-btn"><i data-lucide="history" class="w-4 h-4"></i>Lịch Sử <span id="history-badge" class="hidden px-1.5 rounded-full text-[11px] bg-blue-600 text-white">0</span></button>
+      <button onclick="setActiveTab('history')" id="nav-history" class="tab-btn"><i data-lucide="history" class="w-4 h-4"></i>Lịch Sử <span id="history-badge" class="hidden px-1.5 rounded-full text-[11px] badge-pri">0</span></button>
     </div>
     <div class="flex-1 overflow-y-auto p-4 space-y-4">
       <div class="glass-tile p-4 rounded-2xl space-y-4">
@@ -109,7 +118,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       </div>
     </div>
   </aside>
-  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/30 z-10 hidden md:hidden"></div>
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-10 hidden md:hidden"></div>
   <main class="flex-1 min-w-0 h-full overflow-y-auto p-4 md:p-8 relative z-10" id="main-scroll-container">
     <div class="max-w-3xl mx-auto space-y-5">
       <div class="text-center pt-2 pb-1 space-y-1.5">
@@ -122,20 +131,20 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   </main>
 </div>
 <!-- POPUP NHẬP GEMINI API KEY MODAL -->
-    <div id="api-modal" class="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-50 flex items-center justify-center hidden p-4 animate-fade-in">
+    <div id="api-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xl z-50 flex items-center justify-center hidden p-4 animate-fade-in">
         <div class="glass-card glass-modal rounded-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
             
             <div class="flex items-center justify-between pb-4 border-b border-slate-400/20 mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 bg-gradient-to-tr from-blue-500 to-blue-700 text-white rounded-2xl flex items-center justify-center shadow-lg ">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center ibox ">
                         <i data-lucide="key-round" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Cấu Hình Gemini API Key</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Kết nối trí tuệ nhân tạo Google</p>
+                        <h3 class="text-lg font-bold t-ink">Cấu Hình Gemini API Key</h3>
+                        <p class="text-xs t-soft">Kết nối trí tuệ nhân tạo Google</p>
                     </div>
                 </div>
-                <button onclick="closeApiKeyModal()" class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl transition-colors">
+                <button onclick="closeApiKeyModal()" class="p-1.5 t-soft hover:text-[var(--ink)] rounded-xl transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -143,12 +152,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
             <div class="space-y-4 text-sm">
                 <!-- API Input Field -->
                 <div>
-                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    <label class="block font-bold t-soft mb-1.5">
                         Google Gemini API Key <span class="text-rose-500">*</span>
                     </label>
                     <div class="relative">
                         <input type="password" id="api-key-input" placeholder="Dán chuỗi AIzaSy... tại đây" class="field w-full pl-3.5 pr-10 py-3 rounded-xl font-mono text-xs">
-                        <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-3 top-3 t-soft hover:text-[var(--ink)]">
                             <i data-lucide="eye" id="eye-icon" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -156,14 +165,14 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 
                 <!-- KEY DỰ PHÒNG -->
                 <div>
-                    <button type="button" onclick="toggleBackupKeys()" class="w-full flex items-center justify-between glass-inset px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200">
-                        <span class="flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-indigo-500"></i> Key dự phòng <span id="backup-count" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs">0</span></span>
+                    <button type="button" onclick="toggleBackupKeys()" class="w-full flex items-center justify-between glass-inset px-4 py-3 rounded-xl font-bold t-ink">
+                        <span class="flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 t-soft"></i> Key dự phòng <span id="backup-count" class="px-2 py-0.5 rounded-full bg-[var(--tint)] t-ink text-xs">0</span></span>
                         <i data-lucide="chevron-down" id="backup-chevron" class="w-5 h-5 transition-transform"></i>
                     </button>
                     <div id="backup-panel" class="hidden mt-2 space-y-2">
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Khi Key chính hết hạn mức, web tự động chuyển sang Key dự phòng.</p>
+                        <p class="text-xs t-soft">Khi Key chính hết hạn mức, web tự động chuyển sang Key dự phòng.</p>
                         <div id="backup-list" class="space-y-2"></div>
-                        <button type="button" onclick="addBackupRow('')" class="w-full py-2.5 rounded-xl border border-dashed border-indigo-400/60 text-indigo-600 dark:text-indigo-300 font-bold flex items-center justify-center gap-2 hover:bg-indigo-500/10">
+                        <button type="button" onclick="addBackupRow('')" class="w-full py-2.5 rounded-xl border border-dashed border-[var(--line)] t-soft font-bold flex items-center justify-center gap-2 hover:bg-[var(--tint)]">
                             <i data-lucide="plus" class="w-4 h-4"></i> Thêm Key dự phòng
                         </button>
                     </div>
@@ -171,7 +180,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 
                 <!-- Model Selection -->
                 <div>
-                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Lựa Chọn Mô Hình</label>
+                    <label class="block font-bold t-soft mb-1.5">Lựa Chọn Mô Hình</label>
                     <select id="model-select" class="field w-full px-3.5 py-2.5 rounded-xl font-medium text-xs cursor-pointer">
                         <option value="auto">Tự động chọn Model tối ưu</option>
                         <option value="gemini-2.5-flash-preview-tts" selected>gemini-2.5-flash-preview-tts</option>
@@ -197,7 +206,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     </div>
 
     
-<div id="guide-modal" class="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+<div id="guide-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xl z-50 flex items-center justify-center hidden p-4">
   <div class="glass-card glass-modal rounded-2xl max-w-md w-full p-6 space-y-4">
     <div class="flex items-center justify-between"><h3 class="font-bold text-base t-ink">Hướng dẫn nhanh</h3><button onclick="closeGuideModal()" class="icon-btn"><i data-lucide="x"></i></button></div>
     <ol class="space-y-2 text-sm t-ink list-decimal pl-5">
@@ -237,7 +246,7 @@ function saveCfg(){try{localStorage.setItem('mn_tts_settings',JSON.stringify(cfg
 
 window.addEventListener('DOMContentLoaded',()=>{
   $('current-year').innerText=new Date().getFullYear();
-  const dark=localStorage.getItem('mn_theme')==='dark';
+  let th=null;try{th=localStorage.getItem('mn_theme')||localStorage.getItem('wiky-theme')}catch(e){}const dark=th?th==='dark':!matchMedia('(prefers-color-scheme: light)').matches;$('dark-mode-icon').setAttribute('data-lucide',dark?'sun':'moon');
   document.documentElement.classList.toggle('dark',dark);
   fillVoices();
   $('voice-style').value=cfg.style;
@@ -283,7 +292,7 @@ function onSettingInput(){
   syncLabels();saveCfg();scheduleProcess();
 }
 function setVoiceStyle(s){$('voice-style').value=s;onSettingInput()}
-function toggleDarkMode(){const d=document.documentElement.classList.toggle('dark');localStorage.setItem('mn_theme',d?'dark':'light');$('dark-mode-icon').setAttribute('data-lucide',d?'sun':'moon');lucide.createIcons()}
+function toggleDarkMode(){const d=document.documentElement.classList.toggle('dark');localStorage.setItem('mn_theme',d?'dark':'light');try{localStorage.setItem('wiky-theme',d?'dark':'light')}catch(e){}$('dark-mode-icon').setAttribute('data-lucide',d?'sun':'moon');lucide.createIcons()}
 const openApiKeyModal=()=>$('api-modal').classList.remove('hidden'),closeApiKeyModal=()=>$('api-modal').classList.add('hidden');
 const openGuideModal=()=>$('guide-modal').classList.remove('hidden'),closeGuideModal=()=>$('guide-modal').classList.add('hidden');
 function toggleApiKeyVisibility(){const i=$('api-key-input'),h=i.type==='password';i.type=h?'text':'password';$('eye-icon').setAttribute('data-lucide',h?'eye-off':'eye');lucide.createIcons()}
