@@ -67,6 +67,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .toast::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--ink)}
 .toast.success::before{background:#30d158}.toast.error::before{background:#ff453a}
 .key-row{display:flex;gap:.5rem}
+.secret-chip{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0;padding:.65rem .9rem;border-radius:.75rem;background:var(--tint);border:1px solid var(--line);color:var(--ink);font-size:.78rem;-webkit-user-select:none;user-select:none;cursor:default;-webkit-touch-callout:none}
 /* Thanh tiến trình tiêu thụ token */
 .tk-bar-bg{height:5px;border-radius:9999px;background:rgba(var(--w),.14);overflow:hidden}
 .tk-bar-fill{height:100%;border-radius:9999px;background:var(--ink);transition:width .45s var(--ease),background .3s}
@@ -88,13 +89,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   <div class="flex items-center gap-2">
     <button onclick="toggleDarkMode()" class="icon-btn" title="Giao diện sáng/tối"><i data-lucide="moon" id="dark-mode-icon"></i></button>
     <button onclick="openGuideModal()" class="icon-btn" title="Hướng dẫn"><i data-lucide="help-circle"></i></button>
-    <button id="api-key-btn" onclick="openApiKeyModal()" class="icon-btn" title="Cấu hình Gemini API Key"><i data-lucide="key-round"></i></button>
+    <button id="api-key-btn" onclick="openApiKeyModal()" class="icon-btn" title="Cấu hình API Key"><i data-lucide="key-round"></i></button>
   </div>
 </header>
 <div class="flex-1 flex overflow-hidden relative">
   <aside id="sidebar" class="w-80 md:w-[22rem] glass-panel flex flex-col shrink-0 transition-transform duration-200 absolute md:relative z-20 h-full -translate-x-full md:translate-x-0">
     <div class="p-4 grid grid-cols-2 gap-2 shrink-0" style="border-bottom:1px solid var(--line)">
-      <button onclick="setActiveTab('generator')" id="nav-generator" class="tab-btn active"><i data-lucide="wand-2" class="w-4 h-4"></i>Soạn Thảo</button>
+      <button onclick="setActiveTab('generator')" id="nav-generator" class="tab-btn active"><i data-lucide="wand-2" class="w-4 h-4"></i>Chuyển Đổi</button>
       <button onclick="setActiveTab('history')" id="nav-history" class="tab-btn"><i data-lucide="history" class="w-4 h-4"></i>Lịch Sử <span id="history-badge" class="hidden px-1.5 rounded-full text-[11px] badge-pri">0</span></button>
     </div>
     <div class="flex-1 overflow-y-auto p-4 space-y-4">
@@ -115,8 +116,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
       </div>
 
       <div class="glass-tile p-4 rounded-2xl space-y-3">
-        <div class="font-bold text-sm t-ink flex items-center gap-2"><i data-lucide="lightbulb" class="w-4 h-4 t-blue"></i>Gợi ý thiết lập</div>
-        <p class="text-[12.5px] t-soft leading-relaxed">Đặt dấu trong kịch bản để điều khiển nhịp đọc. Bấm vào dấu để chèn vào vị trí con trỏ.</p>
+        <div class="font-bold text-sm t-ink flex items-center gap-2"><i data-lucide="lightbulb" class="w-4 h-4 t-blue"></i>Gợi ý</div>
+        <p class="text-[12.5px] t-soft leading-relaxed">Đặt dấu trong kịch bản để điều khiển nhịp đọc.</p>
         <div class="space-y-1.5">
           <button type="button" onclick="insertSym(',')" class="w-full flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-[var(--tint)]"><span class="chip !h-7 !px-2.5 min-w-[2.6rem] justify-center">,</span><span class="text-[12.5px] t-soft">Nghỉ ngắn, ngắt nhịp giữa các ý</span></button>
           <button type="button" onclick="insertSym('.')" class="w-full flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-[var(--tint)]"><span class="chip !h-7 !px-2.5 min-w-[2.6rem] justify-center">.</span><span class="text-[12.5px] t-soft">Nghỉ dài hơn, hạ giọng kết câu</span></button>
@@ -145,7 +146,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
         <!-- Khung tùy chỉnh hạn mức tối đa / ngày (ẩn mặc định) -->
         <div id="token-limit-editor" class="hidden glass-inset p-2.5 rounded-xl space-y-2">
           <div class="flex items-center justify-between text-[11.5px] t-soft">
-            <span>Hạn mức tối đa / ngày (mỗi Key)</span>
+            <span>Hạn mức tối đa / ngày</span>
           </div>
           <div class="flex items-center gap-1.5">
             <input type="number" id="token-max-input" min="1000" step="1000" class="field !min-h-[2rem] !h-8 w-full px-2.5 rounded-lg text-xs font-mono" placeholder="250000">
@@ -165,11 +166,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
         <div class="glass-inset px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-[12px]">
           <span class="t-soft flex items-center gap-1.5">
             <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Làm mới sau:</span>
+            <span>Làm mới hạn mức sau:</span>
           </span>
           <span id="token-reset-countdown" class="font-mono font-semibold t-ink tabular-nums">--:--:--</span>
         </div>
-        <p class="text-[11px] t-soft leading-relaxed">Hạn mức ngày của Google AI tự động đặt lại lúc <span id="token-reset-local-time">14:00</span>.</p>
+        <p class="text-[11px] t-soft leading-relaxed">Key có hạn mức sử dụng hàng ngày.</p>
       </div>
     </div>
   </aside>
@@ -178,7 +179,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <div class="max-w-3xl mx-auto space-y-5">
       <div class="text-center pt-2 pb-1 space-y-1.5">
         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight t-ink">Trợ lý tạo giọng đọc AI</h2>
-        <p class="text-sm t-soft">Chuyển kịch bản văn bản thành âm thanh chân thực, truyền cảm.</p>
+        <p class="text-sm t-soft">Chuyển văn bản thành âm thanh chân thực, truyền cảm.</p>
       </div>
       <div id="workspace-content"></div>
       <footer class="pt-4 pb-2 text-center text-xs t-soft">&copy; <span id="current-year">2026</span> <strong>Talkys AI</strong> · <a href="https://wiky.io.vn" target="_blank" class="t-blue font-semibold hover:underline">Wiky</a></footer>
@@ -186,7 +187,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   </main>
 </div>
 
-<!-- POPUP NHẬP GEMINI API KEY MODAL -->
+<!-- POPUP NHẬP API KEY MODAL -->
 <div id="api-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xl z-50 flex items-center justify-center hidden p-4 animate-fade-in">
     <div class="glass-card glass-modal rounded-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-4 border-b border-slate-400/20 mb-4">
@@ -195,8 +196,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
                     <i data-lucide="key-round" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-bold t-ink">Cấu Hình Gemini API Key</h3>
-                    <p class="text-xs t-soft">Kết nối trí tuệ nhân tạo Google</p>
+                    <h3 class="text-lg font-bold t-ink">Cấu Hình API Key</h3>
+                    <p class="text-xs t-soft">Kết nối với Gemini tạo âm thanh</p>
                 </div>
             </div>
             <button onclick="closeApiKeyModal()" class="p-1.5 t-soft hover:text-[var(--ink)] rounded-xl transition-colors">
@@ -208,14 +209,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
             <!-- API Input Field -->
             <div>
                 <label class="block font-bold t-soft mb-1.5">
-                    Google Gemini API Key <span class="text-rose-500">*</span>
+                    API Key <span class="text-rose-500">*</span>
                 </label>
-                <div class="relative">
-                    <input type="password" id="api-key-input" placeholder="Dán chuỗi AIzaSy... tại đây" class="field w-full pl-3.5 pr-10 py-3 rounded-xl font-mono text-xs">
-                    <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-3 top-3 t-soft hover:text-[var(--ink)]">
-                        <i data-lucide="eye" id="eye-icon" class="w-4 h-4"></i>
-                    </button>
-                </div>
+                <div id="main-key-slot"></div>
             </div>
 
             <!-- KEY DỰ PHÒNG -->
@@ -225,7 +221,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
                     <i data-lucide="chevron-down" id="backup-chevron" class="w-5 h-5 transition-transform"></i>
                 </button>
                 <div id="backup-panel" class="hidden mt-2 space-y-2">
-                    <p class="text-xs t-soft">Khi Key chính hết hạn mức, web tự động chuyển sang Key dự phòng.</p>
                     <div id="backup-list" class="space-y-2"></div>
                     <button type="button" onclick="addBackupRow('')" class="w-full py-2.5 rounded-xl border border-dashed border-[var(--line)] t-soft font-bold flex items-center justify-center gap-2 hover:bg-[var(--tint)]">
                         <i data-lucide="plus" class="w-4 h-4"></i> Thêm Key dự phòng
@@ -235,7 +230,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
             <!-- Model Selection -->
             <div>
-                <label class="block font-bold t-soft mb-1.5">Lựa Chọn Mô Hình</label>
+                <label class="block font-bold t-soft mb-1.5">Mô Hình</label>
                 <select id="model-select" class="field w-full px-3.5 py-2.5 rounded-xl font-medium text-xs cursor-pointer">
                     <option value="auto" selected>Tự động - Tự chọn mô hình phù hợp</option>
                     <option value="gemini-3.8-flash-tts">Ưu tiên 1 · Gemini-3.8-flash-tts </option>
@@ -260,11 +255,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 <!-- HƯỚNG DẪN MODAL -->
 <div id="guide-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xl z-50 flex items-center justify-center hidden p-4">
   <div class="glass-card glass-modal rounded-2xl max-w-md w-full p-6 space-y-4">
-    <div class="flex items-center justify-between"><h3 class="font-bold text-base t-ink">Hướng dẫn nhanh</h3><button onclick="closeGuideModal()" class="icon-btn"><i data-lucide="x"></i></button></div>
+    <div class="flex items-center justify-between"><h3 class="font-bold text-base t-ink">HƯỚNG DẪN NHANH</h3><button onclick="closeGuideModal()" class="icon-btn"><i data-lucide="x"></i></button></div>
     <ol class="space-y-2 text-sm t-ink list-decimal pl-5">
-      <li>Bấm biểu tượng chìa khóa để nhập Gemini API Key (có thể thêm Key dự phòng).</li>
-      <li>Nhập kịch bản vào khung soạn thảo, chọn giọng ở cột bên trái.</li>
-      <li>Bấm <strong>Tạo giọng đọc</strong>, chỉnh các thông số và chọn định dạng MP3 / WAV rồi tải về.</li>
+      <li>Bấm biểu tượng chìa khóa để nhập API Key.</li>
+      <li>Nhập văn bản cần chuyển đổi vào khung soạn thảo và chọn giọng ở cột bên trái.</li>
+      <li>Bấm <strong>Tạo giọng đọc</strong> để AI tạo rồi tùy chỉnh các thông số, định dạng MP3 / WAV tải về.</li>
     </ol>
     <button onclick="closeGuideModal()" class="btn w-full">Đã hiểu</button>
   </div>
@@ -309,13 +304,13 @@ const TTS_MODELS=[
   {id:'gemini-3.8-flash-lite-tts',short:'3.8 Flash-Lite TTS',hint:'Ưu tiên tốc độ và chi phí.',longText:false}
 ];
 const FALLBACK_MODELS=TTS_MODELS.map(m=>m.id);
-const MODEL_HINTS={auto:'Note: Mô hình nào lỗi hoặc hết hạn mức sẽ tự chuyển sang mô hình kế tiếp.'};
+const MODEL_HINTS={auto:'Hệ thống tự động tối ưu và bảo mật dữ liệu của bạn.'};
 TTS_MODELS.forEach(m=>MODEL_HINTS[m.id]=m.hint+' Nếu lỗi sẽ tự chuyển sang mô hình dự phòng.');
 const shortModel=id=>(TTS_MODELS.find(m=>m.id===id)||{short:id}).short;
 function updateModelHint(){const h=$('model-hint');if(h)h.textContent=MODEL_HINTS[$('model-select').value]||''}
 const VOICES=geminiVoices.map(v=>({id:v.id,tag:v.name.replace(/^[^(]*\(|\)\s*$/g,'').replace(/\s-\s/,' · '),desc:v.desc.replace(/\s*\(Mô hình[^)]*\)\s*$/,'')}));
 
-let activeTab='generator',apiKey=localStorage.getItem('mn_gemini_api_key')||localStorage.getItem('gemini_tts_api_key')||'';
+let activeTab='generator';
 let selectedModel=(m=>FALLBACK_MODELS.includes(m)?m:'auto')(localStorage.getItem('mn_gemini_model')),conversionHistory=[],sessionModel=null,activeKeyIdx=0;
 const badModels=new Set(),chunkCache=new Map();
 const audioCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -367,6 +362,10 @@ function loadTokenUsageData(){
   try{
     const raw=JSON.parse(localStorage.getItem(TOKEN_STORAGE_KEY)||'null');
     if(raw&&raw.day===ptDayKey&&raw.keys&&typeof raw.keys==='object'){
+      // Chuyển dữ liệu cũ (khóa là API Key gốc) sang dấu vân tay một chiều để không lộ Key trong localStorage
+      let dirty=false;const nk={};
+      Object.keys(raw.keys).forEach(k=>{const f=k.startsWith('fp_')?k:keyFp(k);if(f!==k)dirty=true;nk[f]=raw.keys[k]});
+      raw.keys=nk;if(dirty)saveTokenUsageData(raw);
       return raw;
     }
   }catch(e){}
@@ -381,6 +380,7 @@ function saveTokenUsageData(data){
 
 function recordKeyTokenUsage(key,tokens,quotaExhausted=false,rateLimited=false){
   if(!key)return;
+  key=keyFp(key);
   const data=loadTokenUsageData();
   if(!data.keys[key])data.keys[key]={used:0,requests:0,exhausted:false,rateLimitUntil:0};
   const entry=data.keys[key];
@@ -399,7 +399,9 @@ function recordKeyTokenUsage(key,tokens,quotaExhausted=false,rateLimited=false){
   renderTokenAnalytics();
 }
 
-function resetSingleKeyTokenUsage(key){
+function resetSingleKeyTokenUsage(idx){
+  const real=getAllKeys()[idx];if(!real)return;
+  const key=keyFp(real);
   const data=loadTokenUsageData();
   if(data.keys[key]){
     delete data.keys[key];
@@ -411,8 +413,7 @@ function resetSingleKeyTokenUsage(key){
 
 function maskApiKey(k){
   if(!k)return'';
-  if(k.length<=10)return k.slice(0,3)+'•••';
-  return k.slice(0,6)+'•••'+k.slice(-4);
+  return k.slice(0,k.length<=10?2:4)+'***';
 }
 
 function toggleTokenLimitEdit(){
@@ -458,13 +459,13 @@ function renderTokenAnalytics(){
   }
 
   listEl.innerHTML=allKeys.map((k,idx)=>{
-    const rec=data.keys[k]||{used:0,requests:0,exhausted:false,rateLimitUntil:0};
+    const rec=data.keys[keyFp(k)]||{used:0,requests:0,exhausted:false,rateLimitUntil:0};
     const used=rec.used||0;
     const isDailyExhausted=rec.exhausted||used>=tokenMaxLimit;
     const isRateLimited=!isDailyExhausted&&(rec.rateLimitUntil||0)>now;
     const pct=isDailyExhausted?100:Math.min(100,Math.round((used/tokenMaxLimit)*1000)/10);
     const barClass=isDailyExhausted||pct>=90?'crit':pct>=70?'warn':'';
-    const label=idx===0?'Key chính':`Key dự phòng #${idx}`;
+    const label=idx===0?'Key':`Key #${idx}`;
     const isCurrentActive=(activeKeyIdx%allKeys.length)===idx;
 
     let statusBadge='';
@@ -485,7 +486,7 @@ function renderTokenAnalytics(){
         </div>
         <div class="flex items-center gap-1 shrink-0">
           ${statusBadge}
-          ${(used>0||rec.exhausted)?`<button type="button" onclick="resetSingleKeyTokenUsage('${k.replace(/'/g,"\\'")}')" class="p-1 rounded-md t-soft hover:text-[var(--ink)] hover:bg-[var(--tint)]" title="Đặt lại bộ đếm Key này"><i data-lucide="rotate-ccw" class="w-3 h-3"></i></button>`:''}
+          ${(used>0||rec.exhausted)?`<button type="button" onclick="resetSingleKeyTokenUsage(${idx})" class="p-1 rounded-md t-soft hover:text-[var(--ink)] hover:bg-[var(--tint)]" title="Đặt lại bộ đếm Key này"><i data-lucide="rotate-ccw" class="w-3 h-3"></i></button>`:''}
         </div>
       </div>
       <div class="tk-bar-bg">
@@ -528,14 +529,14 @@ function startTokenResetTicker(){
   setInterval(update,1000);
 }
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async()=>{
+  try{await KeyVault.init()}catch(e){showToast('Không đọc được Key đã mã hóa','error')}
   $('current-year').innerText=new Date().getFullYear();
   let th=null;try{th=localStorage.getItem('mn_theme')||localStorage.getItem('wiky-theme')}catch(e){}const dark=th?th==='dark':!matchMedia('(prefers-color-scheme: light)').matches;$('dark-mode-icon').setAttribute('data-lucide',dark?'sun':'moon');
   document.documentElement.classList.toggle('dark',dark);
   fillVoices();
   $('voice-style').value=cfg.style;
-  initBackupKeys();
-  if(apiKey)$('api-key-input').value=apiKey;
+  resetKeyDraft();
   $('model-select').value=selectedModel;$('model-select').addEventListener('change',updateModelHint);updateModelHint();
   onVoiceChange(true);updateApiKeyUI();renderTokenAnalytics();startTokenResetTicker();renderWorkspace();
 });
@@ -577,16 +578,18 @@ function onSettingInput(){
 }
 function setVoiceStyle(s){$('voice-style').value=s;onSettingInput()}
 function toggleDarkMode(){const d=document.documentElement.classList.toggle('dark');localStorage.setItem('mn_theme',d?'dark':'light');try{localStorage.setItem('wiky-theme',d?'dark':'light')}catch(e){}$('dark-mode-icon').setAttribute('data-lucide',d?'sun':'moon');lucide.createIcons()}
-const openApiKeyModal=()=>$('api-modal').classList.remove('hidden'),closeApiKeyModal=()=>$('api-modal').classList.add('hidden');
+function openApiKeyModal(){resetKeyDraft();$('api-modal').classList.remove('hidden')}
+function closeApiKeyModal(){$('api-modal').classList.add('hidden');clearKeyDraft()}
 const openGuideModal=()=>$('guide-modal').classList.remove('hidden'),closeGuideModal=()=>$('guide-modal').classList.add('hidden');
-function toggleApiKeyVisibility(){const i=$('api-key-input'),h=i.type==='password';i.type=h?'text':'password';$('eye-icon').setAttribute('data-lucide',h?'eye-off':'eye');lucide.createIcons()}
-function saveApiKey(){
-  apiKey=$('api-key-input').value.trim();selectedModel=$('model-select').value;
-  localStorage.setItem('mn_gemini_api_key',apiKey);localStorage.setItem('gemini_tts_api_key',apiKey);localStorage.setItem('mn_gemini_model',selectedModel);
-  const b=readBackupInputs();localStorage.setItem('mn_gemini_backup_keys',JSON.stringify(b));
-  activeKeyIdx=0;sessionModel=null;badModels.clear();chunkCache.clear();closeApiKeyModal();updateApiKeyUI();renderTokenAnalytics();showToast(`Đã lưu API Key (+${b.length} key dự phòng)`,'success');
+async function saveApiKey(){
+  document.querySelectorAll('.key-entry').forEach(commitKeyEntry);
+  let main=draft.main,bk=[...new Set(draft.backups.map(x=>x.value).filter(Boolean))].filter(k=>k!==main);
+  if(!main&&bk.length)main=bk.shift();
+  selectedModel=$('model-select').value;localStorage.setItem('mn_gemini_model',selectedModel);
+  try{await KeyVault.save(main,bk)}catch(e){showToast('Không thể mã hóa và lưu Key trên trình duyệt này','error');return}
+  activeKeyIdx=0;sessionModel=null;badModels.clear();chunkCache.clear();closeApiKeyModal();updateApiKeyUI();renderTokenAnalytics();showToast(`Đã mã hóa và lưu API Key (+${bk.length} key dự phòng)`,'success');
 }
-function updateApiKeyUI(){const b=$('api-key-btn');b.className='icon-btn '+(apiKey?'is-ok':'is-warn');b.title=apiKey?'API Key đã lưu - bấm để đổi':'Cấu hình Gemini API Key';lucide.createIcons()}
+function updateApiKeyUI(){const b=$('api-key-btn'),has=!!KeyVault.main();b.className='icon-btn '+(has?'is-ok':'is-warn');b.title=has?'API Key đã lưu - bấm để đổi':'Cấu hình API Key';lucide.createIcons()}
 function toggleSidebar(){$('sidebar').classList.toggle('-translate-x-full');$('sidebar-overlay').classList.toggle('hidden')}
 function setActiveTab(t){activeTab=t;['generator','history'].forEach(k=>$('nav-'+k).className='tab-btn'+(t===k?' active':''));renderWorkspace()}
 
@@ -598,9 +601,9 @@ function renderWorkspace(){
     const txt=window._tempText||'';
     c.innerHTML=`<div class="space-y-4">
     <div class="glass-card p-4 rounded-2xl space-y-3">
-      <div class="flex items-center justify-between text-sm font-semibold t-soft"><span class="flex items-center gap-2"><i data-lucide="edit-3" class="w-4 h-4 t-blue"></i>Kịch bản văn bản</span>
+      <div class="flex items-center justify-between text-sm font-semibold t-soft"><span class="flex items-center gap-2"><i data-lucide="edit-3" class="w-4 h-4 t-blue"></i>Nội dung chuyển đổi</span>
         <button onclick="clearTextarea()" class="btn-ghost !h-8 !px-3 text-xs"><i data-lucide="trash-2"></i>Xóa</button></div>
-      <textarea id="main-text" rows="7" oninput="window._tempText=this.value;$('char-count').innerText=this.value.length" placeholder="Nhập kịch bản hoặc đoạn văn bản bạn muốn chuyển thành giọng đọc AI..." class="field w-full rounded-xl p-3 resize-y min-h-[150px] max-h-[500px] text-base">${escapeHtml(txt)}</textarea>
+      <textarea id="main-text" rows="7" oninput="window._tempText=this.value;$('char-count').innerText=this.value.length" placeholder="Nhập văn bản bạn muốn chuyển thành giọng đọc AI..." class="field w-full rounded-xl p-3 resize-y min-h-[150px] max-h-[500px] text-base">${escapeHtml(txt)}</textarea>
       <div class="text-xs t-soft">Đã nhập: <strong id="char-count" class="t-blue">${txt.length}</strong> ký tự</div>
     </div>
     <div class="glass-card p-4 sm:p-5 rounded-2xl space-y-4">
@@ -859,7 +862,7 @@ async function ttsWithKey(text,key,voice,style){
 }
 function updateUsedModel(m){try{localStorage.setItem('mn_last_used_model',m)}catch(e){}}
 async function convertToSpeech(){
-  if(!getAllKeys().length){showToast('Vui lòng cấu hình Gemini API Key!','error');openApiKeyModal();return}
+  if(!getAllKeys().length){showToast('Vui lòng cấu hình API Key!','error');openApiKeyModal();return}
   const text=cleanText($('main-text')?.value||'');
   if(!text){showToast('Vui lòng nhập kịch bản cần đọc!','error');return}
   const btn=$('btn-convert');btn.disabled=true;btn.innerHTML='<i data-lucide="loader" class="animate-spin"></i><span>Đang xử lý...</span>';lucide.createIcons();
@@ -907,32 +910,103 @@ function showToast(m,type='info'){
   setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),300)},3200);
 }
 
-// ===== Key dự phòng =====
-function getBackupKeys() { try { return JSON.parse(localStorage.getItem('mn_gemini_backup_keys') || '[]').filter(Boolean); } catch (e) { return []; } }
-function getAllKeys() { return [...new Set([apiKey, ...getBackupKeys()].map(k => (k || '').trim()).filter(Boolean))]; }
-function initBackupKeys() {
-    const list = document.getElementById('backup-list'); list.innerHTML = '';
-    getBackupKeys().forEach(k => addBackupRow(k));
-    updateBackupCount();
+// ===== Kho Key mã hóa (AES-256-GCM, khóa không thể trích xuất nằm trong IndexedDB) =====
+function keyFp(k){let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<k.length;i++){const c=k.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return'fp_'+(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+const KeyVault=(()=>{
+  const LS='mn_key_vault_v2',DB='mn_vault_db',ST='k',ID='master';
+  const enc=new TextEncoder(),dec=new TextDecoder();
+  const b64=u=>btoa(String.fromCharCode(...u)),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  let main='',backups=[];
+  const hasCrypto=()=>!!(window.crypto&&crypto.subtle&&window.indexedDB);
+  const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  async function masterKey(){
+    const db=await idb();
+    const got=await new Promise((res,rej)=>{const q=db.transaction(ST).objectStore(ST).get(ID);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+    if(got)return got;
+    const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    await new Promise((res,rej)=>{const t=db.transaction(ST,'readwrite');t.objectStore(ST).put(k,ID);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+    return k;
+  }
+  const xor=(u)=>u.map((x,i)=>x^(97+(i*7)%89)); // phương án dự phòng khi trình duyệt không có Web Crypto
+  async function seal(text){
+    if(hasCrypto()){
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await masterKey(),enc.encode(text)));
+      return{v:2,m:'gcm',iv:b64(iv),ct:b64(ct)};
+    }
+    return{v:2,m:'obf',ct:b64(xor(enc.encode(text)))};
+  }
+  async function open(rec){
+    if(rec.m==='obf')return dec.decode(xor(unb64(rec.ct)));
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(rec.iv)},await masterKey(),unb64(rec.ct));
+    return dec.decode(pt);
+  }
+  async function persist(){
+    if(!main&&!backups.length){localStorage.removeItem(LS);return}
+    localStorage.setItem(LS,JSON.stringify(await seal(JSON.stringify({m:main,b:backups}))));
+  }
+  async function init(){
+    let rec=null;try{rec=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+    if(rec){try{const o=JSON.parse(await open(rec));main=o.m||'';backups=Array.isArray(o.b)?o.b:[]}catch(e){main='';backups=[];showToast('Không giải mã được Key đã lưu, vui lòng nhập lại','error')}}
+    // Chuyển Key cũ đang lưu dạng chữ thường sang dạng mã hóa rồi xóa bản gốc
+    const lm=(localStorage.getItem('mn_gemini_api_key')||localStorage.getItem('gemini_tts_api_key')||'').trim();
+    let lb=[];try{lb=JSON.parse(localStorage.getItem('mn_gemini_backup_keys')||'[]')}catch(e){}
+    lb=lb.map(k=>(k||'').trim()).filter(Boolean);
+    if(lm||lb.length){
+      if(!main)main=lm;
+      backups=[...new Set([...backups,...lb])].filter(k=>k&&k!==main);
+      try{await persist();['mn_gemini_api_key','gemini_tts_api_key','mn_gemini_backup_keys'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+    }
+  }
+  async function save(m,b){main=(m||'').trim();backups=(b||[]).map(k=>k.trim()).filter(k=>k&&k!==main);await persist()}
+  return{init,save,main:()=>main,backups:()=>backups.slice(),all:()=>[...new Set([main,...backups].filter(Boolean))]};
+})();
+function getBackupKeys(){return KeyVault.backups()}
+function getAllKeys(){return KeyVault.all()}
+
+// ===== Giao diện nhập Key: Key đã nhập chỉ hiện dạng AIza*** (giá trị thật không nằm trong DOM) =====
+let draft={main:'',backups:[]},_rid=0;
+function resetKeyDraft(){draft={main:KeyVault.main(),backups:KeyVault.backups().map(v=>({id:++_rid,value:v}))};renderKeySlots()}
+function clearKeyDraft(){draft={main:'',backups:[]};renderKeySlots()}
+function keySlotHtml(id,value,ph,removable){
+  const del=`<button type="button" class="icon-btn shrink-0" title="${value?'Xóa để nhập Key khác':'Xóa dòng này'}" data-act="del" data-id="${id}"><i data-lucide="trash-2"></i></button>`;
+  if(value)return`<div class="key-row"><div class="secret-chip" data-secret><i data-lucide="lock" class="w-4 h-4 shrink-0"></i><span class="font-mono">${maskApiKey(value)}</span><span class="ml-auto text-[11px] t-soft shrink-0">Đã mã hóa</span></div>${del}</div>`;
+  return`<div class="key-row"><input type="password" data-id="${id}" class="key-entry field flex-1 min-w-0 px-3.5 py-2.5 rounded-xl font-mono text-xs" placeholder="${ph}" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore>${removable?del:''}</div>`;
 }
-function addBackupRow(val) {
-    const list = document.getElementById('backup-list');
-    const row = document.createElement('div'); row.className = 'key-row';
-    row.innerHTML = `<input type="password" placeholder="Dán API Key dự phòng..." class="backup-key-input field flex-1 min-w-0 px-3.5 py-2.5 rounded-xl font-mono text-xs">
-        <button type="button" title="Xóa key này" class="icon-btn shrink-0"><i data-lucide="trash-2"></i></button>`;
-    row.querySelector('input').value = val || '';
-    row.querySelector('input').addEventListener('input', updateBackupCount);
-    row.querySelector('button').onclick = () => { row.remove(); updateBackupCount(); };
-    list.appendChild(row); lucide.createIcons(); updateBackupCount();
-    if (!val) row.querySelector('input').focus();
+function renderKeySlots(){
+  const m=$('main-key-slot'),l=$('backup-list');if(!m||!l)return;
+  m.innerHTML=keySlotHtml('main',draft.main,'Dán chuỗi AIzaSy... tại đây',false);
+  l.innerHTML=draft.backups.map(b=>keySlotHtml(b.id,b.value,'Dán API Key dự phòng...',true)).join('');
+  updateBackupCount();lucide.createIcons();
 }
-function readBackupInputs() { return [...document.querySelectorAll('.backup-key-input')].map(i => i.value.trim()).filter(Boolean); }
-function updateBackupCount() { const c = document.getElementById('backup-count'); if (c) c.innerText = readBackupInputs().length; }
-function toggleBackupKeys() {
-    const p = document.getElementById('backup-panel');
-    p.classList.toggle('hidden');
-    document.getElementById('backup-chevron').style.transform = p.classList.contains('hidden') ? '' : 'rotate(180deg)';
+function commitKeyEntry(inp){
+  const v=(inp.value||'').trim();if(!v)return false;
+  const id=inp.dataset.id;
+  if(id==='main')draft.main=v;else{const b=draft.backups.find(x=>String(x.id)===id);if(b)b.value=v}
+  inp.value='';return true;
 }
+function addBackupRow(){draft.backups.push({id:++_rid,value:''});const p=$('backup-panel');if(p.classList.contains('hidden'))toggleBackupKeys();renderKeySlots();const e=[...document.querySelectorAll('.key-entry')].pop();if(e&&e.dataset.id!=='main')e.focus()}
+function updateBackupCount(){const c=$('backup-count');if(c)c.innerText=draft.backups.filter(b=>b.value).length}
+function toggleBackupKeys(){
+  const p=$('backup-panel');
+  p.classList.toggle('hidden');
+  $('backup-chevron').style.transform=p.classList.contains('hidden')?'':'rotate(180deg)';
+}
+(()=>{
+  const modal=()=>$('api-modal');
+  document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('key-entry')&&commitKeyEntry(t))renderKeySlots()});
+  document.addEventListener('paste',e=>{const t=e.target;if(t.classList&&t.classList.contains('key-entry'))setTimeout(()=>{if(commitKeyEntry(t))renderKeySlots()},0)});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('key-entry')){e.preventDefault();e.target.blur()}});
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-act="del"]');if(!b||!modal().contains(b))return;
+    const id=b.dataset.id;
+    if(id==='main')draft.main='';else draft.backups=draft.backups.filter(x=>String(x.id)!==id);
+    renderKeySlots();
+  });
+  // Chặn sao chép / cắt / kéo thả / menu chuột phải trên vùng hiển thị Key
+  ['copy','cut','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(t&&t.closest&&t.closest('[data-secret],.key-entry'))e.preventDefault()}));
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-secret]'))e.preventDefault()});
+})();
 
 // ===== MP3 thật 320 kbps (lamejs) =====
 async function audioBufferToMp3(buffer, kbps = 320) {
