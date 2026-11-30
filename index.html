@@ -497,7 +497,7 @@ footer h4{font-size:14px;margin-bottom:14px}footer li{list-style:none;color:var(
   <div class="mnt-ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></div>
   <h3 id="mnT">Website đang bảo trì</h3>
   <p id="mnD">Chúng tôi đang nâng cấp hệ thống để mang lại trải nghiệm tốt hơn. Vui lòng quay lại sau.</p>
-  <div class="mnt-lbl">Dự kiến hoạt động trở lại sau</div>
+  <div class="mnt-lbl">Dự kiến trở lại sau</div>
   <div class="mnt-cd" role="timer" aria-live="off"><div><b id="mnd">00</b><small>Ngày</small></div><div><b id="mnh">00</b><small>Giờ</small></div><div><b id="mnm">00</b><small>Phút</small></div><div><b id="mns">00</b><small>Giây</small></div></div>
   <button class="btn mnt-x" id="mnX" type="button">Đóng</button>
  </div>
@@ -812,8 +812,8 @@ $('#tg').addEventListener('click',()=>{
 const MAINTENANCE={
  on:true,
  end:"2026-12-10T23:59:59+07:00",
- title:"Website đang bảo trì",
- desc:"Đang nâng cấp giao diện và tối ưu hệ thống. Vui lòng quay lại sau!"
+ title:"Đang bảo trì",
+ desc:"Admin đang nâng cấp giao diện và tối ưu hóa hệ thống cho trang chủ. Vui lòng quay lại sau!"
 };
 (()=>{
  const el=document.getElementById('mnt'),g=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),end=new Date(MAINTENANCE.end).getTime();
