@@ -1,895 +1,724 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cổng Thông Tin & Tài Liệu Số - Wiky</title>
-
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Quicksand & Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <meta name="robots" content="noindex, nofollow"/>
-
-    <script>
-        var __t = localStorage.theme || localStorage.getItem('wiky-theme');
-        if (__t ? __t === 'dark' : !window.matchMedia('(prefers-color-scheme: light)').matches) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-
-        tailwind.config = {
-            darkMode: 'class',
-            theme: { extend: {
-                fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'] },
-                colors: { pastel: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#1d1d1f',600:'#000000',700:'#2c2c2e',800:'#1c1c1e',900:'#111113',950:'#000000'}, slate: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#1d1d1f',900:'#0f0f10',950:'#000000'}, sky: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, blue: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, indigo: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, purple: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, violet: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, cyan: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, teal: {50:'#f5f5f7',100:'#ececef',200:'#d2d2d7',300:'#aeaeb2',400:'#8e8e93',500:'#6e6e73',600:'#48484a',700:'#3a3a3c',800:'#2c2c2e',900:'#1c1c1e',950:'#0a0a0a'}, sunshine: {400:'#fbbf24',500:'#f59e0b'} },
-                boxShadow: {
-                    'glass-sm': '0 4px 20px -4px rgba(0,0,0,.15)',
-                    'glass-md': '0 10px 30px -6px rgba(0,0,0,.2)',
-                    'glass-lg': '0 20px 45px -8px rgba(0,0,0,.3)',
-                    'glow': '0 0 24px rgba(255,255,255,.25)'
-                }
-            } }
-        }
-    </script>
-
-    <style>
-:root{--w:0,0,0;--ink:#1d1d1f;--bg:#f5f5f7;--line:rgba(0,0,0,.1);--glass:rgba(255,255,255,.74);--glass2:rgba(255,255,255,.94);--shadow:0 14px 40px -18px rgba(0,0,0,.25);--ease:cubic-bezier(.32,.72,0,1)}
-.dark{--w:255,255,255;--ink:#f5f5f7;--bg:#000;--line:rgba(255,255,255,.12);--glass:rgba(22,22,24,.62);--glass2:rgba(24,24,26,.92);--shadow:0 20px 50px -20px rgba(0,0,0,.85)}
-html body{background:var(--bg)!important;background-image:none!important;font-family:'Be Vietnam Pro',-apple-system,'SF Pro Display',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .4s,color .4s}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 50% -5%,rgba(var(--w),.12),transparent 70%),linear-gradient(rgba(var(--w),.04) 1px,transparent 1px) 0 0/72px 72px,linear-gradient(90deg,rgba(var(--w),.04) 1px,transparent 1px) 0 0/72px 72px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%)}
-.font-extrabold,.font-black,.font-bold{font-weight:600!important}
-h1,h2,h3{letter-spacing:-.025em}
-.glass-panel{background:linear-gradient(160deg,rgba(var(--w),.06),rgba(var(--w),.01) 55%),var(--glass);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(var(--w),.1)}
-.glass-card{background:linear-gradient(160deg,rgba(var(--w),.06),rgba(var(--w),.01) 55%),var(--glass);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(var(--w),.1);transition:transform .5s var(--ease),border-color .4s,box-shadow .4s}
-.glass-card:hover{transform:translateY(-4px);border-color:rgba(var(--w),.3);box-shadow:var(--shadow),inset 0 1px 0 rgba(var(--w),.16)}
-.glass-card:active{transform:scale(.985);transition-duration:.1s}
-.glass-pill{background:rgba(var(--w),.05);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);transition:background .3s,transform .35s var(--ease),border-color .3s}
-.glass-pill:hover{background:rgba(var(--w),.1)}
-button:active,.glass-pill:active{transition-duration:.1s}
-.glass-table-row{transition:background-color .25s}
-.glass-table-row:hover{background-color:rgba(var(--w),.06)}
-@keyframes cardFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.card-animate{animation:cardFadeIn .5s var(--ease) both;will-change:transform,opacity}
-@keyframes shimmerPulse{0%,100%{opacity:.4}50%{opacity:.85}}
-.skeleton-shimmer{animation:shimmerPulse 1.6s ease-in-out infinite}
-.floating-shapes{position:fixed;inset:0;margin:0;padding:0;pointer-events:none;z-index:1;overflow:hidden}
-.floating-shapes li{position:absolute;display:block;list-style:none;width:20px;height:20px;background:rgba(var(--w),.04);border:1px solid rgba(var(--w),.1);animation:floatUp 28s linear infinite;bottom:-150px;border-radius:12px;will-change:transform,opacity}
-.floating-shapes li:nth-child(1){left:8%;width:48px;height:48px;animation-duration:26s;border-radius:50%}
-.floating-shapes li:nth-child(2){left:22%;width:34px;height:34px;animation-delay:2s;animation-duration:30s}
-.floating-shapes li:nth-child(3){left:45%;width:56px;height:56px;animation-delay:4s;border-radius:18px}
-.floating-shapes li:nth-child(4){left:68%;width:30px;height:30px;animation-duration:22s;border-radius:50%}
-.floating-shapes li:nth-child(5){left:82%;width:42px;height:42px;animation-delay:3s}
-.floating-shapes li:nth-child(6){left:93%;width:50px;height:50px;animation-delay:6s;border-radius:50%}
-@keyframes floatUp{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(0,-1150px,0) rotate(300deg);opacity:0}}
-@keyframes floatOrb{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(25px,-30px,0) scale(1.06)}}
-.orb-ambient{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;background:rgba(var(--w),.07)!important;animation:floatOrb 24s ease-in-out infinite alternate}
-@keyframes radarPing{0%{transform:scale(.95);opacity:.8}50%{transform:scale(1.15);opacity:.3}100%{transform:scale(.95);opacity:.8}}
-.radar-pulse{animation:radarPing 2.4s infinite ease-in-out}
-mark.search-highlight{background:var(--ink);color:var(--bg);font-weight:600;padding:1px 5px;border-radius:5px}
-::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(var(--w),.25);border-radius:99px}::-webkit-scrollbar-thumb:hover{background:rgba(var(--w),.45)}
-.hide-scrollbar::-webkit-scrollbar{display:none}.hide-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wiky Drive – Kho tài liệu Mầm Non & Tiểu học</title>
+<script>try{var t=localStorage.getItem("wiky-theme")||localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--w:255,255,255;--fg:#f5f5f7;--soft:#d2d2d7;--bg:#000;--line:#2a2a2d;--pri:#fff;--on:#000;--mut:#8e8e93;--green:#30d158;--red:#ff453a;--amber:#f59e0b;--glass:rgba(255,255,255,.025);--ease:cubic-bezier(.32,.72,0,1);--ibg:linear-gradient(150deg,#48484c,#141416 70%);--ish:0 8px 22px rgba(0,0,0,.6)}
+:root[data-theme=light]{color-scheme:light;--w:0,0,0;--fg:#1d1d1f;--soft:#424245;--bg:#f5f5f7;--line:#d2d2d7;--pri:#1d1d1f;--on:#fff;--mut:#6e6e73;--glass:rgba(255,255,255,.5);--ibg:linear-gradient(150deg,#fff,#d8d8de);--ish:0 8px 20px rgba(0,0,0,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.55 'Be Vietnam Pro',-apple-system,'SF Pro Display','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(var(--w),.05) 1px,transparent 1px) 0 0/72px 72px,linear-gradient(90deg,rgba(var(--w),.05) 1px,transparent 1px) 0 0/72px 72px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 65%);mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 65%)}
+.orb{position:absolute;border-radius:50%;filter:blur(110px)}
+.o1{width:640px;height:420px;background:rgba(var(--w),.16);top:-220px;left:50%;margin-left:-320px}
+.o2{width:360px;height:360px;background:rgba(var(--w),.05);top:58%;right:-140px}
+.o3{width:320px;height:320px;background:rgba(var(--w),.05);top:32%;left:-140px}
+[data-theme=light] .o1{background:rgba(0,0,0,.07)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px;width:100%}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:500;letter-spacing:.02em;padding:5px 14px;border-radius:99px;background:rgba(var(--w),.06);border:1px solid rgba(var(--w),.12);color:var(--soft);backdrop-filter:blur(12px)}
+/* vật liệu kính */
+.glass{position:relative;background:linear-gradient(160deg,rgba(var(--w),.08),rgba(var(--w),.015) 50%,var(--glass));border:1px solid rgba(var(--w),.1);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(var(--w),.14);transition:transform .5s var(--ease),box-shadow .4s,border-color .4s,background .4s;overflow:hidden}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--w),.1),transparent 45%)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(var(--w),.55),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glass[data-spot]:hover::before,.glass[data-spot]:hover::after{opacity:1}
+.glass[data-spot]:hover{border-color:rgba(var(--w),.18)}
+.glass>*{position:relative;z-index:1}
+[data-theme=light] .glass{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.6));border-color:rgba(0,0,0,.08);box-shadow:0 14px 40px rgba(0,0,0,.08),inset 0 1px 0 #fff}
+.rip{position:absolute;border-radius:50%;background:rgba(var(--w),.16);transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none;z-index:0}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+/* nút */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font-size:14px;font-weight:500;padding:11px 22px;border-radius:99px;background:var(--pri);color:var(--on);box-shadow:0 6px 24px rgba(var(--w),.12),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .35s var(--ease),box-shadow .3s,background .3s;overflow:hidden;white-space:nowrap}
+[data-theme=light] .btn{box-shadow:0 6px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn:hover{box-shadow:0 8px 34px rgba(var(--w),.22),inset 0 1px 0 rgba(255,255,255,.7)}
+.btn:active{transform:scale(.96);transition-duration:.1s}
+.btn.ghost{background:rgba(var(--w),.05);color:var(--fg);border:1px solid rgba(var(--w),.2);box-shadow:none;backdrop-filter:blur(12px)}
+.btn.ghost:hover{background:rgba(var(--w),.1)}
+.btn.sm{padding:7px 14px;font-size:13px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.tg{width:38px;height:38px;border-radius:50%;border:1px solid rgba(var(--w),.15);background:rgba(var(--w),.06);color:var(--fg);display:grid;place-items:center;cursor:pointer;font-size:18px;transition:.4s var(--ease);flex:none}
+.tg:hover{transform:scale(1.08);background:rgba(var(--w),.12)}
+.tg:active{transform:scale(.9)}
+.tg.sm{width:32px;height:32px;font-size:15px}
+.tg .moon{display:none}
+[data-theme=light] .tg .sun{display:none}[data-theme=light] .tg .moon{display:block}
+/* nav */
+nav{position:sticky;top:14px;z-index:50;max-width:1080px;width:calc(100% - 32px);margin:14px auto 0;padding:9px 12px 9px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:99px;background:rgba(20,20,22,.6);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(var(--w),.1);box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(var(--w),.1)}
+[data-theme=light] nav{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.08);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.logo em{font-style:normal;color:var(--mut);font-weight:400}
+.lm{width:28px;height:28px;border-radius:9px;background:var(--pri);color:var(--on);display:grid;place-items:center;box-shadow:0 4px 16px rgba(var(--w),.25)}
+.links{display:flex;gap:4px;font-size:14px;color:var(--mut)}
+.links a{padding:6px 14px;border-radius:99px;transition:.3s;cursor:pointer;white-space:nowrap}
+.links a:hover,.links a.act{color:var(--fg);background:rgba(var(--w),.08)}
+.nav-r{display:flex;align-items:center;gap:10px;font-size:14px}
+/* hero */
+.hero{text-align:center;padding:64px 24px 8px;animation:up .8s var(--ease) both}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.live{display:inline-flex;gap:6px;align-items:center;color:var(--green)}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.6s infinite}
+[data-theme=light] .live{color:#1a8a3a}[data-theme=light] .live.load{color:#b45309}[data-theme=light] .live.err{color:#c62828}
+.live.load{color:var(--amber)}.live.load::before{background:var(--amber)}
+.live.err{color:var(--red)}.live.err::before{background:var(--red);animation:none}
+@keyframes blink{50%{opacity:.25}}
+h1{font-size:clamp(42px,7.4vw,76px);font-weight:600;line-height:1.04;letter-spacing:-.04em;padding-bottom:.1em;margin:24px auto 16px;max-width:900px;background:linear-gradient(180deg,var(--fg) 35%,rgba(var(--w),.38));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);max-width:580px;margin:0 auto;font-size:17px}
+.dbs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:980px;margin:40px auto 0;text-align:left}
+.db{display:flex;gap:14px;align-items:center;padding:18px;cursor:pointer;width:100%;text-align:left;transition:transform .4s var(--ease),background .4s,border-color .4s;border-radius:22px}
+.db:active{transform:scale(.97);transition-duration:.1s}
+.db .tx{min-width:0;flex:1}
+.db h3{font-size:16px;font-weight:600;letter-spacing:-.015em;line-height:1.3}
+.db small{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12.5px;margin-top:3px}
+.db .dbn{font-size:26px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.glass.db.on{background:var(--pri);border-color:transparent}
+.glass.db.on h3,.glass.db.on small,.glass.db.on .dbn{color:var(--on)}
+.glass.db.on small{opacity:.65}
+.ib{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:21px;color:var(--fg);background:var(--ibg);border:1px solid rgba(var(--w),.14);box-shadow:var(--ish),inset 0 1px 0 rgba(255,255,255,.28);flex:none}
+.single-links{margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* khung duyệt */
+main{flex:1;padding:44px 0 8px}
+.browser{padding:22px;border-radius:28px;overflow:visible}
+.crumb{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:10px 12px;border-radius:16px;background:rgba(var(--w),.04);border:1px solid rgba(var(--w),.08);font-size:14px;scrollbar-width:none;margin-bottom:16px}
+.crumb::-webkit-scrollbar{display:none}
+.crumb button{background:none;border:0;cursor:pointer;color:var(--mut);padding:5px 10px;border-radius:10px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;transition:.25s;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.crumb button:hover{color:var(--fg);background:rgba(var(--w),.08)}
+.crumb .cur{color:var(--fg);font-weight:500;padding:5px 10px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.crumb svg{color:var(--mut);opacity:.6}
+.toolbar{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.fl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0;max-width:100%}
+.fl::-webkit-scrollbar{display:none}
+.fp{flex:none;display:inline-flex;gap:6px;align-items:center;padding:8px 15px;border-radius:99px;font-size:13px;font-weight:500;cursor:pointer;background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.12);color:var(--soft);transition:.3s var(--ease)}
+.fp:hover{background:rgba(var(--w),.1)}
+.fp.on{background:var(--pri);color:var(--on);border-color:transparent}
+.fp:active{transform:scale(.95)}
+.sbar{display:flex;gap:8px;align-items:center;flex:1;min-width:260px;max-width:560px}
+.sin{position:relative;flex:1}
+.sin>svg{position:absolute;left:14px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--mut)}
+.sin input{width:100%;height:42px;border-radius:99px;border:1px solid rgba(var(--w),.14);background:rgba(var(--w),.05);color:var(--fg);padding:0 40px 0 40px;font:inherit;font-size:14px;outline:none;transition:.3s}
+.sin input::placeholder{color:var(--mut)}
+.sin input:focus{border-color:rgba(var(--w),.45);box-shadow:0 0 0 4px rgba(var(--w),.1)}
+.sin .clr{position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;background:none;color:var(--mut);cursor:pointer;display:none;place-items:center;border-radius:50%}
+.sin .clr.show{display:grid}.sin .clr:hover{background:rgba(var(--w),.1);color:var(--fg)}
+.sbar .btn{height:42px;padding:0 18px}
+.scope{height:42px;padding:0 14px}
+.stats{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:0 4px}
+.stats .l{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.stats .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:500;padding:4px 12px;border-radius:99px;background:rgba(var(--w),.07);border:1px solid rgba(var(--w),.14);color:var(--fg)}
+.selw{position:relative;display:inline-flex;align-items:center;gap:6px;padding:0 12px;height:34px;border-radius:99px;background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.14);font-size:13px;color:var(--soft)}
+.selw select{background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:13px;cursor:pointer;padding-right:2px}
+.selw select option{background:#1c1c1e;color:#fff}
+[data-theme=light] .selw select option{background:#fff;color:#1d1d1f}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:rgba(var(--w),.05);border:1px solid rgba(var(--w),.14)}
+.seg button{height:28px;padding:0 12px;border:0;border-radius:99px;background:none;color:var(--mut);font-size:13px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;transition:.3s var(--ease)}
+.seg button.on{background:var(--pri);color:var(--on)}
+.res{position:relative;min-height:340px}
+.tw{overflow-x:auto;border-radius:18px;border:1px solid rgba(var(--w),.1);background:rgba(var(--w),.02)}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:500;text-align:left;padding:14px 16px;border-bottom:1px solid rgba(var(--w),.1);background:rgba(var(--w),.03)}
+td{padding:11px 16px;border-bottom:1px solid rgba(var(--w),.06);font-size:14px;vertical-align:middle}
+tbody tr{transition:background .25s}
+tbody tr:hover{background:rgba(var(--w),.05)}
+tbody tr:last-child td{border-bottom:0}
+.c-n{width:48px;text-align:center;color:var(--mut);font-size:12px}
+.c-s{color:var(--soft);font-size:13px}
+.c-a{text-align:right}
+.nmc{display:flex;gap:12px;align-items:center;min-width:0}
+.nmt{min-width:0}
+.nm{display:block;font-weight:500;cursor:pointer;max-width:min(52vw,520px);overflow:hidden;text-overflow:ellipsis;transition:color .25s}
+.nm:hover{text-decoration:underline;text-underline-offset:3px}
+.meta{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center;margin-top:1px}
+.meta button{background:none;border:0;color:var(--soft);cursor:pointer;font-size:12px;display:inline-flex;gap:4px;align-items:center;padding:0}
+.meta button:hover{color:var(--fg);text-decoration:underline}
+.ti{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;color:var(--fg);background:var(--ibg);border:1px solid rgba(var(--w),.14);box-shadow:0 4px 12px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2);flex:none}
+[data-theme=light] .ti{box-shadow:0 4px 10px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+.ti.lg{width:64px;height:64px;border-radius:20px;font-size:28px}
+.acts{display:inline-flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:16px}
+.gc{padding:18px;display:flex;flex-direction:column;gap:10px;min-height:196px;animation:up .5s var(--ease) both}
+.gc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gc h3{font-size:15px;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;word-break:break-word}
+.gc h3:hover{text-decoration:underline;text-underline-offset:3px}
+.gc .acts{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid rgba(var(--w),.08)}
+.gc .acts .btn{padding:8px 10px;font-size:13px}
+.gc .acts .btn.full{grid-column:1/-1}
+.gc.back{align-items:center;justify-content:center;text-align:center;cursor:pointer;color:var(--soft)}
+.tag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(var(--w),.08);border:1px solid rgba(var(--w),.12);color:var(--soft);white-space:nowrap}
+mark.hl{background:var(--fg);color:var(--bg);padding:0 4px;border-radius:5px;font-weight:500}
+.more{display:flex;justify-content:center;margin-top:18px}
+.empty{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 24px;gap:6px}
+.empty.on{display:flex}
+.empty .ib{width:68px;height:68px;border-radius:22px;font-size:30px;margin-bottom:14px}
+.empty h3{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.empty p{color:var(--mut);font-size:14px;max-width:380px;margin-bottom:14px}
+.ld{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;border-radius:20px;background:rgba(var(--w),.02);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--soft);font-size:14px}
+.ld.on{display:flex}
 .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.line-clamp-1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#toastContainer{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
-.toast-msg{background:var(--glass2);color:var(--ink);border:1px solid var(--line);padding:10px 20px;border-radius:99px;font-size:13px;font-weight:500;box-shadow:var(--shadow);animation:toastIn .45s var(--ease) forwards,toastOut .25s 2.7s forwards;display:flex;align-items:center;gap:8px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
-@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes toastOut{from{opacity:1}to{opacity:0}}
-/* nút chính: đen ở giao diện sáng, trắng ở giao diện tối */
-html.dark .bg-pastel-500,html.dark .bg-pastel-500 *{background-color:#fff;color:#000!important}
-html.dark .bg-pastel-500 *{background-color:transparent}
-html.dark .hover\:bg-pastel-600:hover{background-color:#e5e5ea!important}
-html.dark [class*="from-pastel-600"]{background-image:linear-gradient(135deg,#fff,#aeaeb2)!important;color:#000!important}
-html.dark [class*="from-pastel-600"] *{color:#000!important}
-html.dark .text-pastel-500:not([class*="dark:text-"]),html.dark .text-pastel-600:not([class*="dark:text-"]),html.dark .text-pastel-700:not([class*="dark:text-"]),html.dark .text-pastel-800:not([class*="dark:text-"]){color:#f5f5f7}
-html.dark .bg-pastel-100:not([class*="dark:bg-"]),html.dark .bg-pastel-50:not([class*="dark:bg-"]){background-color:rgba(255,255,255,.08)}
-@media (prefers-reduced-transparency:reduce){.glass-panel,.glass-card,.glass-pill,.toast-msg{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sk{height:56px;border-radius:14px;background:rgba(var(--w),.05);margin-bottom:8px;animation:sh 1.6s ease-in-out infinite}
+@keyframes sh{50%{opacity:.4}}
+/* modal */
+.ov{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;overscroll-behavior:contain;background:rgba(0,0,0,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity .35s}
+[data-theme=light] .ov{background:rgba(245,245,247,.6)}
+.ov.on{display:flex}.ov.vis{opacity:1}
+.md{position:relative;width:min(520px,100%);margin:auto;padding:28px;border-radius:28px;background:rgba(18,18,20,.82);transform:scale(.97);transition:transform .45s var(--ease)}
+[data-theme=light] .md{background:rgba(255,255,255,.9)}
+.ov.vis .md{transform:none}
+.md.big{width:min(1180px,100%);height:min(92vh,860px);padding:0;display:flex;flex-direction:column}
+.md .x{position:absolute;right:14px;top:14px;z-index:3}
+.mh{display:flex;gap:14px;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(var(--w),.1);flex:none}
+.mh .tx{min-width:0;flex:1}
+.mh h3{font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh p{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb{flex:1;position:relative;min-height:0;background:rgba(var(--w),.03)}
+.mb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.mb .imgw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.mb .imgw img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
+.mb .fb,.mb .pl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--soft);font-size:14px}
+.mb .fb p{color:var(--mut);max-width:380px;font-size:13px;margin-bottom:10px}
+.hid{display:none!important}
+.dt{text-align:center}
+.dt .ti{margin:6px auto 14px}
+.dt h3{font-size:19px;font-weight:600;letter-spacing:-.02em;word-break:break-word;margin-bottom:8px}
+.dl{display:grid;gap:10px;text-align:left;margin:20px 0;padding:14px 16px;border-radius:16px;background:rgba(var(--w),.04);border:1px solid rgba(var(--w),.08);font-size:14px}
+.dl div{display:flex;justify-content:space-between;gap:14px}.dl span{color:var(--mut)}.dl b{font-weight:500;text-align:right;word-break:break-word}
+.dt .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dt .acts .full{grid-column:1/-1}
+.gs{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:rgba(var(--w),.04);border:1px solid rgba(var(--w),.08);margin-bottom:10px}
+.gs i{font-style:normal;width:30px;height:30px;border-radius:10px;background:var(--pri);color:var(--on);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.gs h4{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.gs p{font-size:13.5px;color:var(--mut);margin-top:2px}
+.md h2.t{font-size:26px;font-weight:600;letter-spacing:-.03em;text-align:left;background:none;color:var(--fg);-webkit-text-fill-color:var(--fg);margin:6px 0 4px;padding:0}
+.md .sb{color:var(--mut);font-size:14px;margin-bottom:18px}
+.mf{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+/* toast */
+#toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.toast{display:flex;gap:8px;align-items:center;background:rgba(28,28,30,.92);color:#f5f5f7;border:1px solid rgba(255,255,255,.14);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:500;box-shadow:0 12px 40px rgba(0,0,0,.4);backdrop-filter:blur(20px);animation:ti .45s var(--ease) both,to .4s 2.4s forwards}
+[data-theme=light] .toast{background:rgba(255,255,255,.95);color:#1d1d1f;border-color:rgba(0,0,0,.1)}
+.toast.bad svg{color:var(--red)}.toast svg{color:var(--green)}
+@keyframes ti{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes to{to{opacity:0}}
+/* footer */
+footer{border-top:1px solid rgba(var(--w),.08);background:rgba(var(--w),.02);padding:32px 0 28px;margin-top:48px}
+.fr{display:flex;gap:18px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.fr p{color:var(--mut);font-size:13px}
+.fr .fl2{display:flex;gap:18px;font-size:13px;color:var(--mut);align-items:center;flex-wrap:wrap}
+.fr .fl2 a,.fr .fl2 button{background:none;border:0;cursor:pointer;color:var(--mut);transition:.25s}
+.fr .fl2 a:hover,.fr .fl2 button:hover{color:var(--fg)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+@media(max-width:820px){.links{display:none}.dbs{grid-template-columns:1fr}.wrap{padding:0 16px}.browser{padding:14px;border-radius:24px}.hide-sm{display:none}.nav-r .btn span{display:none}.nav-r .btn{padding:9px 12px}.hero{padding-top:44px}.md.big{height:94vh}.nm{max-width:46vw}}
+@media(max-width:520px){.sbar{min-width:100%;max-width:none}.sbar .btn span{display:none}.sbar .btn{padding:0 14px}.scope span{display:none}nav{padding-left:14px}.logo em{display:none}}
+@media(prefers-reduced-transparency:reduce){nav,.glass,.md,.ov{backdrop-filter:none;-webkit-backdrop-filter:none}.glass,nav{background:var(--bg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="antialiased min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e6f4fe] to-[#ddf0fd] dark:from-[#051324] dark:via-[#091e38] dark:to-[#08182d] text-slate-800 dark:text-slate-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-pastel-200 selection:text-pastel-900">
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+<symbol id="ic-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/></symbol>
+<symbol id="ic-folderopen" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="ic-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+<symbol id="ic-filetext" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+<symbol id="ic-sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+<symbol id="ic-slides" viewBox="0 0 24 24"><path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M8 21l4-4 4 4"/></symbol>
+<symbol id="ic-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+<symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="ic-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="ic-upr" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+<symbol id="ic-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="ic-back" viewBox="0 0 24 24"><path d="M14 9 9 4 4 9M20 20h-7a4 4 0 0 1-4-4V4"/></symbol>
+<symbol id="ic-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="ic-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+<symbol id="ic-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="ic-help" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+<symbol id="ic-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></symbol>
+<symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></symbol>
+<symbol id="ic-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+<symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M9 8h7"/></symbol>
+<symbol id="ic-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+<symbol id="ic-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+</defs></svg>
 
-    <!-- Ambient glowing orbs & particles -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        <div class="orb-ambient w-96 h-96 -top-24 -left-20 bg-sky-300/35 dark:bg-sky-900/25"></div>
-        <div class="orb-ambient w-[440px] h-[440px] top-1/3 -right-28 bg-amber-200/35 dark:bg-amber-950/20" style="animation-delay: -7s;"></div>
-        <div class="orb-ambient w-[480px] h-[480px] -bottom-32 left-1/4 bg-teal-200/30 dark:bg-cyan-950/25" style="animation-delay: -12s;"></div>
-    </div>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 
-    <!-- Floating shapes rising gently -->
-    <ul class="floating-shapes" aria-hidden="true">
-        <li></li><li></li><li></li><li></li><li></li>
-    </ul>
+<nav>
+  <a href="/" class="logo" title="Về trang chủ Wiky"><span class="lm"><svg class="i" style="width:16px"><use href="#ic-layers"/></svg></span>Wiky <em>Drive</em></a>
+  <div class="links" id="links"></div>
+  <div class="nav-r">
+    <button class="tg" id="helpBtn" aria-label="Hướng dẫn" title="Hướng dẫn sử dụng"><svg class="i"><use href="#ic-help"/></svg></button>
+    <button class="tg" id="tg" aria-label="Đổi giao diện sáng/tối"><svg class="i sun"><use href="#ic-sun"/></svg><svg class="i moon"><use href="#ic-moon"/></svg></button>
+    <a href="/" class="btn" data-mag><svg class="i"><use href="#ic-home"/></svg><span>Trang chủ</span></a>
+  </div>
+</nav>
 
-    <!-- Toast container -->
-    <div id="toastContainer"></div>
+<header class="hero">
 
-    <div class="relative z-10 flex flex-col flex-1 h-full w-full">
-        <!-- Top Navigation -->
-        <nav class="glass-panel sticky top-0 z-40 h-20 px-4 sm:px-8 lg:px-12 flex items-center justify-between shadow-glass-sm transition-all">
-            <!-- Brand & Identity -->
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pastel-600 to-sky-400 flex items-center justify-center text-white font-extrabold text-2xl shadow-md shadow-pastel-500/25 border border-white/70">
-                    <i class="ph-bold ph-compass"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white leading-tight tracking-tight">Cổng Tài Liệu Số</h1>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50">Trang Chủ</span>
-                    </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Trung tâm điều hướng & trợ lý AI giáo dục</p>
-                </div>
-            </div>
+  <h1 id="h1">Wiky Drive</h1>
+  <p class="lead" id="lead"></p>
+  <div class="dbs" id="dbs"></div>
+  <div class="single-links" id="singleLinks"></div>
+</header>
 
-            <!-- Right Controls -->
-            <div class="flex items-center gap-2.5">
-                <!-- Live Clock Widget -->
-                <div class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl glass-pill text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-glass-sm">
-                    <i class="ph-bold ph-clock text-pastel-500 text-sm"></i>
-                    <span id="headerClock">--:--:--</span>
-                </div>
+<main>
+  <div class="wrap">
+    <section class="glass browser" id="browser">
+      <div class="crumb" id="crumb"></div>
 
-                <!-- Guide Button -->
-                <button onclick="openGuideModal(true)" title="Xem hướng dẫn sử dụng" class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl glass-panel text-slate-700 dark:text-pastel-200 hover:text-pastel-600 dark:hover:text-white transition-all shadow-glass-sm hover:scale-105 active:scale-95 text-xs font-bold border border-pastel-300/40 dark:border-pastel-500/30 bg-pastel-50/50 dark:bg-sky-950/40">
-                    <i class="ph-fill ph-book-open text-base text-pastel-500"></i>
-                    <span class="hidden md:inline">Hướng Dẫn</span>
-                </button>
-
-                <!-- Theme Toggle Button -->
-                <button id="themeToggle" title="Chuyển chế độ sáng/tối" class="w-11 h-11 rounded-2xl glass-panel flex items-center justify-center text-slate-600 dark:text-pastel-200 hover:text-pastel-600 dark:hover:text-white transition-all shadow-glass-sm hover:scale-105 active:scale-95">
-                    <i class="ph-duotone ph-moon text-2xl dark:hidden text-slate-700"></i>
-                    <i class="ph-duotone ph-sun text-2xl hidden dark:block text-amber-300"></i>
-                </button>
-            </div>
-        </nav>
-
-        <main class="flex-1 flex flex-col max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-            
-            <!-- Hero Header Banner -->
-            <div class="mb-10 p-6 sm:p-10 rounded-3xl glass-panel shadow-glass-md flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-                <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-pastel-400/20 blur-3xl pointer-events-none"></div>
-
-                <div class="relative z-10 max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-pastel-100/90 dark:bg-pastel-950/70 text-pastel-700 dark:text-pastel-300 border border-pastel-200 dark:border-pastel-800 mb-3.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                        Hệ Thống Số Hóa & Trí Tuệ Nhân Tạo
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
-                        TRUNG TÂM <span class="text-pastel-500">TÀI LIỆU & AI SƯ PHẠM</span>
-                    </h2>
-                    <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-2.5 leading-relaxed font-medium">
-                        Hệ thống kho tài liệu đồng bộ đám mây tích hợp trợ lý AI soạn giảng và thẩm định giáo án mầm non.
-                    </p>
-                </div>
-
-                <div class="relative z-10 flex flex-row md:flex-col items-start md:items-end justify-between gap-3 border-t md:border-t-0 md:border-l border-white/60 dark:border-white/10 pt-4 md:pt-0 md:pl-8 shrink-0">
-                    <div class="text-left md:text-right">
-                        <p class="text-[11px] font-bold uppercase tracking-widest text-pastel-600 dark:text-pastel-400">Trạng thái kết nối</p>
-                        <p id="systemStatusBadge" class="text-sm font-bold text-slate-800 dark:text-white flex items-center md:justify-end gap-1.5 mt-0.5">
-                            <i class="ph-fill ph-check-circle text-emerald-500"></i> Hệ thống sẵn sàng
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Application Selection Cards Grid (4 Apps) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                
-                <!-- CARD 1: Lớp 2 (DataTH) -->
-                <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group border border-white/80 dark:border-pastel-400/20 shadow-glass-md">
-                    <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-sky-400/10 dark:bg-sky-400/5 blur-2xl group-hover:bg-sky-400/20 transition-all pointer-events-none"></div>
-
-                    <div>
-                        <!-- Header badge & icon -->
-                        <div class="flex items-start justify-between gap-4 mb-6">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-500 to-pastel-400 text-white flex items-center justify-center text-3xl shadow-lg shadow-sky-500/25 border border-white/50 group-hover:scale-105 transition-transform">
-                                <i class="ph-fill ph-student"></i>
-                            </div>
-                            <div class="flex flex-col items-end gap-1.5">
-                                <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
-                                    Tiểu Học Mỹ An
-                                </span>
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center gap-1">
-                                    <i class="ph-bold ph-check text-emerald-500"></i> Sẵn sàng truy cập
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Title and subtitle -->
-                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2 leading-tight group-hover:text-pastel-600 dark:group-hover:text-pastel-400 transition-colors">
-                            Tài Nguyên & Bài Giảng Lớp 2
-                        </h3>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed mb-6">
-                            Kho tài liệu slide bài giảng môn Tiếng Việt, Toán và tài liệu bổ trợ tiểu học.
-                        </p>
-
-                        <!-- Key Feature highlights -->
-                        <div class="space-y-2.5 mb-8">
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-book-open-text"></i>
-                                </div>
-                                <span>Bài giảng điện tử Tiếng Việt, Toán Lớp 2</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-file-ppt"></i>
-                                </div>
-                                <span>Tập tin PowerPoint, PDF xem trước trực tiếp</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-cloud-arrow-down"></i>
-                                </div>
-                                <span>Truy xuất dữ liệu trực tiếp Google Drive</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Button -->
-                    <div class="pt-5 border-t border-white/60 dark:border-white/10">
-                        <a id="btnApp1" href="/Drive/DataTH" class="w-full py-3.5 px-5 rounded-2xl bg-pastel-500 hover:bg-pastel-600 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-glass-sm shadow-pastel-500/25 active:scale-95 transition-all group-hover:shadow-pastel-500/40">
-                            <span>Truy cập Tài Nguyên Lớp 2</span>
-                            <i class="ph-bold ph-arrow-right text-base"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- CARD 2: Mầm Non (DataMN) -->
-                <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group border border-white/80 dark:border-pastel-400/20 shadow-glass-md">
-                    <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-amber-400/10 dark:bg-amber-400/5 blur-2xl group-hover:bg-amber-400/20 transition-all pointer-events-none"></div>
-
-                    <div>
-                        <!-- Header badge & icon -->
-                        <div class="flex items-start justify-between gap-4 mb-6">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-400 text-white flex items-center justify-center text-3xl shadow-lg shadow-amber-500/25 border border-white/50 group-hover:scale-105 transition-transform">
-                                <i class="ph-fill ph-file"></i>
-                            </div>
-                            <div class="flex flex-col items-end gap-1.5">
-                                <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                                    Mầm Non Mỹ An
-                                </span>
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center gap-1">
-                                    <i class="ph-bold ph-check text-emerald-500"></i> Sẵn sàng truy cập
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Title and subtitle -->
-                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2 leading-tight group-hover:text-amber-500 dark:group-hover:text-amber-400 transition-colors">
-                            Tài Nguyên Năm Học Mầm Non
-                        </h3>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed mb-6">
-                            Hệ thống tài liệu, kế hoạch giáo dục, biên bản kế hoạch chuyên môn mầm non.
-                        </p>
-
-                        <!-- Key Feature highlights -->
-                        <div class="space-y-2.5 mb-8">
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-folders"></i>
-                                </div>
-                                <span>Giáo án, Kế hoạch dữ liệu theo từng năm học</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-file-ppt"></i>
-                                </div>
-                                <span>Tập tin Word, Excel, PDF xem trước trực tiếp</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-cloud-arrow-down"></i>
-                                </div>
-                                <span>Truy xuất dữ liệu trực tiếp Google Drive</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Button -->
-                    <div class="pt-5 border-t border-white/60 dark:border-white/10">
-                        <a id="btnApp2" href="/Drive/DataMN" class="w-full py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-glass-sm shadow-amber-500/25 active:scale-95 transition-all group-hover:shadow-amber-500/40">
-                            <span>Truy cập Tài Nguyên Mầm Non</span>
-                            <i class="ph-bold ph-arrow-right text-base"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- CARD 3: AI Viết Giáo Án (GiaoAn.html) -->
-                <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group border border-white/80 dark:border-emerald-400/20 shadow-glass-md">
-                    <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-emerald-400/10 dark:bg-emerald-400/5 blur-2xl group-hover:bg-emerald-400/20 transition-all pointer-events-none"></div>
-
-                    <div>
-                        <!-- Header badge & icon -->
-                        <div class="flex items-start justify-between gap-4 mb-6">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 text-white flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/25 border border-white/50 group-hover:scale-105 transition-transform">
-                                <i class="ph-fill ph-magic-wand"></i>
-                            </div>
-                            <div class="flex flex-col items-end gap-1.5">
-                                <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                                    WIKYAI - Soạn Giảng
-                                </span>
-                                <span id="app3PrefetchBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center gap-1">
-                                    <i class="ph-bold ph-check"></i> Trợ lý Sẵn sàng
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Title and subtitle -->
-                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                            AI Viết Giáo Án Mầm Non
-                        </h3>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed mb-6">
-                            Tự động biên soạn KHGD Chủ Đề, Tuần & Giáo Án Chi Tiết Ngày theo chuẩn Mầm Non Mỹ An.
-                        </p>
-
-                        <!-- Key Feature highlights -->
-                        <div class="space-y-2.5 mb-8">
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-sparkle"></i>
-                                </div>
-                                <span>Lập KHGD Chủ đề, Tuần và Chi tiết Ngày tự động</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-chats-teardrop"></i>
-                                </div>
-                                <span>Xây dựng kịch bản lời thoại Cô - Trẻ sinh động</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-paperclip"></i>
-                                </div>
-                                <span>Nhập tệp Kế hoạch mẫu (.docx, .pdf, .txt)</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Button -->
-                    <div class="pt-5 border-t border-white/60 dark:border-white/10">
-                        <a id="btnApp3" href="#" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-glass-sm shadow-emerald-600/25 active:scale-95 transition-all group-hover:shadow-emerald-600/40">
-                            <span>Truy cập AI Viết Giáo Án</span>
-                            <i class="ph-bold ph-arrow-right text-base"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- CARD 4: AI Thẩm Định Giáo Án -->
-                <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group border border-white/80 dark:border-rose-400/20 shadow-glass-md">
-                    <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-rose-400/10 dark:bg-rose-400/5 blur-2xl group-hover:bg-rose-400/20 transition-all pointer-events-none"></div>
-
-                    <div>
-                        <!-- Header badge & icon -->
-                        <div class="flex items-start justify-between gap-4 mb-6">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 via-rose-500 to-pink-500 text-white flex items-center justify-center text-3xl shadow-lg shadow-rose-500/25 border border-white/50 group-hover:scale-105 transition-transform">
-                                <i class="ph-fill ph-seal-check"></i>
-                            </div>
-                            <div class="flex flex-col items-end gap-1.5">
-                                <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
-                                    WIKYAI - Thẩm Định
-                                </span>
-                                <span id="app4PrefetchBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 flex items-center gap-1">
-                                    <i class="ph-bold ph-check"></i> Đang cập nhật
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Title and subtitle -->
-                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2 leading-tight group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                            AI Thẩm Định Giáo Án
-                        </h3>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed mb-6">
-                            Công cụ AI phân tích, thẩm định tính chuẩn xác sư phạm và đánh giá chất lượng bài giảng.
-                        </p>
-
-                        <!-- Key Feature highlights -->
-                        <div class="space-y-2.5 mb-8">
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-clipboard-text"></i>
-                                </div>
-                                <span>Phân tích tính sư phạm & mức đáp ứng chuẩn GDMN</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-lightbulb"></i>
-                                </div>
-                                <span>Gợi ý bổ sung STEAM, SEL & Lấy trẻ làm trung tâm</span>
-                            </div>
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                <div class="w-6 h-6 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
-                                    <i class="ph-bold ph-check-circle"></i>
-                                </div>
-                                <span>Đánh giá chi tiết điểm mạnh & điểm cần hoàn thiện</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Button -->
-                    <div class="pt-5 border-t border-white/60 dark:border-white/10">
-                        <a id="btnApp4" href="#" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-purple-600 to-rose-600 hover:from-purple-700 hover:to-rose-700 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-glass-sm shadow-rose-500/25 active:scale-95 transition-all group-hover:shadow-rose-500/40">
-                            <span>Đang cập nhật</span>
-                            <i class="ph-bold ph-arrow-right text-base"></i>
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Quick Features Overview Grid -->
-            <div class="mb-10">
-                <div class="text-center max-w-xl mx-auto mb-8">
-                    <h4 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Tính Năng Nổi Bật</h4>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Hệ thống đồng bộ Google Drive & Trí tuệ nhân tạo hỗ trợ tối đa cho Giáo viên</p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="glass-panel p-5 rounded-2xl flex items-start gap-3.5 shadow-glass-sm">
-                        <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shrink-0">
-                            <i class="ph-bold ph-cloud-arrow-down"></i>
-                        </div>
-                        <div>
-                            <h5 class="font-bold text-sm text-slate-900 dark:text-white">Đồng bộ tự động</h5>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Dữ liệu liên tục cập nhật theo Google Apps Script.</p>
-                        </div>
-                    </div>
-
-                    <div class="glass-panel p-5 rounded-2xl flex items-start gap-3.5 shadow-glass-sm">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
-                            <i class="ph-bold ph-sparkle"></i>
-                        </div>
-                        <div>
-                            <h5 class="font-bold text-sm text-slate-900 dark:text-white">Trợ lý AI Thông Minh</h5>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Biên soạn và thẩm định giáo án tự động theo tiêu chuẩn GDMN.</p>
-                        </div>
-                    </div>
-
-                    <div class="glass-panel p-5 rounded-2xl flex items-start gap-3.5 shadow-glass-sm">
-                        <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl shrink-0">
-                            <i class="ph-bold ph-eye"></i>
-                        </div>
-                        <div>
-                            <h5 class="font-bold text-sm text-slate-900 dark:text-white">Xem trước an toàn</h5>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Xem file trực tiếp trên trình duyệt mà không cần tải về máy.</p>
-                        </div>
-                    </div>
-
-                    <div class="glass-panel p-5 rounded-2xl flex items-start gap-3.5 shadow-glass-sm">
-                        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">
-                            <i class="ph-bold ph-magnifying-glass"></i>
-                        </div>
-                        <div>
-                            <h5 class="font-bold text-sm text-slate-900 dark:text-white">Tìm kiếm thông minh</h5>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Dựa vào từ khóa cần tìm quét nhanh toàn hệ thống.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ADVANCED WIDGETS SECTION (Bên dưới Tính Năng Nổi Bật) -->
-            <div class="mb-12">
-                <div class="flex items-center justify-between mb-6">
-                    <div>
-                        <h4 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                            <i class="ph-bold ph-chart-polar text-pastel-500"></i>
-                            Tiện Ích Web App
-                        </h4>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                            Theo dõi tốc độ đường truyền Google Cloud và độ trễ phản hồi thời gian thực
-                        </p>
-                    </div>
-                    <button onclick="refreshMetrics()" title="Kiểm tra lại tốc độ" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-panel text-xs font-bold text-pastel-600 dark:text-pastel-300 hover:bg-pastel-500 hover:text-white transition-all shadow-sm">
-                        <i class="ph-bold ph-arrows-clockwise" id="refreshMetricsIcon"></i>
-                        <span>Kiểm tra lại</span>
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    <!-- Widget 1: Tốc độ mạng & Latency -->
-                    <div class="glass-panel p-5 rounded-3xl relative overflow-hidden shadow-glass-sm border border-white/80 dark:border-pastel-400/20">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tốc độ mạng</span>
-                            <span id="networkPingStatus" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 radar-pulse"></span>
-                                Rất nhanh
-                            </span>
-                        </div>
-                        <div class="flex items-baseline gap-2 mb-2">
-                            <span id="metricSpeedValue" class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">--</span>
-                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">ms độ trễ</span>
-                        </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                            Đo thời gian phản hồi của Google Apps Script & Drive API.
-                        </p>
-                        <div class="w-full bg-slate-200/80 dark:bg-slate-700/60 rounded-full h-2 overflow-hidden">
-                            <div id="speedProgressBar" class="bg-gradient-to-r from-emerald-400 to-pastel-500 h-2 rounded-full transition-all duration-700" style="width: 85%;"></div>
-                        </div>
-                        <div class="flex justify-between items-center text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-2">
-                            <span>Truy xuất dữ liệu:</span>
-                            <span id="metricThroughput" class="font-bold text-pastel-600 dark:text-pastel-400">Trực tiếp (Live Cloud)</span>
-                        </div>
-                    </div>
-
-                    <!-- Widget 2: Thời gian thực chi tiết -->
-                    <div class="glass-panel p-5 rounded-3xl relative overflow-hidden shadow-glass-sm border border-white/80 dark:border-pastel-400/20">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Thời gian thực</span>
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300">
-                                GMT+7
-                            </span>
-                        </div>
-                        <div class="flex items-baseline gap-2 mb-1">
-                            <span id="widgetDigitalClock" class="text-3xl font-black text-pastel-600 dark:text-pastel-400 font-mono tracking-tight">--:--:--</span>
-                        </div>
-                        <p id="widgetFullDate" class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-4">
-                            Đang đồng bộ ngày tháng...
-                        </p>
-                        <div class="pt-3 border-t border-slate-200/60 dark:border-slate-700/50 flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
-                            <span class="flex items-center gap-1.5">
-                                <i class="ph-bold ph-hourglass-high text-amber-500"></i> Thời gian online:
-                            </span>
-                            <span id="sessionTimer" class="font-mono font-bold text-slate-800 dark:text-white">00:00</span>
-                        </div>
-                    </div>
-
-                    <!-- Widget 3: Trạng thái đám mây -->
-                    <div class="glass-panel p-5 rounded-3xl relative overflow-hidden shadow-glass-sm border border-white/80 dark:border-pastel-400/20">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Trạng thái đám mây</span>
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
-                                Hoạt động
-                            </span>
-                        </div>
-                        <div class="flex items-baseline gap-2 mb-2">
-                            <span class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Google Cloud</span>
-                        </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                            Kết nối trực tiếp Google Drive API không cần bộ nhớ tạm.
-                        </p>
-                        <div class="flex items-center justify-between text-xs font-semibold pt-2 border-t border-slate-200/60 dark:border-slate-700/50">
-                            <span class="text-slate-500 dark:text-slate-400">Phương thức:</span>
-                            <span class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">Direct Live Fetch</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </main>
-
-        <!-- Footer -->
-        <footer class="glass-panel border-t border-white/60 dark:border-white/10 mt-auto py-8 transition-colors">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-pastel-500 flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                        <i class="ph-bold ph-graduation-cap"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Hệ Thống Kho Tài Liệu Số & AI Sư Phạm</h4>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Trang chủ điều hướng trung tâm</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    <button onclick="openGuideModal(true)" class="hover:text-pastel-500 transition-colors flex items-center gap-1 font-bold text-pastel-600 dark:text-pastel-400">
-                        <i class="ph-bold ph-book-open text-sm"></i> Hướng dẫn
-                    </button>
-                    <span>•</span>
-                    <button onclick="location.reload()" class="hover:text-pastel-500 transition-colors">Tải lại trang</button>
-                    <span>•</span>
-                    <span class="text-slate-400 dark:text-slate-500 font-medium">Nh4tHuy</span>
-                </div>
-            </div>
-        </footer>
-    </div>
-
-    <!-- MODAL: HƯỚNG DẪN 4 BƯỚC SỬ DỤNG HỆ THỐNG -->
-    <div id="guideModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 hidden bg-slate-950/70 opacity-0 transition-opacity backdrop-blur-md">
-        <div class="glass-panel w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl relative border border-white/80 dark:border-pastel-400/30 transform scale-95 opacity-0 transition-all duration-300 flex flex-col max-h-[92vh]" id="guideModalContent">
-            
-            <!-- Modal Header -->
-            <div class="p-5 sm:p-6 bg-gradient-to-r from-pastel-600 via-sky-600 to-amber-500 text-white flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl border border-white/30 shrink-0 shadow-sm">
-                        <i class="ph-fill ph-compass"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-base sm:text-lg font-bold">Hướng Dẫn Nhanh</h3>
-                        </div>
-                        <p class="text-xs text-white/90">Các bước truy cập kho tài liệu & sử dụng trợ lý AI.</p>
-                    </div>
-                </div>
-                <button onclick="closeGuideModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-rose-500 flex items-center justify-center text-white transition-colors text-base">
-                    <i class="ph-bold ph-x"></i>
-                </button>
-            </div>
-
-            <!-- Modal Body: 4 Bước Hướng Dẫn -->
-            <div class="p-5 sm:p-6 overflow-y-auto space-y-3.5 flex-1">
-                <!-- Bước 1 -->
-                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 shadow-sm hover:border-pastel-400 transition-all">
-                    <div class="w-9 h-9 rounded-xl bg-pastel-500 text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">
-                        1
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-                            <span>Chọn Ứng Dụng Hoặc Trợ Lý AI</span>
-                            <i class="ph-bold ph-squares-four text-pastel-500 text-xs"></i>
-                        </h4>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                            Bấm nút <b>Truy cập</b> tại các thẻ ứng dụng: <b>Lớp 2</b>, <b>Mầm Non</b>, <b>AI Viết Giáo Án</b> hoặc <b>AI Thẩm Định Giáo Án</b>.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Bước 2 -->
-                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 shadow-sm hover:border-sky-400 transition-all">
-                    <div class="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">
-                        2
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-                            <span>Tìm kiếm & Tải tệp Kế hoạch</span>
-                            <i class="ph-bold ph-magnifying-glass text-sky-500 text-xs"></i>
-                        </h4>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                            Với kho lưu trữ: tìm kiếm theo từ khóa bài học. Với web app AI Viết Giáo Án: tải lên tệp Kế hoạch mẫu (.docx, .pdf) ở Widget bên trái.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Bước 3 -->
-                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 shadow-sm hover:border-amber-400 transition-all">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">
-                        3
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-                            <span>Sử dụng Lệnh Nhanh AI</span>
-                            <i class="ph-bold ph-sparkle text-amber-500 text-xs"></i>
-                        </h4>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                            Bấm vào nút <b>✨ Lệnh Nhanh</b> để chọn câu lệnh tạo KHGD Chủ đề, KHGD Tuần hoặc Giáo án chi tiết từng ngày cực kỳ nhanh chóng.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Bước 4 -->
-                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 shadow-sm hover:border-emerald-400 transition-all">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">
-                        4
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-                            <span>Sao chép & Tải về sử dụng</span>
-                            <i class="ph-bold ph-copy text-emerald-500 text-xs"></i>
-                        </h4>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                            Nhấn nút <b>"Sao Chép Toàn Bộ"</b> để dán giáo án sang Microsoft Word hoặc tải file bài giảng trực tiếp về máy.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Modal Footer: Checkbox + 2 Nút (Xem video & Đóng) -->
-            <div class="p-4 sm:p-5 bg-white/80 dark:bg-slate-900/90 border-t border-slate-200/60 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3.5 shrink-0">
-                <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none order-2 sm:order-1">
-                    <input type="checkbox" id="dontShowAgainCheck" class="w-4 h-4 rounded text-pastel-500 focus:ring-pastel-400 rounded-md">
-                    <span>Không hiện lại khi truy cập lần sau</span>
-                </label>
-
-                <!-- 2 Nút hành động: Xem Video và Đóng -->
-                <div class="flex items-center gap-2.5 w-full sm:w-auto order-1 sm:order-2">
-                    <!-- Nút 1: Xem Video -->
-                    <a href="https://drive.google.com/file/d/1QpuxzLhplA80WF45zImimZ7f9okidtaW/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-bold text-xs sm:text-sm transition-all shadow-sm hover:scale-[1.02] active:scale-95">
-                        <i class="ph-fill ph-play-circle text-base"></i>
-                        <span>Xem Video hướng dẫn</span>
-                    </a>
-
-                    <!-- Nút 2: Đóng -->
-                    <button onclick="closeGuideModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95">
-                        <i class="ph-bold ph-x text-sm"></i>
-                        <span>Đóng</span>
-                    </button>
-                </div>
-            </div>
-
+      <div class="toolbar">
+        <div class="fl" id="filters"></div>
+        <div class="sbar">
+          <div class="sin">
+            <svg class="i"><use href="#ic-search"/></svg>
+            <input id="q" type="search" placeholder="Tìm tài liệu… (nhấn /)" autocomplete="off" enterkeyhint="search">
+            <button class="clr" id="clr" aria-label="Xóa tìm kiếm"><svg class="i" style="width:14px;height:14px"><use href="#ic-x"/></svg></button>
+          </div>
+          <button class="btn" id="goSearch"><svg class="i"><use href="#ic-search"/></svg><span>Tìm</span></button>
+          <button class="btn ghost scope" id="scopeBtn" title="Đổi phạm vi tìm kiếm"><svg class="i" id="scopeIc"><use href="#ic-globe"/></svg><span id="scopeTx">Toàn bộ</span></button>
         </div>
-    </div>
+      </div>
 
-    <!-- SCRIPT SECTION -->
-    <script>
-        // =========================================================================
-        // CẤU HÌNH ĐƯỜNG DẪN ỨNG DỤNG
-        // =========================================================================
-        const URL_APP1 = '/Drive/DataTH';         // Đường dẫn Web App Lớp 2
-        const URL_APP2 = '/Drive/DataMN';         // Đường dẫn Web App Mầm Non
-        const URL_APP3 = '#';     // Đường dẫn Web App AI Viết Giáo Án
-        const URL_APP4 = '#';       // Đường dẫn Web App AI Thẩm Định Giáo Án
+      <div class="stats">
+        <div class="l"><span id="count">Đang tải…</span><span class="badge hid" id="sBadge"></span></div>
+        <div class="r">
+          <label class="selw"><select id="sort" aria-label="Sắp xếp">
+            <option value="name_asc">Tên A → Z</option>
+            <option value="name_desc">Tên Z → A</option>
+            <option value="size_desc">Dung lượng lớn → nhỏ</option>
+            <option value="size_asc">Dung lượng nhỏ → lớn</option>
+          </select></label>
+          <div class="seg" role="group" aria-label="Kiểu hiển thị">
+            <button id="vTable" title="Dạng bảng"><svg class="i"><use href="#ic-list"/></svg><span class="hide-sm">Bảng</span></button>
+            <button id="vGrid" title="Dạng lưới"><svg class="i"><use href="#ic-grid"/></svg><span class="hide-sm">Lưới</span></button>
+          </div>
+          <button class="btn ghost sm" id="refresh"><svg class="i" id="refIc"><use href="#ic-refresh"/></svg><span class="hide-sm">Cập nhật</span></button>
+        </div>
+      </div>
 
-        // Link video Google Drive
-        const VIDEO_GUIDE_URL = 'https://drive.google.com/file/d/1QpuxzLhplA80WF45zImimZ7f9okidtaW/view?usp=sharing';
+      <div class="res">
+        <div class="ld" id="ld"><svg class="i spin" style="width:30px;height:30px"><use href="#ic-refresh"/></svg><span id="ldTx">Đang đồng bộ từ Google Drive…</span></div>
+        <div class="empty glass" id="empty">
+          <div class="ib"><svg class="i"><use href="#ic-folderopen"/></svg></div>
+          <h3>Không tìm thấy mục nào</h3>
+          <p id="emptyTx">Thư mục đang trống hoặc từ khóa chưa khớp với tài liệu nào.</p>
+          <button class="btn" id="emptyBtn">Về thư mục gốc</button>
+        </div>
+        <div id="tableWrap" class="tw">
+          <table>
+            <thead><tr><th class="c-n">#</th><th>Tên tài liệu</th><th class="hide-sm">Loại</th><th>Dung lượng</th><th class="c-a">Thao tác</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div id="grid" class="grid hid"></div>
+        <div class="more hid" id="more"><button class="btn ghost" id="moreBtn">Hiển thị thêm</button></div>
+      </div>
+    </section>
+  </div>
+</main>
 
-        // Gán link động cho các nút chuyển trang
-        const btnApp1 = document.getElementById('btnApp1');
-        const btnApp2 = document.getElementById('btnApp2');
-        const btnApp3 = document.getElementById('btnApp3');
-        const btnApp4 = document.getElementById('btnApp4');
+<footer>
+  <div class="wrap fr">
+    <div class="logo"><span class="lm"><svg class="i" style="width:16px"><use href="#ic-layers"/></svg></span><div><div>Wiky Drive</div><p>Kho tài liệu Mầm Non &amp; Tiểu học Mỹ An</p></div></div>
+    <div class="fl2"><a href="/">Trang chủ Wiky</a><button id="helpBtn2">Hướng dẫn</button><button onclick="location.reload()">Tải lại trang</button><span class="pill"><span class="live load" id="syncPill">Đang kết nối…</span></span></div>
+  </div>
+</footer>
 
-        if (btnApp1) btnApp1.href = URL_APP1;
-        if (btnApp2) btnApp2.href = URL_APP2;
-        if (btnApp3) btnApp3.href = URL_APP3;
-        if (btnApp4) btnApp4.href = URL_APP4;
+<!-- Xem trước -->
+<div class="ov" id="mPrev"><div class="md big glass">
+  <div class="mh"><div class="ti" id="pvIc"></div><div class="tx"><h3 id="pvT"></h3><p id="pvS"></p></div>
+    <a class="btn ghost sm hide-sm" id="pvExt" target="_blank" rel="noopener"><svg class="i"><use href="#ic-upr"/></svg>Mở tab mới</a>
+    <a class="btn sm" id="pvDl" target="_blank" rel="noopener"><svg class="i"><use href="#ic-download"/></svg><span class="hide-sm">Tải về</span></a>
+    <button class="tg sm" data-close="mPrev" aria-label="Đóng"><svg class="i"><use href="#ic-x"/></svg></button></div>
+  <div class="mb">
+    <div class="pl" id="pvLoad"><svg class="i spin" style="width:30px;height:30px"><use href="#ic-refresh"/></svg>Đang tải bản xem trước…</div>
+    <iframe id="pvFrame" class="hid" title="Xem trước tài liệu" allow="autoplay" referrerpolicy="no-referrer"></iframe>
+    <div class="imgw hid" id="pvImgW"><img id="pvImg" alt=""></div>
+    <div class="fb hid" id="pvFb"><div class="ib"><svg class="i"><use href="#ic-eye"/></svg></div><b>Chưa thể xem trước tệp này</b><p>Định dạng hoặc dung lượng tệp không phù hợp để xem trực tuyến. Hãy tải về để mở bằng Word, Excel hoặc PowerPoint.</p><a class="btn" id="pvFbDl" target="_blank" rel="noopener"><svg class="i"><use href="#ic-download"/></svg>Tải tệp về máy</a></div>
+  </div>
+</div></div>
 
-        // Dark mode toggle listener
-        document.getElementById('themeToggle').addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-            localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-            try { localStorage.setItem('wiky-theme', localStorage.theme); } catch (e) {}
-        });
+<!-- Chi tiết -->
+<div class="ov" id="mInfo"><div class="md glass dt">
+  <button class="tg sm x" data-close="mInfo" aria-label="Đóng"><svg class="i"><use href="#ic-x"/></svg></button>
+  <div class="ti lg" id="inIc"></div>
+  <h3 id="inName"></h3><span class="tag" id="inTag"></span>
+  <div class="dl"><div><span>Cơ sở dữ liệu</span><b id="inDb"></b></div><div><span>Thư mục</span><b id="inDir"></b></div><div><span>Dung lượng</span><b id="inSize"></b></div></div>
+  <div class="acts"><button class="btn" id="inPrev"><svg class="i"><use href="#ic-eye"/></svg>Xem trước</button><a class="btn ghost" id="inDl" target="_blank" rel="noopener"><svg class="i"><use href="#ic-download"/></svg>Tải về</a><button class="btn ghost full" id="inCopy"><svg class="i"><use href="#ic-link"/></svg>Sao chép liên kết tải về</button></div>
+</div></div>
 
-        function showToast(message, icon = 'ph-check-circle') {
-            const container = document.getElementById('toastContainer');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = 'toast-msg';
-            toast.innerHTML = `<i class="ph-bold ${icon} text-emerald-400 text-base"></i><span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                if (toast.parentNode) toast.parentNode.removeChild(toast);
-            }, 3000);
-        }
+<!-- Hướng dẫn -->
+<div class="ov" id="mGuide"><div class="md glass" style="width:min(580px,100%)">
+  <button class="tg sm x" data-close="mGuide" aria-label="Đóng"><svg class="i"><use href="#ic-x"/></svg></button>
+  <h2 class="t">Hướng dẫn nhanh</h2><p class="sb">Bốn bước để tìm và dùng tài liệu trong Wiky Drive.</p>
+  <div id="guideBody"></div>
+  <div class="mf"><a class="btn ghost" href="https://drive.google.com/file/d/1QpuxzLhplA80WF45zImimZ7f9okidtaW/view?usp=sharing" target="_blank" rel="noopener"><svg class="i"><use href="#ic-play"/></svg>Xem video hướng dẫn</a><button class="btn" data-close="mGuide">Đã hiểu</button></div>
+</div></div>
 
-        const guideModal = document.getElementById('guideModal');
-        const guideModalContent = document.getElementById('guideModalContent');
-        const dontShowAgainCheck = document.getElementById('dontShowAgainCheck');
+<div id="toasts"></div>
+<script>
+(function(){
+'use strict';
+/* ===================== CẤU HÌNH ===================== */
+const MODE='all'; // all = trang Wiky Drive tích hợp | mn | th = trang riêng từng cơ sở
+const ALL_DBS={
+  mn:{key:'mn',name:'Mầm Non Mỹ An',short:'Mầm Non',icon:'smile',desc:'Kế hoạch, giáo án và tài nguyên theo từng năm học.',
+      url:'https://script.google.com/macros/s/AKfycbw5Bg2LjPzA0ERSlwQ5aiO9Yg4J4l_10K9GUASa4gdz6WZIacuvgDzzzkJa0FunHE-k/exec',cache:'drive_cache_mn'},
+  th:{key:'th',name:'Tiểu học Mỹ An',short:'Tiểu Học',icon:'book',desc:'Bài giảng điện tử Tiếng Việt, Toán và tài liệu bổ trợ.',
+      url:'https://script.google.com/macros/s/AKfycbxrKpuzuTMJfCc9p24iGdzk13udRNcDs51e3GNW1f9viCqGqC24PuZ_VYV5PlKqOUSf_A/exec',cache:'drive_cache_th'}
+};
+const DBS=MODE==='all'?[ALL_DBS.mn,ALL_DBS.th]:[ALL_DBS[MODE]];
+const MULTI=DBS.length>1;
+const ROOT=MULTI?'root':'root:'+DBS[0].key;
+const TTL=15*60*1000;
+const PAGE=200;
+const DRIVE_HOME='/Drive';
 
-        function openGuideModal(manualTrigger = false) {
-            if (!manualTrigger && localStorage.getItem('hide_portal_guide_steps') === 'true') {
-                return;
-            }
+/* ===================== TIỆN ÍCH ===================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ic=(n,st)=>`<svg class="i"${st?` style="${st}"`:''}><use href="#ic-${n}"/></svg>`;
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const fmtBytes=b=>{b=Number(b);if(!b)return '—';const k=1024,u=['B','KB','MB','GB'],i=Math.min(3,Math.floor(Math.log(b)/Math.log(k)));return (+(b/Math.pow(k,i)).toFixed(1)).toLocaleString('vi-VN')+' '+u[i]};
+const fmtN=n=>Number(n).toLocaleString('vi-VN');
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+function toast(msg,bad){const c=$('#toasts'),t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.innerHTML=ic(bad?'warn':'check')+`<span>${esc(msg)}</span>`;c.appendChild(t);setTimeout(()=>t.remove(),2900)}
+const TYPES={folder:['folder','Thư mục','folder'],pdf:['filetext','PDF','pdf'],doc:['filetext','Word','word'],docx:['filetext','Word','word'],
+  xls:['sheet','Excel','excel'],xlsx:['sheet','Excel','excel'],ppt:['slides','PowerPoint','ppt'],pptx:['slides','PowerPoint','ppt'],
+  png:['image','Ảnh','image'],jpg:['image','Ảnh','image'],jpeg:['image','Ảnh','image'],webp:['image','Ảnh','image'],gif:['image','Ảnh','image'],image:['image','Ảnh','image']};
+const tinfo=t=>{const x=TYPES[t];return x?{i:x[0],l:x[1],k:x[2]}:{i:'file',l:t?t.toUpperCase():'Tệp',k:'other'}};
 
-            guideModal.classList.remove('hidden');
-            void guideModal.offsetWidth;
+/* ===================== TRẠNG THÁI ===================== */
+const S={};DBS.forEach(d=>S[d.key]={items:[],status:'idle'});
+const byId=new Map(),kids=new Map();let all=[];
+let cur=ROOT,query='',filter='all',view=ls.get('kidedu_view_mode')||(innerWidth<720?'grid':'table'),limit=PAGE,active=null;
+let scope=MULTI?'all':'db';
+const SCOPES=MULTI?['all','db','here']:['db','here'];
+const SCOPE_L={all:['globe','Toàn kho'],db:['database',MULTI?'Cơ sở này':'Toàn bộ'],here:['folder','Thư mục này']};
+const push=(m,k,v)=>{let a=m.get(k);if(!a){a=[];m.set(k,a)}a.push(v)};
+const curDb=()=>{const c=byId.get(cur);return c?c._db:null};
 
-            guideModal.style.opacity = '1';
-            guideModalContent.classList.remove('scale-95', 'opacity-0');
-            guideModalContent.classList.add('scale-100', 'opacity-100');
-        }
+/* ===================== LẬP CHỈ MỤC ===================== */
+function rebuild(){
+  byId.clear();kids.clear();all=[];
+  DBS.forEach((d,i)=>{
+    const v={_id:'root:'+d.key,_name:d.name,_type:'folder',_virtual:true,_db:d.key,_parent:'root',_norm:norm(d.name),_order:i,size:0};
+    byId.set(v._id,v);if(MULTI)push(kids,'root',v);
+  });
+  DBS.forEach(d=>{
+    const items=S[d.key].items,folders=new Set();
+    items.forEach((it,i)=>{
+      if(!it)return;
+      it._db=d.key;it._id=String(it.id||it.link||(d.key+'_'+i)).trim();it._name=String(it.name||'').trim();
+      it._type=String(it.type||'').toLowerCase().trim();it._norm=norm(it._name);
+      byId.set(it._id,it);if(it._type==='folder')folders.add(it._id);
+    });
+    items.forEach(it=>{
+      if(!it)return;
+      const p=it.parent?String(it.parent).trim():'';
+      it._parent=(!p||p==='root'||p===it._id||!folders.has(p))?'root:'+d.key:p;
+      push(kids,it._parent,it);all.push(it);
+    });
+  });
+  if(!byId.has(cur))cur=ROOT;
+}
+const dbName=k=>(ALL_DBS[k]||{}).name||'';
+const parentName=it=>{const p=byId.get(it._parent);return p?p._name:''};
 
-        function closeGuideModal() {
-            if (dontShowAgainCheck && dontShowAgainCheck.checked) {
-                localStorage.setItem('hide_portal_guide_steps', 'true');
-            }
+/* ===================== TẢI DỮ LIỆU ===================== */
+function readCache(d){
+  try{
+    const raw=ls.get(d.cache)||sessionStorage.getItem(d.cache);if(!raw)return null;
+    const p=JSON.parse(raw),ts=parseInt(ls.get(d.cache+'_time')||(p&&p.timestamp)||0,10)||0;
+    const items=Array.isArray(p)?p:(p&&Array.isArray(p.data)?p.data:null);
+    return items&&items.length?{items,ts}:null;
+  }catch(e){return null}
+}
+async function fetchDb(d){
+  const r=await fetch(`${d.url}?action=getData`,{method:'GET',mode:'cors',headers:{Accept:'application/json'}});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const raw=await r.json(),items=raw&&raw.data?raw.data:(Array.isArray(raw)?raw:[]);
+  try{const now=String(Date.now());ls.set(d.cache,JSON.stringify(raw));ls.set(d.cache+'_time',now);sessionStorage.setItem(d.cache,JSON.stringify({timestamp:+now,data:items}))}catch(e){}
+  return items;
+}
+async function loadDb(d,force){
+  const st=S[d.key];
+  if(!force){
+    const c=readCache(d);
+    if(c){
+      st.items=c.items;st.status='ok';refresh();
+      if(c.ts&&Date.now()-c.ts<TTL)return;
+      try{const it=await fetchDb(d);if(it.length){st.items=it;refresh()}}catch(e){}
+      return;
+    }
+  }
+  st.status='loading';refresh();
+  try{
+    st.items=await fetchDb(d);st.status='ok';
+    if(force)toast(`Đã cập nhật ${MULTI?d.short:'danh mục'} mới nhất`);
+  }catch(e){
+    console.error(e);
+    st.status=st.items.length?'ok':'error';
+    toast(st.items.length?'Không thể tải bản cập nhật mới':`Không tải được dữ liệu ${d.short}`,true);
+  }
+  refresh();
+}
+const loadAll=force=>Promise.all(DBS.map(d=>loadDb(d,force)));
 
-            guideModalContent.classList.remove('scale-100', 'opacity-100');
-            guideModalContent.classList.add('scale-95', 'opacity-0');
-            guideModal.style.opacity = '0';
+/* ===================== LỌC / SẮP XẾP ===================== */
+function getData(){
+  let data;
+  if(query){
+    const toks=norm(query).split(/\s+/).filter(Boolean),db=curDb();
+    const src=scope==='here'?(kids.get(cur)||[]):(scope==='db'&&db?all.filter(i=>i._db===db):all);
+    data=src.filter(i=>toks.every(t=>i._norm.includes(t)||i._type.includes(t)));
+  }else data=[...(kids.get(cur)||[])];
+  if(filter!=='all')data=data.filter(i=>tinfo(i._type).k===filter);
+  const sv=$('#sort').value;
+  data.sort((a,b)=>{
+    if(a._virtual||b._virtual)return (a._order||0)-(b._order||0);
+    const fa=a._type==='folder',fb=b._type==='folder';
+    if(fa!==fb)return fa?-1:1;
+    if(sv==='size_desc')return (Number(b.size)||0)-(Number(a.size)||0);
+    if(sv==='size_asc')return (Number(a.size)||0)-(Number(b.size)||0);
+    const c=a._name.localeCompare(b._name,'vi',{numeric:true});return sv==='name_desc'?-c:c;
+  });
+  return data;
+}
+function hl(text){
+  if(!query)return esc(text);
+  const toks=norm(query).split(/\s+/).filter(Boolean),tn=norm(text),m=[];
+  toks.forEach(t=>{let p=0;while((p=tn.indexOf(t,p))!==-1){m.push([p,p+t.length]);p+=t.length}});
+  if(!m.length)return esc(text);
+  m.sort((a,b)=>a[0]-b[0]);const mg=[m[0]];
+  for(let i=1;i<m.length;i++){const l=mg[mg.length-1];if(m[i][0]<=l[1])l[1]=Math.max(l[1],m[i][1]);else mg.push(m[i])}
+  let r='',last=0;mg.forEach(x=>{r+=esc(text.slice(last,x[0]))+`<mark class="hl">${esc(text.slice(x[0],x[1]))}</mark>`;last=x[1]});
+  return r+esc(text.slice(last));
+}
+const dlUrl=f=>`https://drive.google.com/uc?export=download&confirm=t&id=${f.link||f._id}`;
+const prevUrl=f=>`https://drive.google.com/file/d/${f.link||f._id}/preview`;
 
-            setTimeout(() => {
-                guideModal.classList.add('hidden');
-            }, 250);
-        }
+/* ===================== HIỂN THỊ ===================== */
+function renderCrumb(){
+  const parts=[];let c=byId.get(cur);const seen=new Set();
+  while(c&&!seen.has(c._id)){seen.add(c._id);parts.unshift(c);c=byId.get(c._parent)}
+  let h='';
+  if(MULTI)h+=(cur===ROOT&&!query)?`<span class="cur">${ic('layers','vertical-align:-2px;margin-right:6px')}Wiky Drive</span>`:`<button data-go="${ROOT}">${ic('layers')}Wiky Drive</button>`;
+  parts.forEach((p,i)=>{
+    if(MULTI||i>0)h+=ic('chev');
+    const last=i===parts.length-1&&!query;
+    h+=last?`<span class="cur">${esc(p._name)}</span>`:`<button data-go="${esc(p._id)}">${!MULTI&&i===0?ic('folder'):''}${esc(p._name)}</button>`;
+  });
+  if(query)h+=ic('chev')+`<span class="cur">Tìm: “${esc(query)}”</span>`;
+  $('#crumb').innerHTML=h;
+}
+function rowHtml(it,idx){
+  const f=it._type==='folder',t=tinfo(it._type),open=f?'open':'preview';
+  const loc=(query&&scope!=='here'&&!it._virtual)?`<button data-go="${esc(it._parent)}">${ic('folder','width:12px;height:12px')}${MULTI?esc(ALL_DBS[it._db].short)+' · ':''}${esc(parentName(it))}</button>`:'';
+  let sub,size;
+  if(it._virtual){const n=S[it._db].items.filter(x=>x&&x._type!=='folder').length;sub=`<span>Cơ sở dữ liệu</span>`;size=`${fmtN(n)} tệp`}
+  else if(f){const n=(kids.get(it._id)||[]).length;sub=`<span>${fmtN(n)} mục</span>`;size='—'}
+  else{sub=`<span>${esc(t.l)}</span>`;size=fmtBytes(it.size)}
+  const acts=f?`<button class="btn sm" data-act="open" data-id="${esc(it._id)}">Mở ${ic('arrow')}</button>`:
+    `<span class="acts"><button class="tg sm" title="Thông tin" data-act="info" data-id="${esc(it._id)}">${ic('info')}</button><button class="btn ghost sm" data-act="preview" data-id="${esc(it._id)}">${ic('eye')}Xem trước</button><a class="btn sm" href="${dlUrl(it)}" target="_blank" rel="noopener">${ic('download')}Tải về</a></span>`;
+  return {
+    tr:`<tr><td class="c-n">${idx+1}</td><td><div class="nmc"><div class="ti">${ic(it._virtual?ALL_DBS[it._db].icon:t.i)}</div><div class="nmt"><span class="nm" data-act="${open}" data-id="${esc(it._id)}" title="${esc(it._name)}">${hl(it._name)}</span><div class="meta">${sub}${loc}</div></div></div></td><td class="hide-sm c-s">${it._virtual?'Cơ sở dữ liệu':esc(t.l)}</td><td class="c-s">${size}</td><td class="c-a">${acts}</td></tr>`,
+    card:`<div class="glass gc" data-spot style="animation-delay:${Math.min(idx*20,240)}ms"><div class="top"><div class="ti">${ic(it._virtual?ALL_DBS[it._db].icon:t.i)}</div><span class="tag">${it._virtual?'Cơ sở dữ liệu':esc(t.l)}</span></div><h3 data-act="${open}" data-id="${esc(it._id)}" title="${esc(it._name)}">${hl(it._name)}</h3><div class="meta">${f?sub:esc(size)}${loc}</div><div class="acts">${f?`<button class="btn full" data-act="open" data-id="${esc(it._id)}">Mở ${ic('arrow')}</button>`:`<button class="btn ghost" data-act="preview" data-id="${esc(it._id)}">${ic('eye')}Xem</button><a class="btn" href="${dlUrl(it)}" target="_blank" rel="noopener">${ic('download')}Tải</a>`}</div></div>`
+  };
+}
+function renderView(){
+  renderCrumb();
+  const data=getData(),inside=cur!==ROOT&&!query,shown=data.slice(0,limit);
+  $('#count').textContent=query?`${fmtN(data.length)} kết quả`:`${fmtN(data.length)} mục`;
+  const b=$('#sBadge');
+  if(query){b.classList.remove('hid');b.innerHTML=ic('search','width:12px;height:12px')+`Khớp “${esc(query)}” · ${SCOPE_L[scope][1]}`}else b.classList.add('hid');
+  const loading=DBS.some(d=>S[d.key].status==='loading')&&!all.length,
+        empty=!data.length&&!inside&&!loading;
+  $('#empty').classList.toggle('on',empty);
+  $('#tableWrap').classList.toggle('hid',empty||view!=='table');
+  $('#grid').classList.toggle('hid',empty||view!=='grid');
+  $('#vTable').classList.toggle('on',view==='table');$('#vGrid').classList.toggle('on',view==='grid');
+  if(empty){
+    const err=DBS.every(d=>S[d.key].status==='error');
+    $('#emptyTx').textContent=err?'Không kết nối được máy chủ Google Drive. Hãy kiểm tra mạng rồi bấm Cập nhật.':'Thư mục đang trống hoặc từ khóa chưa khớp với tài liệu nào.';
+  }
+  let rows='',cards='';
+  if(inside){
+    const pid=(byId.get(cur)||{})._parent||ROOT;
+    rows+=`<tr style="cursor:pointer" data-go="${esc(pid)}"><td class="c-n">${ic('back')}</td><td><div class="nmc"><div class="ti">${ic('folderopen')}</div><b style="font-weight:500">Quay lại thư mục trước</b></div></td><td class="hide-sm c-s">—</td><td class="c-s">—</td><td class="c-a"><span class="btn ghost sm">Lên một cấp</span></td></tr>`;
+    cards+=`<div class="glass gc back" data-spot data-go="${esc(pid)}"><div class="ib">${ic('back')}</div><b style="font-weight:500">Quay lại</b><span class="meta" style="justify-content:center">Thư mục cấp trên</span></div>`;
+  }
+  shown.forEach((it,i)=>{const r=rowHtml(it,i);rows+=r.tr;cards+=r.card});
+  if(loading){rows='';cards=''}
+  $('#tbody').innerHTML=rows;$('#grid').innerHTML=cards;
+  const rest=data.length-shown.length;
+  $('#more').classList.toggle('hid',rest<=0);if(rest>0)$('#moreBtn').textContent=`Hiển thị thêm (còn ${fmtN(rest)})`;
+  bindSpot();
+}
+function renderDbs(){
+  const box=$('#dbs');if(!MULTI){box.style.display='none';return}
+  const db=curDb(),tiles=[{k:'all',name:'Tất cả',icon:'layers',desc:'Cả hai cơ sở dữ liệu',n:DBS.reduce((a,d)=>a+S[d.key].items.filter(x=>x&&x._type!=='folder').length,0),st:DBS.some(d=>S[d.key].status==='loading')?'loading':DBS.every(d=>S[d.key].status==='error')?'error':'ok'}];
+  DBS.forEach(d=>tiles.push({k:d.key,name:d.name,icon:d.icon,desc:d.desc,n:S[d.key].items.filter(x=>x&&x._type!=='folder').length,st:S[d.key].status}));
+  box.innerHTML=tiles.map(t=>{
+    const on=(t.k==='all'&&!db)||t.k===db,label=t.st==='loading'?'Đang đồng bộ…':t.st==='error'?'Không kết nối được':t.st==='idle'?'Chờ tải':'Sẵn sàng';
+    return `<button class="glass db${on?' on':''}" data-spot data-db="${t.k}" aria-pressed="${on}"><div class="ib">${ic(t.icon)}</div><div class="tx"><h3>${esc(t.name)}</h3><small>${esc(t.st==='ok'?t.desc:label)}</small></div><div class="dbn">${t.st==='ok'?fmtN(t.n):'…'}</div></button>`;
+  }).join('');
+  $$('#links a').forEach(a=>a.classList.toggle('act',(a.dataset.db==='all'&&!db)||a.dataset.db===db));
+  bindSpot();
+}
+function renderSync(){
+  const loading=DBS.some(d=>S[d.key].status==='loading'),err=DBS.every(d=>S[d.key].status==='error'),p=$('#syncPill');
+  p.className='live'+(loading?' load':err?' err':'');
+  p.textContent=loading?'Đang đồng bộ từ Google Drive…':err?'Không kết nối được máy chủ':'Đã đồng bộ';
+  $('#ld').classList.toggle('on',loading&&!all.length);
+  $('#refIc').classList.toggle('spin',loading);
+}
+function refresh(){rebuild();renderDbs();renderSync();renderView()}
 
-        // Tự động mở bảng hướng dẫn khi người dùng mới truy cập trang
-        window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => {
-                openGuideModal(false);
-            }, 500);
-        });
+/* ===================== ĐIỀU HƯỚNG ===================== */
+function go(id){
+  cur=byId.has(id)?id:ROOT;query='';$('#q').value='';$('#clr').classList.remove('show');limit=PAGE;renderDbs();renderView();
+  if(MULTI){const d=curDb();try{history.replaceState(null,'',d?'#'+d:location.pathname+location.search)}catch(e){}}
+}
+function setScope(s){scope=s;$('#scopeIc').innerHTML=`<use href="#ic-${SCOPE_L[s][0]}"/>`;$('#scopeTx').textContent=SCOPE_L[s][1]}
+function doSearch(){query=$('#q').value.trim();limit=PAGE;renderView();if(query)toast(`Kết quả cho “${query}”`)}
+function clearSearch(){$('#q').value='';$('#clr').classList.remove('show');query='';limit=PAGE;renderView()}
 
-        const sessionStartTime = Date.now();
-        const daysOfWeek = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+/* ===================== MODAL ===================== */
+function openM(id){const m=document.getElementById(id);m.classList.add('on');void m.offsetWidth;m.classList.add('vis')}
+function closeM(id){
+  const m=document.getElementById(id);m.classList.remove('vis');
+  setTimeout(()=>{m.classList.remove('on');if(id==='mPrev'){$('#pvFrame').src='about:blank';$('#pvImg').removeAttribute('src')}},320);
+}
+function openInfo(f){
+  active=f;const t=tinfo(f._type);
+  $('#inIc').innerHTML=ic(t.i);$('#inName').textContent=f._name;$('#inTag').textContent=t.l;
+  $('#inDb').textContent=dbName(f._db);$('#inDir').textContent=parentName(f)||'—';$('#inSize').textContent=fmtBytes(f.size);
+  $('#inDl').href=dlUrl(f);openM('mInfo');
+}
+function openPreview(f){
+  active=f;const t=tinfo(f._type),fr=$('#pvFrame'),iw=$('#pvImgW'),img=$('#pvImg'),ld=$('#pvLoad'),fb=$('#pvFb');
+  $('#pvIc').innerHTML=ic(t.i);$('#pvT').textContent=f._name;
+  $('#pvS').textContent=`${dbName(f._db)} · ${parentName(f)||'Thư mục gốc'} · ${fmtBytes(f.size)}`;
+  $('#pvDl').href=dlUrl(f);$('#pvFbDl').href=dlUrl(f);$('#pvExt').href=prevUrl(f);
+  ld.classList.remove('hid');[fr,iw,fb].forEach(e=>e.classList.add('hid'));fr.src='about:blank';img.removeAttribute('src');
+  const showFrame=()=>{ld.classList.add('hid');fr.classList.remove('hid')};
+  if(t.k==='image'){
+    img.onload=()=>{ld.classList.add('hid');iw.classList.remove('hid')};
+    img.onerror=()=>{fr.onload=showFrame;fr.src=prevUrl(f)};
+    img.src=`https://drive.google.com/thumbnail?id=${f.link||f._id}&sz=w1600`;
+  }else{
+    fr.onload=showFrame;fr.src=prevUrl(f);
+    setTimeout(()=>{if(!ld.classList.contains('hid')&&active===f)showFrame()},6500);
+  }
+  openM('mPrev');
+}
+function copyText(txt){
+  const fallback=()=>{const i=document.createElement('input');i.value=txt;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(e){}i.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(fallback);else fallback();
+  toast('Đã sao chép liên kết tải về');
+}
+function buildGuide(){
+  const steps=[];
+  if(MULTI)steps.push(['Chọn cơ sở dữ liệu','Bấm <b>Mầm Non</b>, <b>Tiểu Học</b> hoặc <b>Tất cả</b> ở đầu trang để chọn kho tài liệu cần xem, không cần vào trang riêng.']);
+  steps.push(['Duyệt hoặc tìm kiếm','Mở từng thư mục, hoặc gõ từ khóa rồi nhấn <b>Enter</b>. Nút bên cạnh ô tìm kiếm đổi phạm vi: '+(MULTI?'toàn kho, cơ sở này hoặc thư mục này.':'toàn bộ hoặc thư mục này.')+' Có thể lọc nhanh theo Word, Excel, PowerPoint, PDF, Ảnh.']);
+  steps.push(['Xem trước tài liệu','Bấm <b>Xem trước</b> hoặc bấm vào tên tệp để mở ngay trên trình duyệt, không cần tải về.']);
+  steps.push(['Tải về hoặc chia sẻ','Bấm <b>Tải về</b>, hoặc nút thông tin để sao chép liên kết tải. Dùng nút <b>Bảng/Lưới</b> để đổi kiểu hiển thị.']);
+  $('#guideBody').innerHTML=steps.map((s,i)=>`<div class="gs"><i>${i+1}</i><div><h4>${s[0]}</h4><p>${s[1]}</p></div></div>`).join('');
+}
 
-        function updateRealTimeClocks() {
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            const timeFull = `${hours}:${minutes}:${seconds}`;
+/* ===================== HIỆU ỨNG KÍNH ===================== */
+function bindSpot(){
+  $$('[data-spot]').forEach(el=>{
+    if(el._b)return;el._b=1;
+    el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')});
+    el.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)/4,d=document.createElement('span');d.className='rip';d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;el.appendChild(d);setTimeout(()=>d.remove(),700)});
+  });
+}
 
-            // Top navbar clock
-            const headerClock = document.getElementById('headerClock');
-            if (headerClock) headerClock.textContent = `${hours}:${minutes}`;
+/* ===================== KHỞI TẠO ===================== */
+function init(){
+  // Tiêu đề & điều hướng theo chế độ
+  if(MULTI){
+    $('#h1').textContent='Wiky Drive';
+    $('#lead').textContent='Chọn cơ sở dữ liệu, tìm nhanh, xem trước.';
+    $('#links').innerHTML=`<a data-db="all">Tất cả</a>`+DBS.map(d=>`<a data-db="${d.key}">${esc(d.short)}</a>`).join('');
+    setScope('all');
+  }else{
+    const d=DBS[0];
+    $('#h1').textContent=d.name;$('#lead').textContent=d.desc+' Tìm nhanh, xem trước hoặc tải về ngay.';
+    $('#links').innerHTML=`<a href="${DRIVE_HOME}">Wiky Drive</a><a class="act">${esc(d.short)}</a>`;
+    $('#singleLinks').innerHTML=`<a class="btn ghost" href="${DRIVE_HOME}">${ic('layers')}Xem tất cả cơ sở dữ liệu</a>`;
+    setScope('db');
+  }
+  $('#filters').innerHTML=[['all','Tất cả'],['folder','Thư mục'],['word','Word'],['excel','Excel'],['ppt','PowerPoint'],['pdf','PDF'],['image','Ảnh']].map(f=>`<button class="fp${f[0]==='all'?' on':''}" data-f="${f[0]}">${f[1]}</button>`).join('');
+  buildGuide();
 
-            // Widget digital clock
-            const widgetDigitalClock = document.getElementById('widgetDigitalClock');
-            if (widgetDigitalClock) widgetDigitalClock.textContent = timeFull;
+  // Sự kiện
+  document.addEventListener('click',e=>{
+    const g=e.target.closest('[data-go]');if(g&&!e.target.closest('[data-act]')){go(g.dataset.go);return}
+    const a=e.target.closest('[data-act]');
+    if(a){const f=byId.get(a.dataset.id);if(!f)return;
+      if(a.dataset.act==='open')go(f._id);else if(a.dataset.act==='preview')openPreview(f);else if(a.dataset.act==='info')openInfo(f);return}
+    const d=e.target.closest('[data-db]');
+    if(d){go(d.dataset.db==='all'?'root':'root:'+d.dataset.db);if(d.classList.contains('db'))$('#browser').scrollIntoView({behavior:'smooth',block:'start'});return}
+    const fp=e.target.closest('.fp');
+    if(fp){filter=fp.dataset.f;limit=PAGE;$$('.fp').forEach(x=>x.classList.toggle('on',x===fp));renderView();return}
+    const c=e.target.closest('[data-close]');if(c){closeM(c.dataset.close);return}
+    if(e.target.classList.contains('ov'))closeM(e.target.id);
+  });
+  $('#goSearch').onclick=doSearch;
+  $('#q').addEventListener('input',e=>$('#clr').classList.toggle('show',!!e.target.value));
+  $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch()}else if(e.key==='Escape')clearSearch()});
+  $('#clr').onclick=()=>{clearSearch();$('#q').focus()};
+  $('#scopeBtn').onclick=()=>{setScope(SCOPES[(SCOPES.indexOf(scope)+1)%SCOPES.length]);toast('Phạm vi tìm kiếm: '+SCOPE_L[scope][1]);if(query)renderView()};
+  $('#sort').onchange=()=>{limit=PAGE;renderView()};
+  $('#vTable').onclick=()=>{view='table';ls.set('kidedu_view_mode',view);renderView()};
+  $('#vGrid').onclick=()=>{view='grid';ls.set('kidedu_view_mode',view);renderView()};
+  $('#refresh').onclick=()=>loadAll(true);
+  $('#moreBtn').onclick=()=>{limit+=PAGE;renderView()};
+  $('#emptyBtn').onclick=()=>{clearSearch();go(ROOT)};
+  $('#inPrev').onclick=()=>{const f=active;closeM('mInfo');if(f)setTimeout(()=>openPreview(f),200)};
+  $('#inCopy').onclick=()=>{if(active)copyText(dlUrl(active))};
+  const openGuide=()=>openM('mGuide');
+  $('#helpBtn').onclick=openGuide;$('#helpBtn2').onclick=openGuide;
+  $$('[data-close="mGuide"]').forEach(b=>b.addEventListener('click',()=>ls.set('wiky_drive_guide','1')));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')['mPrev','mInfo','mGuide'].forEach(id=>{if(document.getElementById(id).classList.contains('vis'))closeM(id)});
+    else if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)){e.preventDefault();$('#q').focus()}
+  });
+  // Giao diện sáng/tối (đồng bộ với Home Wiky)
+  $('#tg').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;ls.set('wiky-theme',t)};
+  addEventListener('storage',e=>{if(e.key==='wiky-theme')document.documentElement.dataset.theme=e.newValue==='light'?'light':e.newValue==='dark'?'dark':matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'});
+  // Nút “từ tính”
+  $$('[data-mag]').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')});
 
-            // Widget full date
-            const widgetFullDate = document.getElementById('widgetFullDate');
-            if (widgetFullDate) {
-                const dayName = daysOfWeek[now.getDay()];
-                const dateNum = String(now.getDate()).padStart(2, '0');
-                const monthNum = String(now.getMonth() + 1).padStart(2, '0');
-                const yearNum = now.getFullYear();
-                widgetFullDate.textContent = `${dayName}, ${dateNum}/${monthNum}/${yearNum}`;
-            }
-
-            // Session online timer
-            const elapsedSeconds = Math.floor((Date.now() - sessionStartTime) / 1000);
-            const sMins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
-            const sSecs = String(elapsedSeconds % 60).padStart(2, '0');
-            const sessionTimer = document.getElementById('sessionTimer');
-            if (sessionTimer) sessionTimer.textContent = `${sMins}:${sSecs}`;
-        }
-        setInterval(updateRealTimeClocks, 1000);
-        updateRealTimeClocks();
-
-        // Kiểm tra độ trễ đường truyền
-        async function measureNetworkSpeed() {
-            const metricSpeedValue = document.getElementById('metricSpeedValue');
-            const metricThroughput = document.getElementById('metricThroughput');
-            const networkPingStatus = document.getElementById('networkPingStatus');
-            const speedProgressBar = document.getElementById('speedProgressBar');
-            const refreshIcon = document.getElementById('refreshMetricsIcon');
-
-            if (refreshIcon) refreshIcon.classList.add('animate-spin');
-
-            const startTime = performance.now();
-            try {
-                await fetch('https://script.google.com/macros/s/AKfycbxrKpuzuTMJfCc9p24iGdzk13udRNcDs51e3GNW1f9viCqGqC24PuZ_VYV5PlKqOUSf_A/exec', {
-                    method: 'HEAD',
-                    mode: 'no-cors'
-                });
-                const latency = Math.round(performance.now() - startTime);
-
-                if (metricSpeedValue) metricSpeedValue.textContent = latency;
-                if (metricThroughput) metricThroughput.textContent = 'Trực tiếp (Live Cloud)';
-
-                if (speedProgressBar) {
-                    const progress = Math.max(15, Math.min(100, Math.round(100 - (latency / 30))));
-                    speedProgressBar.style.width = `${progress}%`;
-                }
-
-                if (networkPingStatus) {
-                    if (latency < 800) {
-                        networkPingStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 radar-pulse"></span> Tuyệt vời (< 800ms)';
-                        networkPingStatus.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300';
-                    } else if (latency < 2000) {
-                        networkPingStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 radar-pulse"></span> Ổn định (~1.5s)';
-                        networkPingStatus.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300';
-                    } else {
-                        networkPingStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span> Chậm (> 2s)';
-                        networkPingStatus.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300';
-                    }
-                }
-            } catch (err) {
-                if (metricSpeedValue) metricSpeedValue.textContent = '--';
-            } finally {
-                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
-            }
-        }
-
-        function refreshMetrics() {
-            showToast('Đang đo lại tốc độ kết nối...');
-            measureNetworkSpeed();
-        }
-
-        // Đo độ trễ khi tải trang
-        measureNetworkSpeed();
-
-        // Đóng modal khi click ra ngoài hoặc bấm Escape
-        window.onclick = function(e) {
-            if (e.target === guideModal) {
-                closeGuideModal();
-            }
-        };
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeGuideModal();
-            }
-        });
-    </script>
-     <script>
+  // Mở thẳng cơ sở dữ liệu theo #mn / #th
+  const h=(location.hash||'').replace('#','');
+  if(MULTI&&ALL_DBS[h])cur='root:'+h;
+  refresh();
+  loadAll(false);
+  if(!ls.get('wiky_drive_guide'))setTimeout(openGuide,700);
+}
+document.addEventListener('DOMContentLoaded',init);
+})();
+</script>
+<script>
 (function(){
   var U="https://script.google.com/macros/s/AKfycbxxeZxkYi7CTV1tkkes2Z7E1d16L0pCjzSju8sEMh792UBGe_C0LQUCscoZ3xYgq9si/exec",v=null;
   try{v=localStorage.getItem("wiky-vid")}catch(e){}
@@ -898,7 +727,7 @@ html.dark .bg-pastel-100:not([class*="dark:bg-"]),html.dark .bg-pastel-50:not([c
   try{localStorage.setItem("wiky-vid",v)}catch(e){}
   try{document.cookie="wiky_vid="+v+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}
   var u=U+(U.indexOf("?")>-1?"&":"?")+"hit=1&v="+encodeURIComponent(v)+"&page="+encodeURIComponent(document.title||location.pathname)+"&t="+Date.now();
-  try{fetch(u,{mode:"no-cors",keepalive:true})}catch(e){new Image().src=u}
+  try{fetch(u,{mode:"no-cors",keepalive:true}).catch(function(){})}catch(e){new Image().src=u}
 })();
 </script>
 </body>
