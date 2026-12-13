@@ -732,10 +732,10 @@
                     <div class="flex items-center justify-between mb-3">
                         <div>
                             <h3 class="text-base font-bold text-slate-900">Thông báo tự động</h3>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Web tự quét mỗi 1 giờ &amp; thông báo trực tiếp</p>
+                            <p id="scanIntervalHeaderText" class="text-[11px] text-slate-500 mt-0.5">Tự quét mỗi 15 phút &amp; đẩy thông báo về máy</p>
                         </div>
-                        <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold whitespace-nowrap">
-                            Auto 1h
+                        <span id="scanIntervalBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold whitespace-nowrap">
+                            Auto 15p
                         </span>
                     </div>
 
@@ -755,11 +755,8 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60 text-[10px] text-slate-500">
-                            <span>Trạng thái PWA / nền:</span>
-                            <div class="flex items-center gap-2">
-                                <span id="bgNotifStatus" class="font-semibold text-slate-700">Đang kiểm tra...</span>
-                                <button type="button" id="downloadSwBtn" onclick="downloadServiceWorkerFile()" class="hidden px-2 py-0.5 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-800 font-semibold">Tải sw.js</button>
-                            </div>
+                            <span>Chạy nền khi thoát PWA:</span>
+                            <span id="bgNotifStatus" class="font-semibold text-slate-700">Đang kiểm tra...</span>
                         </div>
                     </div>
 
@@ -787,6 +784,26 @@
                                 <label class="block text-xs text-slate-500 mb-1">Giá thiết lập (VNĐ/Chỉ)</label>
                                 <input type="number" id="alertTargetPrice" required min="100000" step="1000" placeholder="VD: 9200000"
                                     class="w-full app-sub rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 placeholder-slate-400">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Loại thông báo</label>
+                                <select id="alertRepeatMode" class="w-full app-sub rounded-xl px-2.5 py-2.5 text-xs text-slate-900 font-medium">
+                                    <option value="ONCE">Chỉ 1 lần</option>
+                                    <option value="ALWAYS">Luôn luôn (lặp khi qua mốc)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Chu kỳ quét tự động</label>
+                                <select id="scanIntervalSelect" onchange="updateScanInterval()" class="w-full app-sub rounded-xl px-2.5 py-2.5 text-xs text-slate-900 font-medium">
+                                    <option value="5">Mỗi 5 phút</option>
+                                    <option value="15" selected>Mỗi 15 phút</option>
+                                    <option value="30">Mỗi 30 phút</option>
+                                    <option value="60">Mỗi 1 giờ</option>
+                                    <option value="120">Mỗi 2 giờ</option>
+                                </select>
                             </div>
                         </div>
 
@@ -1062,6 +1079,7 @@ function idbGet(k) {
 function idbSet(k, v) {
     return new Promise((res) => {
         const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
         req.onsuccess = () => {
             const tx = req.result.transaction(STORE, 'readwrite');
             tx.objectStore(STORE).put(v, k);
@@ -1078,11 +1096,14 @@ function normChi(v) {
     if (n < 30000000) return Math.round(n);
     return Math.round(n / 10);
 }
-async function runBgScan() {
+async function runBgScan(force = false) {
     try {
         const alerts = (await idbGet('alerts')) || [];
         const active = alerts.filter(a => a && a.status === 'ACTIVE');
         if (!active.length) return;
+        const intervalMins = Math.max(5, Number(await idbGet('scanIntervalMinutes')) || 15);
+        const lastScanAt = Number(await idbGet('lastBgScanAt')) || 0;
+        if (!force && lastScanAt && (Date.now() - lastScanAt) < (intervalMins * 60 * 1000 - 30000)) return;
         const res = await fetch('https://www.vang.today/api/prices?_t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
@@ -1093,6 +1114,7 @@ async function runBgScan() {
             const sell = normChi(it.sell || it.gia_ban || it.sell_price || it.price);
             if (code && sell > 0) map[code] = sell;
         });
+        await idbSet('lastBgScanAt', Date.now());
         let changed = false;
         const updated = alerts.map(a => {
             if (a.status !== 'ACTIVE') return a;
@@ -1109,8 +1131,19 @@ async function runBgScan() {
                 .replace(/\{cond\}/g, condTxt)
                 .replace(/\{current\}/g, curStr)
                 .replace(/\{target\}/g, tgtStr);
-            self.registration.showNotification('WikyLive — Thông báo giá vàng', { body: msg, tag: 'wl-' + a.id });
-            return Object.assign({}, a, { status: 'TRIGGERED', triggeredAt: Date.now(), triggeredPrice: cur });
+            const isAlways = a.repeatMode === 'ALWAYS';
+            self.registration.showNotification('WikyLive — Thông báo giá vàng', {
+                body: msg,
+                tag: isAlways ? ('wl-' + a.id + '-' + Date.now()) : ('wl-' + a.id),
+                vibrate: [200, 100, 200],
+                renotify: true
+            });
+            return Object.assign({}, a, {
+                status: isAlways ? 'ACTIVE' : 'TRIGGERED',
+                triggeredAt: Date.now(),
+                triggeredPrice: cur,
+                triggerCount: Number(a.triggerCount || 0) + 1
+            });
         });
         if (changed) await idbSet('alerts', updated);
     } catch (e) {}
@@ -1118,26 +1151,26 @@ async function runBgScan() {
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('periodicsync', (e) => {
-    if (e.tag === 'wikylive-price-scan') e.waitUntil(runBgScan());
+    if (e.tag === 'wikylive-price-scan') e.waitUntil(runBgScan(false));
+});
+self.addEventListener('sync', (e) => {
+    if (e.tag === 'wikylive-price-scan') e.waitUntil(runBgScan(false));
+});
+self.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'RUN_SCAN_NOW') e.waitUntil(runBgScan(true));
+});
+self.addEventListener('push', (e) => {
+    const text = e.data ? e.data.text() : 'Giá vàng vừa có biến động mới!';
+    e.waitUntil(self.registration.showNotification('WikyLive — Thông báo giá vàng', { body: text, vibrate: [200, 100, 200] }));
 });
 self.addEventListener('notificationclick', (e) => {
     e.notification.close();
-    e.waitUntil(self.clients.matchAll({ type: 'window' }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
+    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+        for (const c of cs) { if ('focus' in c) return c.focus(); }
+        return self.clients.openWindow('./');
+    }));
 });
 `;
-
-        function downloadServiceWorkerFile() {
-            try {
-                const blob = new Blob([SW_SCRIPT_SOURCE], { type: 'application/javascript' });
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'sw.js';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                showToast('Đã tải sw.js — đặt cùng thư mục với file web khi host HTTPS.');
-            } catch (e) {}
-        }
 
         let swRegCache = null;
         async function getActiveSwReg() {
@@ -1150,48 +1183,59 @@ self.addEventListener('notificationclick', (e) => {
             return null;
         }
 
+        async function registerPeriodicScan(reg, mins) {
+            const bgEl = $('bgNotifStatus');
+            const label = mins >= 60 ? `${mins / 60} giờ` : `${mins} phút`;
+            if (!reg) return false;
+            if ('periodicSync' in reg) {
+                const perm = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => ({ state: 'prompt' }));
+                if (perm.state === 'granted') {
+                    try {
+                        await reg.periodicSync.register('wikylive-price-scan', { minInterval: Math.max(5, mins) * 60 * 1000 });
+                        if (bgEl) {
+                            bgEl.textContent = `PWA Chạy ngầm (${label})`;
+                            bgEl.className = 'font-semibold text-emerald-600';
+                        }
+                        return true;
+                    } catch (e) {}
+                }
+            }
+            if (bgEl) {
+                bgEl.textContent = `PWA Service Worker (${label})`;
+                bgEl.className = 'font-semibold text-emerald-600';
+            }
+            return false;
+        }
+
         async function initBackgroundServiceWorker() {
             const bgEl = $('bgNotifStatus');
-            const dlBtn = $('downloadSwBtn');
+            const mins = getScanIntervalMinutes();
             const isValidOrigin = window.isSecureContext && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
             try {
                 if (!('serviceWorker' in navigator) || !isValidOrigin) {
                     if (bgEl) bgEl.textContent = 'Thông báo trong app (cần HTTPS để đẩy nền)';
-                    if (dlBtn) dlBtn.classList.remove('hidden');
                     return;
                 }
                 let reg = await navigator.serviceWorker.getRegistration();
                 if (!reg) {
-                    try {
-                        const head = await fetch('./sw.js', { method: 'HEAD', cache: 'no-store' });
-                        if (head.ok && /javascript|ecmascript|text\/plain/.test(head.headers.get('content-type') || 'javascript')) {
-                            reg = await navigator.serviceWorker.register('./sw.js');
-                        }
-                    } catch (e) {}
+                    for (const swPath of ['./sw.js', './ws.js']) {
+                        try {
+                            const head = await fetch(swPath, { method: 'HEAD', cache: 'no-store' });
+                            if (head.ok && /javascript|ecmascript|text\/plain/.test(head.headers.get('content-type') || 'javascript')) {
+                                reg = await navigator.serviceWorker.register(swPath);
+                                break;
+                            }
+                        } catch (e) {}
+                    }
                 }
                 if (reg) {
                     swRegCache = reg;
-                    if ('periodicSync' in reg) {
-                        const perm = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => ({ state: 'prompt' }));
-                        if (perm.state === 'granted') {
-                            await reg.periodicSync.register('wikylive-price-scan', { minInterval: 60 * 60 * 1000 });
-                            if (bgEl) {
-                                bgEl.textContent = 'PWA Chạy ngầm (Periodic Sync 1h)';
-                                bgEl.className = 'font-semibold text-emerald-600';
-                            }
-                            return;
-                        }
-                    }
-                    if (bgEl) {
-                        bgEl.textContent = 'PWA Service Worker sẵn sàng';
-                        bgEl.className = 'font-semibold text-emerald-600';
-                    }
+                    await registerPeriodicScan(reg, mins);
                     return;
                 }
-                if (bgEl) bgEl.textContent = 'Tự quét khi mở app (thêm sw.js để đẩy nền)';
-                if (dlBtn) dlBtn.classList.remove('hidden');
+                if (bgEl) bgEl.textContent = 'Mở qua gói PWA (kèm sw.js) để đẩy khi thoát web';
             } catch (e) {
-                if (bgEl) bgEl.textContent = 'Tự quét khi mở app (1h)';
+                if (bgEl) bgEl.textContent = 'Tự quét khi mở app';
             }
         }
 
@@ -1765,10 +1809,52 @@ self.addEventListener('notificationclick', (e) => {
                 .replace(/\{target\}/g, tgtStr);
         }
 
+        const SCAN_INTERVAL_KEY = 'gv_scan_interval_v1';
+        let alertScanTimer = null;
+
+        function getScanIntervalMinutes() {
+            try {
+                const v = Number(localStorage.getItem(SCAN_INTERVAL_KEY));
+                return [5, 15, 30, 60, 120].includes(v) ? v : 15;
+            } catch (e) { return 15; }
+        }
+
+        function applyScanIntervalUI(mins) {
+            const label = mins >= 60 ? `${mins / 60} giờ` : `${mins} phút`;
+            const badge = mins >= 60 ? `Auto ${mins / 60}h` : `Auto ${mins}p`;
+            if ($('scanIntervalSelect')) $('scanIntervalSelect').value = String(mins);
+            if ($('scanIntervalHeaderText')) $('scanIntervalHeaderText').textContent = `Tự quét mỗi ${label} & đẩy thông báo về máy`;
+            if ($('scanIntervalBadge')) $('scanIntervalBadge').textContent = badge;
+        }
+
+        function startAlertScanLoop(mins) {
+            if (alertScanTimer) clearInterval(alertScanTimer);
+            alertScanTimer = setInterval(() => {
+                fetchGoldPrices(false).then(() => scanLocalAlerts(false));
+            }, Math.max(5, mins) * 60 * 1000);
+        }
+
+        async function updateScanInterval(silent = false) {
+            const sel = $('scanIntervalSelect');
+            const mins = sel ? Number(sel.value) : getScanIntervalMinutes();
+            const validMins = [5, 15, 30, 60, 120].includes(mins) ? mins : 15;
+            try { localStorage.setItem(SCAN_INTERVAL_KEY, String(validMins)); } catch (e) {}
+            idbPut('scanIntervalMinutes', validMins);
+            applyScanIntervalUI(validMins);
+            startAlertScanLoop(validMins);
+            const reg = await getActiveSwReg();
+            if (reg) await registerPeriodicScan(reg, validMins);
+            if (!silent) {
+                const label = validMins >= 60 ? `${validMins / 60} giờ` : `${validMins} phút`;
+                showToast(`Đã đặt chu kỳ quét tự động mỗi ${label}.`);
+            }
+        }
+
         function savePriceAlert(e) {
             e.preventDefault();
             const code = $('alertGoldSelect').value;
             const condition = $('alertCondition').value;
+            const repeatMode = ($('alertRepeatMode')?.value === 'ALWAYS') ? 'ALWAYS' : 'ONCE';
             const targetPrice = Number($('alertTargetPrice').value);
             const customMsg = ($('alertCustomMsg')?.value || '').trim() || DEFAULT_ALERT_TEMPLATE;
             const item = goldDataList.find(g => g.code === code);
@@ -1785,15 +1871,19 @@ self.addEventListener('notificationclick', (e) => {
                 code,
                 name: item ? item.name : code,
                 condition,
+                repeatMode,
                 targetPrice,
                 customMsg,
                 status: 'ACTIVE',
+                triggerCount: 0,
                 createdAt: Date.now(),
                 triggeredAt: null
             });
             setLocalAlerts(list);
             $('alertTargetPrice').value = '';
-            showToast('Đã tạo cảnh báo! Hệ thống tự quét mỗi 1 giờ.');
+            const mins = getScanIntervalMinutes();
+            const label = mins >= 60 ? `${mins / 60} giờ` : `${mins} phút`;
+            showToast(`Đã lưu thông báo (${repeatMode === 'ALWAYS' ? 'Luôn luôn' : 'Chỉ 1 lần'}) · Quét mỗi ${label}.`);
             loadSavedAlerts();
             scanLocalAlerts(false);
         }
@@ -1802,6 +1892,7 @@ self.addEventListener('notificationclick', (e) => {
             const list = getLocalAlerts();
             const scanEl = $('lastScanTime');
             if (scanEl) scanEl.textContent = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            idbPut('lastBgScanAt', Date.now());
             if (!list.length || !goldDataList.length) {
                 if (manual) showToast('Chưa có cảnh báo nào đang hoạt động.');
                 return;
@@ -1814,11 +1905,18 @@ self.addEventListener('notificationclick', (e) => {
                 const hit = a.condition === 'BELOW' ? (item.sell <= a.targetPrice) : (item.sell >= a.targetPrice);
                 if (hit) {
                     triggeredCount++;
+                    const isAlways = a.repeatMode === 'ALWAYS';
                     const msg = formatAlertMessage(a.customMsg, a, item.sell);
                     showInAppPushBanner('Cảnh báo giá vàng WikyLive', msg);
                     showToast(msg);
-                    dispatchDeviceNotification('Cảnh báo giá vàng WikyLive', msg, 'wl-' + a.id);
-                    return { ...a, status: 'TRIGGERED', triggeredAt: Date.now(), triggeredPrice: item.sell };
+                    dispatchDeviceNotification('Cảnh báo giá vàng WikyLive', msg, isAlways ? ('wl-' + a.id + '-' + Date.now()) : ('wl-' + a.id));
+                    return {
+                        ...a,
+                        status: isAlways ? 'ACTIVE' : 'TRIGGERED',
+                        triggeredAt: Date.now(),
+                        triggeredPrice: item.sell,
+                        triggerCount: Number(a.triggerCount || 0) + 1
+                    };
                 }
                 return a;
             });
@@ -1852,7 +1950,11 @@ self.addEventListener('notificationclick', (e) => {
             }
             container.innerHTML = list.map(a => {
                 const isTrig = a.status === 'TRIGGERED';
+                const isAlways = a.repeatMode === 'ALWAYS';
                 const condLabel = a.condition === 'BELOW' ? '≤' : '≥';
+                const modeBadge = isAlways
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-sky-100 text-sky-700 font-semibold">Luôn luôn</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200/80 text-slate-700 font-semibold">1 lần</span>`;
                 const statusBadge = isTrig
                     ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800 font-semibold">Đã báo</span>`
                     : `<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700 font-semibold">Đang quét</span>`;
@@ -1860,8 +1962,11 @@ self.addEventListener('notificationclick', (e) => {
                     <div class="app-sub rounded-2xl p-3 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="font-semibold text-slate-900 truncate">${esc(a.name)}</div>
-                            <div class="text-[11px] text-emerald-700 font-semibold">Mốc: ${condLabel} ${nfVN.format(a.targetPrice)} ₫/chỉ</div>
-                            ${isTrig && a.triggeredAt ? `<div class="text-[10px] text-slate-500">Chạm mốc lúc ${new Date(a.triggeredAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</div>` : ''}
+                            <div class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5 flex-wrap">
+                                <span>Mốc: ${condLabel} ${nfVN.format(a.targetPrice)} ₫/chỉ</span>
+                                ${modeBadge}
+                            </div>
+                            ${a.triggeredAt ? `<div class="text-[10px] text-slate-500">${isAlways ? `Đã báo ${a.triggerCount || 1} lần · ` : 'Chạm mốc lúc '}${new Date(a.triggeredAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</div>` : ''}
                         </div>
                         <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
                             ${statusBadge}
@@ -3654,6 +3759,9 @@ self.addEventListener('notificationclick', (e) => {
             initPwaArtifacts();
             loadInterestPrefs();
             initAlertTemplate();
+            const initScanMins = getScanIntervalMinutes();
+            applyScanIntervalUI(initScanMins);
+            idbPut('scanIntervalMinutes', initScanMins);
             updateAlertBadge();
             updateNotifPermUI();
 
@@ -3698,9 +3806,7 @@ self.addEventListener('notificationclick', (e) => {
             loadSavedAlerts();
             fetchGoldPrices(false);
             setInterval(() => { if (!document.hidden) fetchGoldPrices(false); }, 5 * 60 * 1000);
-            setInterval(() => {
-                fetchGoldPrices(false).then(() => scanLocalAlerts(false));
-            }, 60 * 60 * 1000);
+            startAlertScanLoop(initScanMins);
         });
     </script>
 </body>
