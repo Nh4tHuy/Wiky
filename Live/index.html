@@ -742,7 +742,7 @@
                     <div id="notifPermBanner" class="app-sub rounded-2xl p-3 mb-3 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <div class="text-[11px] text-slate-600">
-                                <span class="font-semibold text-slate-900">Thông báo trình duyệt:</span>
+                                <span class="font-semibold text-slate-900">Thông báo đẩy PWA:</span>
                                 <span id="notifPermStatus">Chưa bật</span>
                             </div>
                             <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -755,8 +755,11 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60 text-[10px] text-slate-500">
-                            <span>Chạy ngầm khi đóng web:</span>
-                            <span id="bgNotifStatus" class="font-semibold text-slate-700">Đang kiểm tra...</span>
+                            <span>Trạng thái PWA / nền:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="bgNotifStatus" class="font-semibold text-slate-700">Đang kiểm tra...</span>
+                                <button type="button" id="downloadSwBtn" onclick="downloadServiceWorkerFile()" class="hidden px-2 py-0.5 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-800 font-semibold">Tải sw.js</button>
+                            </div>
                         </div>
                     </div>
 
@@ -785,12 +788,6 @@
                                 <input type="number" id="alertTargetPrice" required min="100000" step="1000" placeholder="VD: 9200000"
                                     class="w-full app-sub rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 placeholder-slate-400">
                             </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs text-slate-500 mb-1">Đẩy về Điện thoại / PC khi đóng web (ntfy topic hoặc Email)</label>
-                            <input type="text" id="alertNotifyEmail" oninput="saveNotifyEmailPref()" placeholder="VD: wikylive-vang-cuaban (ntfy.sh) hoặc email@gmail.com"
-                                class="w-full app-sub rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400">
                         </div>
 
                         <div>
@@ -937,6 +934,22 @@
         </div>
     </div>
 
+    <!-- IN-APP PUSH BANNER -->
+    <div id="inAppPushBanner" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-96 z-50 transform -translate-y-32 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-[#111111] text-white rounded-2xl p-3.5 shadow-2xl border border-white/10 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <div id="inAppPushTitle" class="text-xs font-bold text-white truncate">WikyLive — Thông báo giá vàng</div>
+                <div id="inAppPushBody" class="text-[11px] text-slate-200 mt-0.5 leading-snug break-words"></div>
+            </div>
+            <button type="button" onclick="hideInAppPushBanner()" class="p-1 rounded-full text-slate-400 hover:text-white flex-shrink-0">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex justify-center sm:justify-end">
         <div class="bg-[#111111] text-white rounded-full px-4 py-2.5 flex items-center gap-2.5 shadow-xl">
@@ -968,6 +981,7 @@
                     ctx.textBaseline = 'middle';
                     ctx.fillText('WL', 256, 266);
                     const iconUrl = c.toDataURL('image/png');
+                    window.pwaIconDataUrl = iconUrl;
                     const appleEl = document.getElementById('appleTouchIcon');
                     if (appleEl) appleEl.href = iconUrl;
                     const manifest = {
@@ -1030,112 +1044,154 @@
             });
         }
 
+        const SW_SCRIPT_SOURCE = `const DB_NAME = 'wikylive_sw_db';
+const STORE = 'kv';
+function idbGet(k) {
+    return new Promise((res) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+        req.onsuccess = () => {
+            const tx = req.result.transaction(STORE, 'readonly');
+            const g = tx.objectStore(STORE).get(k);
+            g.onsuccess = () => res(g.result);
+            g.onerror = () => res(null);
+        };
+        req.onerror = () => res(null);
+    });
+}
+function idbSet(k, v) {
+    return new Promise((res) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onsuccess = () => {
+            const tx = req.result.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).put(v, k);
+            tx.oncomplete = () => res(true);
+        };
+        req.onerror = () => res(false);
+    });
+}
+function normChi(v) {
+    const n = Number(v || 0);
+    if (!n) return 0;
+    if (n < 1000) return Math.round(n * 100000);
+    if (n < 1000000) return Math.round(n * 100);
+    if (n < 30000000) return Math.round(n);
+    return Math.round(n / 10);
+}
+async function runBgScan() {
+    try {
+        const alerts = (await idbGet('alerts')) || [];
+        const active = alerts.filter(a => a && a.status === 'ACTIVE');
+        if (!active.length) return;
+        const res = await fetch('https://www.vang.today/api/prices?_t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const raw = Array.isArray(json.data) ? json.data : Object.entries(json.prices || {}).map(([c, v]) => Object.assign({ type_code: c }, v));
+        const map = {};
+        raw.forEach(it => {
+            const code = String(it.type_code || it.code || '').toUpperCase();
+            const sell = normChi(it.sell || it.gia_ban || it.sell_price || it.price);
+            if (code && sell > 0) map[code] = sell;
+        });
+        let changed = false;
+        const updated = alerts.map(a => {
+            if (a.status !== 'ACTIVE') return a;
+            const cur = map[a.code];
+            if (!(cur > 0)) return a;
+            const hit = a.condition === 'BELOW' ? (cur <= a.targetPrice) : (cur >= a.targetPrice);
+            if (!hit) return a;
+            changed = true;
+            const condTxt = a.condition === 'BELOW' ? 'giảm xuống' : 'tăng đạt';
+            const curStr = Math.round(cur).toLocaleString('vi-VN') + ' ₫/chỉ';
+            const tgtStr = Math.round(a.targetPrice).toLocaleString('vi-VN') + ' ₫';
+            const msg = (a.customMsg || '🔔 {name} đã {cond} {current} (Mốc: {target})')
+                .replace(/\{name\}/g, a.name)
+                .replace(/\{cond\}/g, condTxt)
+                .replace(/\{current\}/g, curStr)
+                .replace(/\{target\}/g, tgtStr);
+            self.registration.showNotification('WikyLive — Thông báo giá vàng', { body: msg, tag: 'wl-' + a.id });
+            return Object.assign({}, a, { status: 'TRIGGERED', triggeredAt: Date.now(), triggeredPrice: cur });
+        });
+        if (changed) await idbSet('alerts', updated);
+    } catch (e) {}
+}
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('periodicsync', (e) => {
+    if (e.tag === 'wikylive-price-scan') e.waitUntil(runBgScan());
+});
+self.addEventListener('notificationclick', (e) => {
+    e.notification.close();
+    e.waitUntil(self.clients.matchAll({ type: 'window' }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
+});
+`;
+
+        function downloadServiceWorkerFile() {
+            try {
+                const blob = new Blob([SW_SCRIPT_SOURCE], { type: 'application/javascript' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'sw.js';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showToast('Đã tải sw.js — đặt cùng thư mục với file web khi host HTTPS.');
+            } catch (e) {}
+        }
+
+        let swRegCache = null;
+        async function getActiveSwReg() {
+            if (swRegCache) return swRegCache;
+            if (!('serviceWorker' in navigator) || !window.isSecureContext) return null;
+            try {
+                const reg = await navigator.serviceWorker.getRegistration();
+                if (reg) { swRegCache = reg; return reg; }
+            } catch (e) {}
+            return null;
+        }
+
         async function initBackgroundServiceWorker() {
             const bgEl = $('bgNotifStatus');
-            const hasScript = typeof APPS_SCRIPT_WEBAPP_URL === 'string' && APPS_SCRIPT_WEBAPP_URL.trim().startsWith('https://');
+            const dlBtn = $('downloadSwBtn');
+            const isValidOrigin = window.isSecureContext && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
             try {
-                if (!('serviceWorker' in navigator) || location.protocol === 'data:' || location.protocol === 'about:') {
-                    if (bgEl) bgEl.textContent = hasScript ? 'Apps Script 24/7 (Email)' : 'Cần HTTPS / Apps Script';
+                if (!('serviceWorker' in navigator) || !isValidOrigin) {
+                    if (bgEl) bgEl.textContent = 'Thông báo trong app (cần HTTPS để đẩy nền)';
+                    if (dlBtn) dlBtn.classList.remove('hidden');
                     return;
                 }
-                const swCode = `
-                    const DB_NAME = 'wikylive_sw_db';
-                    const STORE = 'kv';
-                    function idbGet(k) {
-                        return new Promise((res) => {
-                            const req = indexedDB.open(DB_NAME, 1);
-                            req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
-                            req.onsuccess = () => {
-                                const tx = req.result.transaction(STORE, 'readonly');
-                                const g = tx.objectStore(STORE).get(k);
-                                g.onsuccess = () => res(g.result);
-                                g.onerror = () => res(null);
-                            };
-                            req.onerror = () => res(null);
-                        });
-                    }
-                    function idbSet(k, v) {
-                        return new Promise((res) => {
-                            const req = indexedDB.open(DB_NAME, 1);
-                            req.onsuccess = () => {
-                                const tx = req.result.transaction(STORE, 'readwrite');
-                                tx.objectStore(STORE).put(v, k);
-                                tx.oncomplete = () => res(true);
-                            };
-                            req.onerror = () => res(false);
-                        });
-                    }
-                    function normChi(v) {
-                        const n = Number(v || 0);
-                        if (!n) return 0;
-                        if (n < 1000) return Math.round(n * 100000);
-                        if (n < 1000000) return Math.round(n * 100);
-                        if (n < 30000000) return Math.round(n);
-                        return Math.round(n / 10);
-                    }
-                    async function runBgScan() {
-                        try {
-                            const alerts = (await idbGet('alerts')) || [];
-                            const active = alerts.filter(a => a && a.status === 'ACTIVE');
-                            if (!active.length) return;
-                            const res = await fetch('https://www.vang.today/api/prices?_t=' + Date.now(), { cache: 'no-store' });
-                            if (!res.ok) return;
-                            const json = await res.json();
-                            const raw = Array.isArray(json.data) ? json.data : Object.entries(json.prices || {}).map(([c, v]) => Object.assign({ type_code: c }, v));
-                            const map = {};
-                            raw.forEach(it => {
-                                const code = String(it.type_code || it.code || '').toUpperCase();
-                                const sell = normChi(it.sell || it.gia_ban || it.sell_price || it.price);
-                                if (code && sell > 0) map[code] = sell;
-                            });
-                            let changed = false;
-                            const updated = alerts.map(a => {
-                                if (a.status !== 'ACTIVE') return a;
-                                const cur = map[a.code];
-                                if (!(cur > 0)) return a;
-                                const hit = a.condition === 'BELOW' ? (cur <= a.targetPrice) : (cur >= a.targetPrice);
-                                if (!hit) return a;
-                                changed = true;
-                                const condTxt = a.condition === 'BELOW' ? 'giảm xuống' : 'tăng đạt';
-                                const curStr = Math.round(cur).toLocaleString('vi-VN') + ' ₫/chỉ';
-                                const tgtStr = Math.round(a.targetPrice).toLocaleString('vi-VN') + ' ₫';
-                                const msg = (a.customMsg || '🔔 {name} đã {cond} {current} (Mốc: {target})')
-                                    .replace(/\{name\}/g, a.name)
-                                    .replace(/\{cond\}/g, condTxt)
-                                    .replace(/\{current\}/g, curStr)
-                                    .replace(/\{target\}/g, tgtStr);
-                                self.registration.showNotification('WikyLive — Thông báo giá vàng', { body: msg, tag: 'wl-' + a.id });
-                                return Object.assign({}, a, { status: 'TRIGGERED', triggeredAt: Date.now(), triggeredPrice: cur });
-                            });
-                            if (changed) await idbSet('alerts', updated);
-                        } catch (e) {}
-                    }
-                    self.addEventListener('install', () => self.skipWaiting());
-                    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-                    self.addEventListener('periodicsync', (e) => {
-                        if (e.tag === 'wikylive-price-scan') e.waitUntil(runBgScan());
-                    });
-                    self.addEventListener('notificationclick', (e) => {
-                        e.notification.close();
-                        e.waitUntil(self.clients.matchAll({ type: 'window' }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
-                    });
-                `;
-                const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                const reg = await navigator.serviceWorker.register(URL.createObjectURL(swBlob));
-                if ('periodicSync' in reg) {
-                    const perm = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => ({ state: 'prompt' }));
-                    if (perm.state === 'granted') {
-                        await reg.periodicSync.register('wikylive-price-scan', { minInterval: 60 * 60 * 1000 });
-                        if (bgEl) {
-                            bgEl.textContent = hasScript ? 'PWA Ngầm + Apps Script 24/7' : 'PWA Periodic Sync (1h)';
-                            bgEl.className = 'font-semibold text-emerald-600';
+                let reg = await navigator.serviceWorker.getRegistration();
+                if (!reg) {
+                    try {
+                        const head = await fetch('./sw.js', { method: 'HEAD', cache: 'no-store' });
+                        if (head.ok && /javascript|ecmascript|text\/plain/.test(head.headers.get('content-type') || 'javascript')) {
+                            reg = await navigator.serviceWorker.register('./sw.js');
                         }
-                        return;
-                    }
+                    } catch (e) {}
                 }
-                if (bgEl) bgEl.textContent = hasScript ? 'Apps Script 24/7 (Email)' : 'Khi mở PWA / Apps Script';
+                if (reg) {
+                    swRegCache = reg;
+                    if ('periodicSync' in reg) {
+                        const perm = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => ({ state: 'prompt' }));
+                        if (perm.state === 'granted') {
+                            await reg.periodicSync.register('wikylive-price-scan', { minInterval: 60 * 60 * 1000 });
+                            if (bgEl) {
+                                bgEl.textContent = 'PWA Chạy ngầm (Periodic Sync 1h)';
+                                bgEl.className = 'font-semibold text-emerald-600';
+                            }
+                            return;
+                        }
+                    }
+                    if (bgEl) {
+                        bgEl.textContent = 'PWA Service Worker sẵn sàng';
+                        bgEl.className = 'font-semibold text-emerald-600';
+                    }
+                    return;
+                }
+                if (bgEl) bgEl.textContent = 'Tự quét khi mở app (thêm sw.js để đẩy nền)';
+                if (dlBtn) dlBtn.classList.remove('hidden');
             } catch (e) {
-                if (bgEl) bgEl.textContent = hasScript ? 'Apps Script 24/7 (Email)' : 'Khi mở PWA / Apps Script';
+                if (bgEl) bgEl.textContent = 'Tự quét khi mở app (1h)';
             }
         }
 
@@ -1440,30 +1496,12 @@
         // ====== NATIVE CLIENT-SIDE AUTO ALERTS ======
         const LOCAL_ALERTS_KEY = 'gv_local_alerts_v1';
         const getLocalAlerts = () => { try { const a = JSON.parse(localStorage.getItem(LOCAL_ALERTS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-        const ALERT_EMAIL_KEY = 'gv_alert_email_v1';
-        const getNotifyEmail = () => { try { return localStorage.getItem(ALERT_EMAIL_KEY) || ''; } catch (e) { return ''; } };
-        const saveNotifyEmailPref = () => {
-            const el = $('alertNotifyEmail');
-            if (!el) return;
-            try { localStorage.setItem(ALERT_EMAIL_KEY, el.value.trim()); } catch (e) {}
-        };
         const setLocalAlerts = (a) => {
             const sliced = a.slice(-50);
             try { localStorage.setItem(LOCAL_ALERTS_KEY, JSON.stringify(sliced)); } catch (e) {}
             idbPut('alerts', sliced);
-            syncAlertsToAppsScript(sliced);
             updateAlertBadge();
         };
-        function syncAlertsToAppsScript(list) {
-            const url = (typeof APPS_SCRIPT_WEBAPP_URL === 'string' ? APPS_SCRIPT_WEBAPP_URL : '').trim();
-            if (!url || !url.startsWith('https://')) return;
-            try {
-                const email = getNotifyEmail();
-                const payload = list.map(a => ({ ...a, email: a.email || email }));
-                const sep = url.includes('?') ? '&' : '?';
-                fetch(`${url}${sep}action=save_alerts&data=${encodeURIComponent(JSON.stringify(payload))}`, { mode: 'no-cors' }).catch(() => {});
-            } catch (e) {}
-        }
 
         function updateAlertBadge() {
             const dot = $('navAlertDot');
@@ -1473,21 +1511,107 @@
             dot.classList.toggle('hidden', activeCnt === 0);
         }
 
+        let inAppPushTimer = null;
+        function playAlertChime() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                const ctx = new AC();
+                const now = ctx.currentTime;
+                [[880, 0, 0.14], [1174.66, 0.13, 0.22]].forEach(([freq, start, dur]) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + start);
+                    gain.gain.setValueAtTime(0.001, now + start);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + start);
+                    osc.stop(now + start + dur + 0.02);
+                });
+                setTimeout(() => { try { ctx.close(); } catch (e) {} }, 600);
+            } catch (e) {}
+        }
+
+        function hideInAppPushBanner() {
+            const el = $('inAppPushBanner');
+            if (!el) return;
+            el.classList.add('-translate-y-32', 'opacity-0', 'pointer-events-none');
+        }
+
+        function showInAppPushBanner(title, body) {
+            const el = $('inAppPushBanner');
+            if (!el) return;
+            if ($('inAppPushTitle')) $('inAppPushTitle').textContent = title;
+            if ($('inAppPushBody')) $('inAppPushBody').textContent = body;
+            el.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
+            safeIcons();
+            playAlertChime();
+            try { if (navigator.vibrate) navigator.vibrate([160, 70, 160]); } catch (e) {}
+            if (inAppPushTimer) clearTimeout(inAppPushTimer);
+            inAppPushTimer = setTimeout(hideInAppPushBanner, 6500);
+        }
+
+        async function dispatchDeviceNotification(title, body, tag = 'wl-alert') {
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+                return { ok: false, reason: 'no-permission' };
+            }
+            const icon = window.pwaIconDataUrl || undefined;
+            try {
+                const reg = await getActiveSwReg();
+                if (reg && typeof reg.showNotification === 'function') {
+                    await reg.showNotification(title, {
+                        body,
+                        tag,
+                        icon,
+                        badge: icon,
+                        vibrate: [200, 100, 200],
+                        renotify: true
+                    });
+                    return { ok: true, mode: 'sw' };
+                }
+            } catch (e) {}
+            try {
+                new Notification(title, { body, tag, icon });
+                return { ok: true, mode: 'web' };
+            } catch (e) {
+                return { ok: false, reason: e && e.message ? e.message : 'blocked' };
+            }
+        }
+
+        function isIosBrowser() {
+            return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        }
+        function isStandalonePwa() {
+            return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        }
+
         function updateNotifPermUI() {
             const statusEl = $('notifPermStatus');
             const btnEl = $('notifPermBtn');
             if (!statusEl || !btnEl) return;
+            if (!window.isSecureContext) {
+                statusEl.textContent = 'Chế độ xem thử (cần HTTPS để đẩy hệ thống)';
+                statusEl.className = 'text-amber-700 font-semibold';
+                btnEl.classList.add('hidden');
+                return;
+            }
             if (typeof Notification === 'undefined') {
-                statusEl.textContent = 'Trình duyệt không hỗ trợ';
+                statusEl.textContent = (isIosBrowser() && !isStandalonePwa())
+                    ? 'Thêm vào MH chính để bật đẩy iOS'
+                    : 'Chỉ thông báo trong ứng dụng';
+                statusEl.className = 'text-amber-700 font-semibold';
                 btnEl.classList.add('hidden');
                 return;
             }
             if (Notification.permission === 'granted') {
-                statusEl.textContent = 'Đã bật (tự động báo)';
+                statusEl.textContent = 'Đã bật (sẵn sàng đẩy về máy)';
                 statusEl.className = 'text-emerald-600 font-semibold';
                 btnEl.classList.add('hidden');
             } else if (Notification.permission === 'denied') {
-                statusEl.textContent = 'Đã bị chặn trong cài đặt';
+                statusEl.textContent = 'Đã bị chặn trong cài đặt trình duyệt';
                 statusEl.className = 'text-rose-600 font-semibold';
                 btnEl.classList.add('hidden');
             } else {
@@ -1505,58 +1629,69 @@
                 .replace(/\{current\}/g, '9.200.000 ₫/chỉ')
                 .replace(/\{target\}/g, '9.150.000 ₫');
 
-            // 1. Thử đẩy qua Notification API / Service Worker ra khay thông báo thiết bị
-            if (typeof Notification !== 'undefined') {
-                if (Notification.permission === 'default') {
-                    try { await Notification.requestPermission(); updateNotifPermUI(); } catch (e) {}
-                }
-                if (Notification.permission === 'granted') {
-                    try {
-                        const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
-                        if (reg && reg.showNotification) {
-                            await reg.showNotification('WikyLive — Thử thông báo thiết bị', { body: sample, tag: 'wl-test' });
-                        } else {
-                            new Notification('WikyLive — Thử thông báo thiết bị', { body: sample });
-                        }
-                        showToast('Đã gửi thông báo thử ra hệ thống thiết bị!');
-                    } catch (e) {
-                        showToast('Không thể gửi thông báo hệ thống trên môi trường hiện tại.');
-                    }
-                } else {
-                    showToast('Bạn cần cấp quyền Thông báo trình duyệt trước.');
-                }
+            // Luôn hiển thị thông báo đẩy trực quan + âm thanh + rung trong app để người dùng kiểm tra ngay
+            showInAppPushBanner('WikyLive — Thử thông báo thiết bị', sample);
+
+            if (!window.isSecureContext) {
+                showToast('Đã phát chuông & thông báo trong app (cần mở qua HTTPS để đẩy ra khay máy).');
+                return;
             }
 
-            // 2. Nếu có nhập ntfy topic, gửi thử push ntfy.sh
-            const ch = getNotifyEmail();
-            if (ch && !ch.includes('@')) {
-                const topic = ch.replace(/^ntfy:/i, '').trim();
+            if (typeof Notification === 'undefined') {
+                if (isIosBrowser() && !isStandalonePwa()) {
+                    showToast('Đã báo trong app! Trên iPhone, hãy bấm Chia sẻ → Thêm vào MH chính để nhận đẩy hệ thống.');
+                } else {
+                    showToast('Đã phát thông báo thử trong ứng dụng!');
+                }
+                return;
+            }
+
+            if (Notification.permission === 'default') {
                 try {
-                    fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
-                        method: 'POST',
-                        headers: { 'Title': 'WikyLive - Thu thong bao', 'Priority': 'high' },
-                        body: sample
-                    }).catch(() => {});
+                    await Notification.requestPermission();
+                    updateNotifPermUI();
                 } catch (e) {}
+            }
+
+            if (Notification.permission === 'granted') {
+                const res = await dispatchDeviceNotification('WikyLive — Thử thông báo thiết bị', sample, 'wl-test');
+                if (res.ok) {
+                    showToast('Đã gửi thông báo đẩy ra điện thoại / máy tính của bạn!');
+                } else {
+                    showToast('Đã báo trong app! Để đẩy ra thanh trạng thái trên điện thoại, hãy đặt thêm file sw.js khi host HTTPS.');
+                }
+            } else if (Notification.permission === 'denied') {
+                showToast('Đã báo trong app (quyền thông báo trình duyệt đang bị chặn trong Cài đặt).');
+            } else {
+                showToast('Đã báo trong app — hãy bấm "Cho phép" khi trình duyệt hỏi quyền.');
             }
         }
 
         async function requestBrowserNotification() {
+            if (!window.isSecureContext) {
+                showToast('Hãy mở trang qua liên kết HTTPS để cấp quyền thông báo hệ thống.');
+                return;
+            }
             if (typeof Notification === 'undefined') {
-                showToast('Thiết bị này chỉ hỗ trợ thông báo trong ứng dụng.');
+                showToast((isIosBrowser() && !isStandalonePwa())
+                    ? 'Trên iPhone/iPad: bấm Chia sẻ → Thêm vào MH chính trước khi bật thông báo.'
+                    : 'Thiết bị này sẽ nhận thông báo trực tiếp trong ứng dụng.');
                 return;
             }
             try {
                 const perm = await Notification.requestPermission();
                 updateNotifPermUI();
-            initAlertTemplate();
                 if (perm === 'granted') {
-                    showToast('Đã bật thông báo đẩy trực tiếp trên trình duyệt!');
-                    new Notification('WikyLive', { body: 'Bạn sẽ nhận thông báo tự động khi giá vàng chạm mốc.' });
+                    const body = 'Bạn sẽ nhận thông báo đẩy tự động khi giá vàng chạm mốc.';
+                    showInAppPushBanner('WikyLive — Đã bật thông báo đẩy', body);
+                    await dispatchDeviceNotification('WikyLive', body, 'wl-welcome');
+                    showToast('Đã bật thông báo đẩy trực tiếp về thiết bị!');
                 } else {
                     showToast('Bạn chưa cấp quyền thông báo trình duyệt.');
                 }
-            } catch (e) {}
+            } catch (e) {
+                showToast('Trình duyệt hiện không cho phép hộp thoại xin quyền.');
+            }
         }
 
         function populateAlertGoldOptions() {
@@ -1593,8 +1728,6 @@
                     inp.value = localStorage.getItem(ALERT_TEMPLATE_KEY) || DEFAULT_ALERT_TEMPLATE;
                 } catch (e) { inp.value = DEFAULT_ALERT_TEMPLATE; }
             }
-            const em = $('alertNotifyEmail');
-            if (em) em.value = getNotifyEmail();
             idbPut('alerts', getLocalAlerts());
         }
 
@@ -1654,7 +1787,6 @@
                 condition,
                 targetPrice,
                 customMsg,
-                email: getNotifyEmail(),
                 status: 'ACTIVE',
                 createdAt: Date.now(),
                 triggeredAt: null
@@ -1683,10 +1815,9 @@
                 if (hit) {
                     triggeredCount++;
                     const msg = formatAlertMessage(a.customMsg, a, item.sell);
+                    showInAppPushBanner('Cảnh báo giá vàng WikyLive', msg);
                     showToast(msg);
-                    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-                        try { new Notification('Cảnh báo giá vàng WikyLive', { body: msg }); } catch (e) {}
-                    }
+                    dispatchDeviceNotification('Cảnh báo giá vàng WikyLive', msg, 'wl-' + a.id);
                     return { ...a, status: 'TRIGGERED', triggeredAt: Date.now(), triggeredPrice: item.sell };
                 }
                 return a;
@@ -3522,6 +3653,7 @@
             safeIcons();
             initPwaArtifacts();
             loadInterestPrefs();
+            initAlertTemplate();
             updateAlertBadge();
             updateNotifPermUI();
 
