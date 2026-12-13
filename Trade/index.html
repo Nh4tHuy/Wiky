@@ -8352,6 +8352,125 @@ function addXP(n){ if(S.xp.date!==today()) S.xp={date:today(),n:0}; S.xp.n+=n;
   if(S.streak.last!==today()){ S.streak.count=S.streak.last===yesterday()?S.streak.count+1:1; S.streak.last=today(); } save(); }
 
 // flat path
+/* ===== Bài bổ sung cho 5 khóa. Biên soạn lại từ tài liệu "Từ con số 0 đến Pro Trader" (NHẬT LINH), diễn đạt riêng ===== */
+(function(){
+ const T=(r,a,b,k)=>{const x=[a,b];x.splice(k,0,r);return t3(x[0],x[1],x[2],k)};
+ const dn=[[20,20.5,17.5,18],[18,18.4,15.5,16],[16,16.3,13.2,13.6],[13.6,13.9,11,11.4]];
+ const upc=[[10,12.5,9.8,12],[12,14.5,11.8,14],[14,16.3,13.8,16],[16,18.4,15.7,18]];
+ const sc=(base,pat,h)=>chart([...base,...pat],{h:h||130,ring:[[base.length,base.length+pat.length-1]]});
+ Object.assign(GLOSS,{
+  'Spinning Top':'Nến con xoay: thân nhỏ, hai bóng dài. Hai phe giằng co, chưa ai thắng.',
+  'Marubozu':'Nến thân dài gần như không có bóng. Một phe kiểm soát gần trọn phiên.',
+  'Nến do dự':'Nến cho thấy hai phe cân bằng. Chỉ là lời cảnh báo, chưa phải lệnh vào.',
+  'Hammer':'Cây búa: thân nhỏ ở trên, bóng dưới dài. Hay gặp cuối nhịp giảm, cần nến xác nhận.',
+  'Hanging Man':'Người treo cổ: cùng hình với Hammer nhưng nằm cuối nhịp tăng hoặc gần kháng cự.',
+  'Inverted Hammer':'Búa ngược: thân nhỏ ở dưới, bóng trên dài, xuất hiện khi giá đang giảm.',
+  'Shooting Star':'Sao băng: cùng hình với búa ngược nhưng nằm sau nhịp tăng, báo phe mua hụt hơi.',
+  'Engulfing':'Nhấn chìm: thân nến sau bao trọn thân nến trước (bóng không tính).',
+  'Tweezer':'Đỉnh kẹp hoặc đáy kẹp: hai nến chạm cùng một mức rồi bị đẩy lui.',
+  'Morning Star':'Sao buổi sáng: nến giảm dài, nến thân nhỏ, nến tăng đóng cửa quá điểm giữa nến đầu.',
+  'Evening Star':'Sao buổi chiều: nến tăng dài, nến thân nhỏ, nến giảm đóng cửa dưới điểm giữa nến đầu.',
+  'Three White Soldiers':'Ba chàng lính trắng: ba nến tăng liên tiếp, thân lớn, đóng gần mức cao nhất.',
+  'Bollinger Bands':'Dải băng quanh đường trung bình (mặc định 20 kỳ, 2 độ lệch chuẩn), đo mức biến động.',
+  'Squeeze':'Dải Bollinger co hẹp: thị trường im ắng, thường đi trước một cú bùng nổ chưa rõ hướng.',
+  'Parabolic SAR':'Chuỗi chấm trên hoặc dưới nến. Chấm đổi phía báo xu hướng có thể đã hết, hợp để thoát lệnh.',
+  'ADX':'Chỉ báo đo sức mạnh xu hướng từ 0 đến 100. Không cho biết hướng.',
+  'Max Drawdown':'Mức sụt giảm tài khoản lớn nhất tính từ một đỉnh trước đó.',
+  'Backtest':'Chạy thử một quy tắc trên dữ liệu quá khứ. Chỉ là mẫu thử, không phải lời hứa.',
+  'Phân tích kỹ thuật':'Đọc dấu chân giá trên biểu đồ để ước lượng giá có thể đi đâu.',
+  'Phân tích cơ bản':'Đọc kinh tế, lãi suất, chính sách để hiểu vì sao cung cầu một đồng tiền đổi.',
+  'Tâm lý thị trường':'Đám đông đang nghiêng về phe nào, đo bằng tỉ lệ Long/Short, báo cáo COT, phản ứng giá với tin.',
+  'Fibonacci mở rộng':'Kéo qua ba điểm A, B, C để đặt các mục tiêu chốt lời như 61,8%, 100%, 161,8%.',
+  'Spike':'Cú biến động đột ngột của một nến, thường do tin tức.'
+ });
+ Object.assign(LESSONS,{
+ pa_nen3:{name:'Ba nến cơ bản: Spinning Top, Marubozu, Doji',skill:'pa_nen',words:['Spinning Top','Marubozu','Nến do dự'],q:[
+  {p:'Nến khoanh có thân nhỏ và hai bóng đều dài. Nó cho thấy gì?',scene:sc(dn,[[10.8,14,8.8,12.3]]),o:T('Hai phe giằng co dữ dội nhưng chưa bên nào thắng: thị trường do dự','Phe mua kiểm soát trọn phiên','Giá chắc chắn đảo chiều ngay',0),why:'Giá từng bị đẩy lên rồi kéo xuống nhưng đóng cửa gần chỗ mở. Đây là Spinning Top, nến do dự. Nó là lời cảnh báo, chưa phải tín hiệu vào lệnh.'},
+  {p:'Marubozu xanh có thân dài, gần như không bóng. Ý nghĩa của nó?',o:T('Giá mở ở gần đáy, đóng ở gần đỉnh phiên: phe mua kiểm soát gần trọn phiên','Hai phe cân bằng','Phe bán đang đuối sức',1),why:'Không có bóng nghĩa là phe kia gần như không có cơ hội kéo giá lại. Marubozu xanh thường là dấu hiệu đầu của một cú tăng tiếp hoặc một cú đảo chiều từ giảm sang tăng.'},
+  {p:'Doji là nến có đặc điểm nào?',o:T('Giá mở và giá đóng bằng hoặc gần bằng nhau, thân mỏng như nét ngang','Thân dài, không có bóng','Giá đóng luôn cao hơn giá mở',2),why:'Doji có bốn dạng khác nhau ở độ dài bóng trên và bóng dưới: bóng dài, chuồn chuồn, bia mộ và bốn giá. Điểm chung là mở bằng đóng.'},
+  {p:'Sau một chuỗi nến xanh dài xuất hiện Doji. Cách đọc hợp lý?',o:T('Phe mua có dấu hiệu đuối sức. Chờ nến sau xác nhận rồi mới hành động','Vào lệnh bán ngay vì Doji luôn báo đảo chiều','Mua đuổi vì xu hướng còn mạnh',1),why:'Doji chỉ nói hai phe đang hòa. Muốn coi là đảo chiều cần một nến sau đóng cửa theo hướng ngược lại. Vào ngay thì giá vào tốt và dừng lỗ ngắn, nhưng chưa có bằng chứng.'},
+  {p:'Marubozu xanh xuất hiện sát một kháng cự lớn. Điều cần nhớ?',o:T('Nó vẫn có thể bị chặn ngay phiên sau, đừng đuổi theo mù quáng','Giá chắc chắn sẽ phá kháng cự','Marubozu chỉ có ý nghĩa ở khung ngày',0),why:'Một nến mạnh không xóa được vùng giá lớn. Luôn đọc nến cùng vùng hỗ trợ, kháng cự quanh nó.'}
+ ]},
+ pa_nen4:{name:'Hammer, Hanging Man, Inverted Hammer, Shooting Star',skill:'pa_nen',words:['Hammer','Hanging Man','Inverted Hammer','Shooting Star'],q:[
+  {p:'Nến khoanh có thân nhỏ ở trên, bóng dưới dài gấp nhiều lần thân, xuất hiện cuối nhịp giảm. Tên của nó?',scene:sc(dn,[[10.9,11.9,6.5,11.7]]),o:T('Hammer (cây búa)','Hanging Man','Shooting Star',0),why:'Phe bán đạp giá xuống sâu nhưng phe mua kéo lại gần giá mở. Ở cuối nhịp giảm, đây là dấu hiệu phe bán hụt hơi.'},
+  {p:'Cùng hình dạng đó nhưng nằm cuối nhịp tăng, gần kháng cự, thì gọi là gì?',o:T('Hanging Man (người treo cổ)','Hammer','Doji chuồn chuồn',1),why:'Cùng hình dạng, vị trí quyết định tên gọi và ý nghĩa. Hanging Man cho thấy phe mua không còn đủ sức giữ đà tăng. Thân đỏ cho khả năng giảm mạnh hơn thân xanh.'},
+  {p:'Điều kiện nhận ra Hammer?',o:T('Bóng dưới dài khoảng 2 đến 3 lần thân, bóng trên rất ngắn hoặc không có, thân ở phần trên','Thân dài, không có bóng','Hai bóng dài bằng nhau, thân rất nhỏ',2),why:'Màu thân không quan trọng. Nếu bóng dưới chưa tới 2 lần thân thì chưa đủ kiểu búa.'},
+  {p:'Shooting Star nằm sau nhịp tăng. Bóng trên dài của nó nói gì?',scene:sc(upc,[[18,22.8,17.8,19]]),o:T('Giá vọt lên rồi bị đạp xuống: phe bán bắt đầu thắng thế','Phe mua đang kiểm soát hoàn toàn','Thị trường hết biến động',0),why:'Râu dài luôn chỉ về phía phe vừa bị đẩy lùi. Râu trên dài sau nhịp tăng nghĩa là phe mua vừa bị đẩy lùi.'},
+  {p:'Thấy Hammer trong xu hướng giảm. Cách làm đúng?',o:T('Chờ một nến xác nhận (ví dụ nến tăng ngay sau). Hammer ở vùng hỗ trợ thì đáng tin hơn','Mua ngay vì Hammer luôn báo đáy','Bỏ qua vì màu thân không quan trọng',1),why:'Một cây nến lẻ chưa đủ. Hammer nằm đúng hỗ trợ đáng tin hơn nhiều so với Hammer lơ lửng giữa biểu đồ.'}
+ ]},
+ pa_nen5:{name:'Hai nến: Engulfing và Tweezer',skill:'pa_nen',words:['Engulfing','Tweezer'],q:[
+  {p:'Cặp nến khoanh cuối nhịp giảm: nến giảm nhỏ, rồi một nến tăng lớn. Tên mô hình?',scene:sc(dn,[[11.4,11.7,10.6,10.9],[10.6,14,10.4,13.7]]),o:T('Bullish Engulfing (nhấn chìm tăng)','Tweezer Bottom','Hanging Man',0),why:'Thân nến tăng bao trọn thân nến giảm trước đó: phe mua xóa sạch thành quả của phe bán ở phiên trước.'},
+  {p:'Điều kiện để gọi là Engulfing?',o:T('Thân nến thứ hai bao trọn thân nến thứ nhất (bóng không tính)','Bóng nến thứ hai bao trọn bóng nến thứ nhất','Hai nến cùng màu',1),why:'Chỉ nhấn chìm phần bóng thì chưa tính. Điều kiện nằm ở thân.'},
+  {p:'Engulfing xuất hiện giữa vùng đi ngang, không có xu hướng rõ trước đó. Đọc thế nào?',o:T('Giá trị thấp: mô hình đảo chiều cần có xu hướng trước đó để đảo','Tín hiệu mạnh nhất vì nến rất lớn','Chắc chắn mở ra xu hướng mới',2),why:'Không có xu hướng thì không có gì để đảo. Hãy tìm Engulfing sau một nhịp rõ ràng hoặc tại vùng hỗ trợ, kháng cự.'},
+  {p:'Tweezer Top gồm những gì?',o:T('Hai nến liên tiếp: nến đầu thuận xu hướng tăng, nến sau ngược lại, hai đỉnh chạm cùng một mức','Hai nến cùng màu có thân bằng nhau','Một nến có hai bóng bằng nhau',0),why:'Độ dài bóng của hai nến có thể khác nhau. Điểm chính là hai lần chạm cùng một mức.'},
+  {p:'Tweezer cho thấy điều gì về giá?',o:T('Giá hai lần chạm một mức và hai lần bị chặn: mức đó có lực cản rõ','Giá chắc chắn phá mức đó lần thứ ba','Thị trường hết thanh khoản',1),why:'Hai lần bị chặn tại cùng mức cho thấy một vùng có người chờ sẵn. Vẫn cần nến xác nhận trước khi hành động.'}
+ ]},
+ pa_nen6:{name:'Ba nến: sao buổi sáng, sao buổi chiều và những cụm khác',skill:'pa_nen',words:['Morning Star','Evening Star','Three White Soldiers'],q:[
+  {p:'Cụm 3 nến khoanh sau nhịp tăng: nến tăng dài, nến thân nhỏ, nến giảm dài. Tên mô hình?',scene:sc(upc,[[18,21.3,17.9,21],[21.1,21.8,20.7,21.3],[21,21.2,17.3,17.8]]),o:T('Evening Star (sao buổi chiều)','Morning Star','Three White Soldiers',0),why:'Phe mua còn mạnh, rồi do dự, rồi phe bán xác nhận quyền kiểm soát. Ba nhịp: phe cũ, do dự, phe mới.'},
+  {p:'Nến thứ ba của Evening Star cần đạt điều kiện gì?',o:T('Đóng cửa dưới điểm giữa thân nến đầu tiên','Chỉ cần là nến giảm bất kỳ','Phải có bóng dưới thật dài',1),why:'Nếu nến thứ ba chưa đóng xuống dưới điểm giữa thân nến đầu thì mô hình chưa đạt.'},
+  {p:'Three White Soldiers là gì?',o:T('Ba nến tăng liên tiếp, thân lớn, đóng cửa gần mức cao nhất, bóng trên nhỏ; hay xuất hiện sau nhịp giảm hoặc đi ngang','Ba nến Doji liên tiếp','Ba nến có đỉnh bằng nhau',2),why:'Mỗi nến đóng cao hơn nến trước, phe mua liên tục thắng. Hình ngược lại là Three Black Crows.'},
+  {p:'Mới thấy 2 nến đầu của một mô hình ba nến. Có nên vào lệnh?',o:T('Chưa: mô hình chỉ hoàn tất khi nến thứ ba đóng cửa đúng điều kiện','Có, vào sớm để được giá tốt','Có, nếu nến thứ hai là Doji',0),why:'Nến chưa đóng cửa thì còn đổi. Vào khi mới có hai nến là đoán trước chứ chưa phải đọc mô hình.'},
+  {p:'Ba điều quyết định một mô hình nến có đáng tin hay không?',o:T('Vị trí (vùng hỗ trợ, kháng cự), bối cảnh (có xu hướng trước đó), xác nhận (nến sau)','Màu nến, độ dài bóng, khung thời gian','Tên mô hình, số nến, giờ giao dịch',1),why:'Mô hình nến chỉ cho biết khả năng, không phải chắc chắn. Dùng nó như một lời xác nhận tại vùng giá quan trọng, đừng coi là tín hiệu đứng riêng.'}
+ ]},
+ osc_bb:{name:'Bollinger Bands: biến động, Bounce và Squeeze',skill:'osc_gd',words:['Bollinger Bands','Squeeze'],q:[
+  {p:'Bollinger Bands trả lời câu hỏi nào?',o:T('Thị trường đang im ắng hay sôi động (mức biến động)','Hướng đi chắc chắn của giá','Giá đã quá mua hay chưa',0),why:'Dải rộng hay hẹp tùy mức biến động của giá. Nó không báo hướng.'},
+  {p:'Thông số mặc định thường dùng của Bollinger Bands?',o:T('20 kỳ, 2 độ lệch chuẩn','9 kỳ, 1 độ lệch chuẩn','50 kỳ, 3 độ lệch chuẩn',1),why:'Đường giữa là trung bình 20 kỳ, hai dải cách đều khoảng 2 độ lệch chuẩn.'},
+  {p:'Chiến thuật Bounce (bật lại từ dải) hợp nhất khi nào?',o:T('Thị trường đi ngang','Xu hướng đang chạy rất mạnh','Ngay trước tin lớn',2),why:'Khi đi ngang giá hay quay về giữa dải, dải trên và dưới giống kháng cự, hỗ trợ động.'},
+  {p:'Giá cưỡi dọc dải trên suốt một xu hướng tăng. Bán mỗi lần chạm dải trên sẽ ra sao?',o:T('Đánh ngược xu hướng, dễ thua liên tiếp','Luôn có lời vì giá phải quay về giữa','Không ảnh hưởng gì',0),why:'Trong xu hướng mạnh, giá có thể bám dải rất lâu. Bounce thua liên tục khi thị trường bắt đầu có xu hướng.'},
+  {p:'Dải co hẹp mạnh (Squeeze). Việc nên làm?',o:T('Chờ nến phá dải rồi đặt lệnh theo hướng phá. Dải hẹp chỉ báo sắp biến động, không báo hướng','Mua ngay vì sắp tăng','Bán ngay vì sắp giảm',1),why:'Squeeze bắt sớm được cú bùng nổ nhưng hay dính phá vỡ giả. Vào trước khi giá chọn hướng là đoán.'}
+ ]},
+ osc_psar:{name:'Parabolic SAR: công cụ thoát lệnh',skill:'osc_gd',words:['Parabolic SAR'],q:[
+  {p:'Chấm Parabolic SAR nằm dưới nến nghĩa là gì?',o:T('Xu hướng tăng, nghiêng về mua','Xu hướng giảm','Thị trường đi ngang',0),why:'Chấm dưới nến là phe mua đang kiểm soát. Chấm trên nến là phe bán.'},
+  {p:'Chấm đổi phía, từ dưới nến sang trên nến, trong lúc bạn giữ lệnh mua. Nghĩa là gì?',o:T('Xu hướng có thể đã kết thúc, cân nhắc thoát lệnh','Nên mua thêm','Không có ý nghĩa gì',1),why:'Đây là cách dùng mạnh nhất của PSAR: một quy tắc thoát lệnh rõ ràng thay cho việc giữ lệnh bằng hy vọng.'},
+  {p:'PSAR mạnh nhất ở vai trò nào?',o:T('Công cụ thoát lệnh trong xu hướng rõ','Tìm đáy trong thị trường đi ngang','Đo mức biến động',2),why:'PSAR chỉ nhìn thị trường theo hai hướng, nên làm việc tốt khi có xu hướng.'},
+  {p:'Dùng PSAR khi thị trường đi ngang thì sao?',o:T('Nên tránh: chấm nhảy qua lại liên tục, nhiều tín hiệu sai','Hiệu quả nhất','Chỉ cần đổi khung giờ',0),why:'Đi ngang khiến chấm đổi phía liên tục, mỗi lần là một tín hiệu sai.'},
+  {p:'Trong đà mạnh, chấm đổi phía một hai nến rồi quay lại. Thoát lệnh ngay ở chấm đầu tiên sẽ ra sao?',o:T('Có thể bị đá khỏi lệnh sớm. Chờ chấm giữ ở phía mới chắc hơn nhưng thoát muộn hơn, phải chọn một đánh đổi','Luôn tối ưu','Không bao giờ bị đá khỏi lệnh',1),why:'Không có cách thoát nào hoàn hảo. Chọn một quy tắc, ghi lại, và áp dụng nhất quán.'}
+ ]},
+ osc_adx:{name:'ADX: đo sức mạnh xu hướng, không đo hướng',skill:'osc_gd',words:['ADX'],q:[
+  {p:'ADX đo điều gì?',o:T('Sức mạnh của xu hướng, không cho biết tăng hay giảm','Hướng của xu hướng','Mức quá mua, quá bán',0),why:'ADX chạy từ 0 đến 100. Muốn biết hướng, nhìn giá hoặc một chỉ báo khác.'},
+  {p:'ADX dưới 20 thường nghĩa là gì?',o:T('Xu hướng yếu, thị trường nhiều khả năng đi ngang','Xu hướng tăng mạnh','Sắp đảo chiều chắc chắn',1),why:'Các mốc hay dùng: dưới 20 yếu, từ 25 trở lên đã có xu hướng, trên 50 rất mạnh.'},
+  {p:'ADX vừa tăng mạnh vượt 25. Có nên mua ngay?',o:T('Không: ADX tăng cũng có thể là xu hướng giảm đang mạnh lên, phải nhìn hướng giá trước','Có, vì ADX tăng luôn là tin tốt','Có, nếu đang là buổi sáng',2),why:'ADX tăng chỉ nói xu hướng đang mạnh lên, bất kể tăng hay giảm.'},
+  {p:'Bạn đang giữ lệnh thuận xu hướng, ADX từ trên 50 giảm xuống dưới 50. Gợi ý?',o:T('Xu hướng đang yếu đi: cân nhắc chốt lời hoặc khóa lợi nhuận','Nên nhân đôi lệnh','Không cần quan tâm',0),why:'Đây là một cách dùng ADX để quyết định đóng lệnh sớm.'},
+  {p:'Vai trò hợp lý nhất của ADX là gì?',o:T('Bộ lọc: chỉ dùng chiến thuật theo xu hướng khi xu hướng đủ mạnh','Phát tín hiệu mua bán','Đặt dừng lỗ',1),why:'ADX trả lời câu hỏi "có nên dùng chiến thuật theo xu hướng lúc này không", không trả lời câu hỏi mua hay bán.'}
+ ]},
+ osc_bt:{name:'Kết hợp chỉ báo khác loại và thử nghiệm quá khứ',skill:'osc_gd',words:['Max Drawdown','Backtest'],q:[
+  {p:'Hai chỉ báo nào nên ghép với nhau?',o:T('Một cái đo xu hướng (ADX, MACD) và một cái đo quá mua, quá bán (RSI, Stochastic)','RSI và Stochastic cho chắc','Năm chỉ báo dao động cùng lúc',0),why:'Chỉ báo cùng loại lặp lại gần như cùng một thông tin. Ghép khác loại mới cho thêm góc nhìn. Thường chỉ cần khoảng 3 chỉ báo và vào lệnh khi chúng đồng thuận.'},
+  {p:'Một thử nghiệm 5 năm trên EURUSD khung ngày, không đặt dừng lỗ, cho Ichimoku lời nhất. Kết luận hợp lý?',o:T('Chỉ là một mẫu thử không có dừng lỗ. Nó không chứng minh chỉ báo khác vô dụng, cũng không đủ để chọn lệnh thật','Chỉ cần dùng Ichimoku là thắng','Các chỉ báo khác vô dụng',1),why:'Không có chỉ báo thần thánh. Lợi thế nằm ở hệ thống và cách quản lý rủi ro.'},
+  {p:'Tài khoản thử nghiệm 100.000 USD có Max Drawdown 25%. Nghĩa là gì?',o:T('Tài khoản từng sụt khoảng 25% từ một đỉnh trước đó, tức còn khoảng 75.000 USD, trước khi hồi','Mỗi lệnh thua 25%','Tổng lợi nhuận là 25%',2),why:'Sụt giảm 20% đến 30% là phổ biến. Nếu bạn không chịu nổi mức đó thì hệ thống chưa hợp với bạn.'},
+  {p:'Bảng thử nghiệm không có dừng lỗ. Khi giao dịch thật thì sao?',o:T('Luôn đặt dừng lỗ trước khi vào lệnh','Không cần vì bảng đã thử rồi','Chỉ đặt khi thua hai lệnh liên tiếp',0),why:'Thử nghiệm bỏ dừng lỗ để đo riêng chỉ báo. Tài khoản thật cần dừng lỗ trước khi vào lệnh.'}
+ ]},
+ nt_3c:{name:'Ba cách phân tích: chiếc ghế ba chân',skill:'nt_tg',words:['Phân tích kỹ thuật','Phân tích cơ bản','Tâm lý thị trường'],q:[
+  {p:'Ba cách nhìn một thị trường là gì?',o:T('Kỹ thuật (giá đi thế nào), cơ bản (vì sao giá đi), tâm lý (đám đông nghĩ gì)','Ngày, tuần, tháng','Mua, bán, đứng ngoài',0),why:'Ý tưởng tốt nhất thường nằm ở chỗ ba cách nhìn giao nhau. Dùng một mình thì mù hai mặt còn lại.'},
+  {p:'Phân tích kỹ thuật dựa trên hai giả định nào?',o:T('Giá đã phản ánh mọi thông tin; lịch sử có xu hướng lặp lại vì con người phản ứng giống nhau','Tin tức luôn đúng; giá không bao giờ đổi','Chỉ báo luôn đúng; thị trường luôn ngẫu nhiên',1),why:'Hai giả định này không tuyệt đối: một tin bất ngờ vẫn có thể phá mọi cấu trúc đẹp.'},
+  {p:'Setup mua rất đẹp trên biểu đồ, nhưng ngay sau đó một tin lớn khiến giá lao xuống 100 pip chỉ trong một nến. Chân nào của chiếc ghế đã bị bỏ qua?',o:T('Cơ bản và tin tức: cần xem lịch tin trước khi bấm nút','Chỉ báo kỹ thuật','Khung thời gian',2),why:'Thói quen tối thiểu: xem lịch tin trước khi vào lệnh. Đổ lỗi cho tín hiệu thay vì nhìn lại quy trình là lỗi hay gặp.'},
+  {p:'Tin tốt về một đồng tiền nhưng giá không tăng. Về tâm lý thị trường, điều đó gợi ý gì?',o:T('Đám đông có thể đã mua trước, kỳ vọng đã được phản ánh vào giá','Tin đó giả','Không có ý nghĩa gì',0),why:'Giá là phiếu bầu của đám đông. Phản ứng của giá với tin cho biết đám đông đang nghiêng về đâu.'},
+  {p:'Cách dùng ba góc nhìn hợp lý nhất?',o:T('Chọn một cách làm trọng tâm theo phong cách của mình, hai cách còn lại làm bộ lọc','Dùng đúng một cách và coi thường hai cách kia','Dùng cả ba nhưng đặt lệnh theo cách nào cũng được',1),why:'Hình ảnh ghế ba chân: rút một chân thì ghế lung lay. Chỉ cần mất một chân là quyết định bắt đầu thiếu vững.'}
+ ]},
+ fib_abc:{name:'Fibonacci mở rộng qua ba điểm A, B, C',skill:'fib_hl',words:['Fibonacci mở rộng'],q:[
+  {p:'Công cụ Fibonacci mở rộng cần mấy điểm?',o:T('Ba điểm: đáy A, đỉnh B, điểm hồi C','Hai điểm: đáy và đỉnh','Một điểm: đỉnh gần nhất',0),why:'Sau khi giá bật lên từ C thì kéo công cụ qua cả ba điểm. Chọn sai một trong ba thì mọi mức mở rộng đều lệch.'},
+  {p:'Các mức mở rộng thường lưu ý để chốt lời?',o:T('61,8%, 100% và 161,8%','23,6%, 38,2% và 50%','78,6%, 88,6% và 99%',1),why:'Mức 100% nghĩa là đoạn mới dài bằng đoạn AB tính từ C.'},
+  {p:'A = 1,0132, B = 1,0899, C = 1,0435. Mức mở rộng 100% nằm ở đâu?',o:T('1,1202','1,0899','1,0435',0),why:'AB = 1,0899 − 1,0132 = 0,0767. Mức 100% = C + AB = 1,0435 + 0,0767 = 1,1202.'},
+  {p:'Cùng ví dụ trên, mức mở rộng 61,8% nằm gần nhất ở đâu?',o:T('1,0909','1,0435','1,1676',1),why:'0,618 × 0,0767 ≈ 0,0474. Mức 61,8% = 1,0435 + 0,0474 = 1,0909.'},
+  {p:'Dùng các mức mở rộng như thế nào là hợp lý?',o:T('Chốt lời từng phần và dời dừng lỗ, không để đoán đỉnh cuối cùng','Coi là chỗ giá chắc chắn dừng','Đặt dừng lỗ ở mức 161,8%',2),why:'Giá có thể nghỉ, quay đầu hoặc xuyên thủng bất kỳ mức nào. Có sẵn các mục tiêu từ trước khi vào lệnh để không quyết định theo cảm xúc lúc giá đang chạy.'}
+ ]},
+ tr_spike:{name:'SMA bị cú biến động kéo lệch, EMA thì sao',skill:'tr_ma',words:['Spike'],q:[
+  {p:'Giá đóng cửa 5 ngày của EURUSD: 1,3172; 1,3231; 1,3164; 1,3186; 1,3293. SMA 5 bằng bao nhiêu?',o:T('1,3209','1,3231','1,3186',0),why:'Cộng năm giá rồi chia 5: 6,6046 ÷ 5 = 1,32092, làm tròn 1,3209.'},
+  {p:'Giả sử ngày 2 có tin xấu và giá đóng cửa chỉ 1,3000, bốn ngày còn lại giữ nguyên. SMA 5 mới?',o:T('1,3163','1,3209','1,3100',1),why:'(1,3172 + 1,3000 + 1,3164 + 1,3186 + 1,3293) ÷ 5 = 1,3163. Một ngày bất thường kéo cả đường xuống 46 điểm.'},
+  {p:'Vì sao SMA lệch nhiều như vậy?',o:T('SMA chia đều trọng số cho mọi kỳ, nên một kỳ bất thường kéo lệch cả đường','Vì SMA tính cả giá cao nhất','Vì SMA tính theo khối lượng',2),why:'Điều này tạo cảm giác xu hướng đã đổi chiều trong khi thực tế chỉ là một cú spike do tin tức.'},
+  {p:'EMA khắc phục điểm yếu đó thế nào?',o:T('Đặt trọng số lớn hơn vào các kỳ gần hiện tại, nên kỳ xa ít ảnh hưởng hơn','Bỏ qua kỳ có tin tức','Chia đều cho mọi kỳ',0),why:'EMA phản ánh sát hơn điều đang diễn ra bây giờ. Đổi lại nó nhạy hơn và dễ cho tín hiệu sai khi đi ngang.'},
+  {p:'Cách phối hợp phổ biến giữa hai loại?',o:T('MA dài kỳ để tìm xu hướng, EMA ngắn kỳ để tìm điểm vào','EMA dài kỳ để vào, SMA ngắn kỳ để tìm xu hướng','Chỉ dùng một đường duy nhất',1),why:'Cách duy nhất biết MA nào hợp với bạn là thử trên biểu đồ và nhìn lại quá khứ.'}
+ ]}
+ });
+ const add=(sch,after,items)=>{const C=COURSES[sch]; if(!C) return; let lv=C.levels.find(L=>L.items.some(x=>x.l===after)); if(!lv){lv=C.levels[0]; lv.items.splice(lv.items.length-2,0,...items); return;} const i=lv.items.findIndex(x=>x.l===after); lv.items.splice(i+1,0,...items);};
+ add('pa','pa_nen2',[{l:'pa_nen3',d:'Con xoay, nến trụ, Doji'},{l:'pa_nen4',d:'Búa, người treo cổ, búa ngược, sao băng'},{l:'pa_nen5',d:'Nhấn chìm, đỉnh kẹp, đáy kẹp'},{l:'pa_nen6',d:'Sao buổi sáng, sao buổi chiều, ba chàng lính'}]);
+ add('osc','osc_stx',[{l:'osc_bb',d:'Dải co giãn, Bounce, Squeeze'},{l:'osc_psar',d:'Chấm trên, chấm dưới, thoát lệnh'},{l:'osc_adx',d:'Dưới 20, từ 25, trên 50'}]);
+ add('osc','osc_cd',[{l:'osc_bt',d:'Khác loại, Max Drawdown, thử nghiệm quá khứ'}]);
+ add('nt','nt_tin',[{l:'nt_3c',d:'Kỹ thuật, cơ bản, tâm lý'}]);
+ add('fib','fib_mr',[{l:'fib_abc',d:'Đáy A, đỉnh B, điểm hồi C'}]);
+ add('tr','tr_tinh',[{l:'tr_spike',d:'Trọng số và cú biến động'}]);
+ window.PREREQ_ADD=Object.assign(typeof PREREQ_ADD!=='undefined'?PREREQ_ADD:{},{pa_nen3:['nen'],pa_nen4:['pa_nen3'],pa_nen5:['pa_nen4'],pa_nen6:['pa_nen5'],osc_bb:['osc_gt'],osc_psar:['osc_gt'],osc_adx:['osc_gt'],osc_bt:['osc_gt'],nt_3c:['nt_tt'],fib_abc:['fib_mr'],tr_spike:['tr_ma']});
+})();
+
 const SYSTEMS=[{id:'ict',name:'ICT',desc:'Thanh khoản, FVG, Order Block, Kill Zone'},{id:'pa',name:'Price Action',desc:'Hỗ trợ, kháng cự, nến tín hiệu, mẫu hình'},{id:'wy',name:'Wyckoff',desc:'Tích lũy, phân phối, Spring, khối lượng'},{id:'tr',name:'Theo xu hướng (MA)',desc:'Đường trung bình, hồi về MA, dời dừng lỗ'},{id:'ew',name:'Sóng Elliott',desc:'5 sóng đẩy, 3 sóng điều chỉnh, quy tắc, tỉ lệ'},...(typeof SCHOOLS!=='undefined'?SCHOOLS.filter(x=>!x.first).map(x=>({id:x.id,name:x.name,desc:x.desc})):[]),{id:'vip',name:'Mục đặc biệt',desc:'Hệ thống riêng',paid:true}];
 if(typeof SCHOOLS!=='undefined') SCHOOLS.filter(x=>x.first).reverse().forEach(x=>SYSTEMS.unshift({id:x.id,name:x.name,desc:x.desc}));
 /* --- combined path: the learner ticks up to 3 schools (2 advised); their levels are merged level by level, a lesson shared by two schools appears once,
