@@ -839,8 +839,20 @@
           </div>
         </div>
 
-        <!-- Compact Bet Controls -->
-        <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4">
+        <!-- Battle Mode Switcher -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="battleModeSoloBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-black transition">Đấu Solo (Máy)</button>
+            <button id="battleModePvpBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold glass-btn text-zinc-300 transition flex items-center gap-1.5">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i>
+              Phòng PvP (ID)
+            </button>
+          </div>
+          <span class="text-[11px] text-zinc-400">Tỷ lệ thắng PvP tính theo tỷ lệ tài khoản của 2 người chơi</span>
+        </div>
+
+        <!-- Compact Solo Bet Controls -->
+        <div id="soloBetControls" class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4">
           <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
             <div class="grid grid-cols-4 sm:flex gap-1.5 w-full sm:w-auto">
               <button data-bet-preset="10" class="glass-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white text-center">$10</button>
@@ -856,10 +868,93 @@
           </button>
         </div>
 
+        <!-- PvP Betting Room Panel -->
+        <div id="pvpLobbyPanel" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+          <!-- Create PvP Room -->
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                Tạo Phòng Cược PvP
+              </h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">Chủ phòng</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="pvpModeCardBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-black transition text-center">PK Thẻ (Kho thẻ)</button>
+              <button id="pvpModeRandomBtn" class="px-3 py-2 rounded-xl text-xs font-semibold glass-btn text-zinc-300 transition text-center">PK Random (Ngẫu nhiên)</button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div class="grid grid-cols-4 gap-1.5 shrink-0">
+                <button data-pvp-bet-preset="10" class="glass-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold text-white">$10</button>
+                <button data-pvp-bet-preset="50" class="glass-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold text-white">$50</button>
+                <button data-pvp-bet-preset="100" class="glass-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold text-white">$100</button>
+                <button data-pvp-bet-preset="250" class="glass-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold text-white">$250</button>
+              </div>
+              <input id="pvpBetInput" type="number" min="1" step="1" value="50" class="flex-1 bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white tabular-nums focus:outline-none focus:border-white/40" />
+            </div>
+
+            <button id="createPvpRoomBtn" class="glass-btn-primary w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              Tạo phòng &amp; Lấy ID
+            </button>
+
+            <!-- Active Waiting Room -->
+            <div id="pvpWaitingBox" class="hidden rounded-xl bg-black/50 border border-white/20 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-zinc-400 uppercase tracking-wider">Mã phòng của bạn</div>
+                  <div id="pvpWaitingRoomId" class="text-lg font-black tracking-widest text-white">WK----</div>
+                </div>
+                <button id="copyPvpRoomIdBtn" class="glass-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-white flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  Sao chép ID
+                </button>
+              </div>
+              <div id="pvpWaitingInfo" class="text-[11px] text-zinc-300"></div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] text-emerald-300 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  Đang chờ đối thủ nhập ID...
+                </span>
+                <button id="cancelPvpRoomBtn" class="glass-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold text-red-300 border-red-400/30">Hủy phòng (Hoàn tiền)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Join PvP Room -->
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                Vào Phòng Bằng ID
+              </h3>
+              <button id="refreshPvpRoomsBtn" class="glass-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-200 flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                Làm mới
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <input id="pvpJoinRoomIdInput" type="text" maxlength="10" placeholder="Nhập ID phòng (VD: WK7A92)" class="flex-1 bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white uppercase tracking-wider placeholder-zinc-500 focus:outline-none focus:border-white/40" />
+              <button id="joinPvpRoomBtn" class="glass-btn-primary px-4 py-2 rounded-xl text-xs font-bold shrink-0">Vào đấu</button>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold text-zinc-400">Phòng đang chờ đối thủ:</div>
+              <div id="pvpOpenRoomsList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                <div class="text-[11px] text-zinc-500 py-2">Nhấn Làm mới để xem phòng đang mở.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Player Card Picker -->
-        <div class="space-y-2">
+        <div id="battleCardPickerWrap" class="space-y-2">
           <h3 class="text-xs sm:text-sm font-bold text-white">Chọn thẻ ra trận (Sắp xếp theo điểm cao nhất)</h3>
           <div id="battleCardPicker" class="flex gap-2.5 overflow-x-auto pb-2"></div>
+        </div>
+        <div id="pvpRandomPickerNotice" class="hidden rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5 text-xs text-zinc-300">
+          Chế độ <strong class="text-white">PK Random</strong> đang bật: Hệ thống sẽ phát ngẫu nhiên 1 thẻ Pokémon cho mỗi người chơi khi bắt đầu trận đấu!
         </div>
       </div>
     </section>
@@ -906,6 +1001,10 @@
           <p class="text-xs text-zinc-400 mt-0.5">Shop Hệ Thống (10 lá/giờ) &amp; Shop Nhà Giao Dịch.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button id="refreshMarketBtn" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap">
+            <i id="refreshMarketIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span id="refreshMarketText">Làm mới</span>
+          </button>
           <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white font-semibold tabular-nums whitespace-nowrap">
             Phiên hệ thống: <span id="marketCountdown">--:--</span>
           </span>
@@ -1536,7 +1635,7 @@
     };
 
     // Link Google Apps Script Web App (gắn trực tiếp trong code, không cần người dùng nhập)
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzkJa_di3hfp5Rg1ojCCOGdhl3fCuyoQIlFCNApAX27Too8dS7L-IE673nVigXsfUgnjQ/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-0WHhFnL59oxduvXj0gP4CFT5zRk6hDGPdjo-Njvva_NcWkGtHgyDyZ6yxR1rD1VwAg/exec";
     const TCGDEX_API = "https://api.tcgdex.net/v2/en";
     const STARTING_BALANCE = 250;
 
@@ -1881,7 +1980,13 @@
       lastCheckinDate: "",
       openMissionCats: { spin: true },
       claimedMilestones: [],
-      freePacks: {}
+      freePacks: {},
+      battleMode: "solo",
+      pvpCreateMode: "card",
+      pvpRoom: null,
+      pvpOpenRooms: [],
+      pvpPollTimer: null,
+      marketSyncing: false
     };
 
     const DAILY_CHECKIN_REWARDS = [
@@ -2051,9 +2156,54 @@
               state.isAdmin = res.isAdmin;
               updateAdminNavVisibility();
             }
+            if (res.settledPayouts && res.settledPayouts.totalCredited > 0) {
+              applyShopPayouts(res.settledPayouts, null);
+            }
           }
         });
       }, 250);
+    }
+
+    function getTxStorageKey(username) {
+      const u = String(username || "").trim().toLowerCase();
+      return u ? `wikypack_tx_history_${u}` : "";
+    }
+
+    function saveTransactionsToLocal() {
+      const key = getTxStorageKey(state.currentUser);
+      if (!key) return;
+      try {
+        localStorage.setItem(key, JSON.stringify((state.transactions || []).slice(0, 150)));
+      } catch (e) {}
+    }
+
+    function loadTransactionsFromLocal(username) {
+      const key = getTxStorageKey(username);
+      if (!key) return [];
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function applyShopPayouts(payouts, serverBalance) {
+      if (!payouts || !(payouts.totalCredited > 0)) return;
+      if (typeof serverBalance === "number" && !isNaN(serverBalance)) {
+        state.balance = Math.max(0, Math.round(serverBalance * 100) / 100);
+      } else {
+        state.balance = Math.round((state.balance + Number(payouts.totalCredited)) * 100) / 100;
+      }
+      if (Array.isArray(payouts.items)) {
+        payouts.items.forEach(it => {
+          logTransaction("Bán thẻ tại Cửa hàng", `${it.cardName} (Người mua: ${it.buyer || "Người chơi"})`, Number(it.amount) || 0);
+        });
+      }
+      updateHeader();
+      playSound("coin");
+      showToast(`Đã nhận +${formatMoney(payouts.totalCredited)} từ thẻ bán tại Cửa hàng!`);
+      if (state.activeTab === "account") renderAccount();
     }
 
     function logTransaction(type, detail, amount) {
@@ -2064,7 +2214,14 @@
         amount,
         time: Date.now()
       });
-      if (state.transactions.length > 80) state.transactions.pop();
+      if (state.transactions.length > 150) state.transactions.pop();
+      saveTransactionsToLocal();
+      if (state.activeTab === "account" && state.currentUser) {
+        const list = document.getElementById("transactionHistoryList");
+        const cnt = document.getElementById("historyCount");
+        if (cnt) cnt.textContent = `${state.transactions.length} giao dịch`;
+        if (list) renderTransactionListOnly();
+      }
     }
 
     // =========================================================================
@@ -3379,6 +3536,387 @@
     }
 
     // =========================================================================
+    // PVP BETTING ROOMS (PHÒNG ĐẤU CƯỢC THEO ID: PK THẺ & PK RANDOM)
+    // =========================================================================
+    function setBattleMode(mode) {
+      state.battleMode = mode === "pvp" ? "pvp" : "solo";
+      const soloBtn = document.getElementById("battleModeSoloBtn");
+      const pvpBtn = document.getElementById("battleModePvpBtn");
+      const soloControls = document.getElementById("soloBetControls");
+      const pvpPanel = document.getElementById("pvpLobbyPanel");
+      if (soloBtn) {
+        soloBtn.className = state.battleMode === "solo"
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-black transition"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-semibold glass-btn text-zinc-300 transition";
+      }
+      if (pvpBtn) {
+        pvpBtn.className = state.battleMode === "pvp"
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-black transition flex items-center gap-1.5"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-semibold glass-btn text-zinc-300 transition flex items-center gap-1.5";
+      }
+      if (soloControls) soloControls.classList.toggle("hidden", state.battleMode !== "solo");
+      if (pvpPanel) pvpPanel.classList.toggle("hidden", state.battleMode !== "pvp");
+      updateBattlePickerVisibility();
+      if (state.battleMode === "pvp") refreshPvpOpenRooms();
+    }
+
+    function setPvpCreateMode(mode) {
+      state.pvpCreateMode = mode === "random" ? "random" : "card";
+      const cBtn = document.getElementById("pvpModeCardBtn");
+      const rBtn = document.getElementById("pvpModeRandomBtn");
+      if (cBtn) {
+        cBtn.className = state.pvpCreateMode === "card"
+          ? "px-3 py-2 rounded-xl text-xs font-bold bg-white text-black transition text-center"
+          : "px-3 py-2 rounded-xl text-xs font-semibold glass-btn text-zinc-300 transition text-center";
+      }
+      if (rBtn) {
+        rBtn.className = state.pvpCreateMode === "random"
+          ? "px-3 py-2 rounded-xl text-xs font-bold bg-white text-black transition text-center"
+          : "px-3 py-2 rounded-xl text-xs font-semibold glass-btn text-zinc-300 transition text-center";
+      }
+      updateBattlePickerVisibility();
+    }
+
+    function updateBattlePickerVisibility() {
+      const pickerWrap = document.getElementById("battleCardPickerWrap");
+      const notice = document.getElementById("pvpRandomPickerNotice");
+      const isRandomPvp = state.battleMode === "pvp" && state.pvpCreateMode === "random";
+      if (pickerWrap) pickerWrap.classList.toggle("hidden", isRandomPvp);
+      if (notice) notice.classList.toggle("hidden", !isRandomPvp);
+    }
+
+    function pickRandomCardForPvp(betRef = 50) {
+      const cachedPools = Object.values(state.setCardsCache || {}).flat();
+      const pool = cachedPools.length >= 10 ? cachedPools : FALLBACK_CARDS;
+      const base = pool[Math.floor(Math.random() * pool.length)] || FALLBACK_CARDS[0];
+      const rarities = ["Common", "Rare", "Holo Rare", "Illustration rare", "Special illustration rare"];
+      const rarity = base.rarity || rarities[Math.floor(Math.random() * rarities.length)];
+      return {
+        id: base.id || "sv03.5-25",
+        name: base.name || "Pikachu",
+        setName: base.setName || "Pokémon TCG",
+        rarity: rarity,
+        image: base.image || "",
+        valueUSD: computeCardValue(rarity, betRef)
+      };
+    }
+
+    function renderPvpWaitingBox() {
+      const box = document.getElementById("pvpWaitingBox");
+      const createBtn = document.getElementById("createPvpRoomBtn");
+      if (!box) return;
+      if (state.pvpRoom && state.pvpRoom.status === "waiting") {
+        box.classList.remove("hidden");
+        if (createBtn) createBtn.classList.add("hidden");
+        document.getElementById("pvpWaitingRoomId").textContent = state.pvpRoom.roomId;
+        const mLabel = state.pvpRoom.mode === "random" ? "PK Random" : "PK Thẻ";
+        document.getElementById("pvpWaitingInfo").textContent = `Chế độ: ${mLabel} · Cược: ${formatMoney(state.pvpRoom.bet)} · Thẻ: ${state.pvpRoom.hostCard?.name || "Ngẫu nhiên"}`;
+      } else {
+        box.classList.add("hidden");
+        if (createBtn) createBtn.classList.remove("hidden");
+      }
+    }
+
+    function stopPvpPolling() {
+      if (state.pvpPollTimer) {
+        clearInterval(state.pvpPollTimer);
+        state.pvpPollTimer = null;
+      }
+    }
+
+    function startPvpPolling(roomId) {
+      stopPvpPolling();
+      state.pvpPollTimer = setInterval(async () => {
+        if (!state.pvpRoom || state.pvpRoom.roomId !== roomId || state.pvpRoom.status !== "waiting") {
+          stopPvpPolling();
+          return;
+        }
+        const res = await callAppsScript({ action: "get_battle_room", roomId, username: state.currentUser || "" });
+        if (res && res.ok && res.room) {
+          if (res.room.status === "finished") {
+            stopPvpPolling();
+            state.pvpRoom = res.room;
+            renderPvpWaitingBox();
+            if (typeof res.hostNewBalance === "number") {
+              state.balance = res.hostNewBalance;
+            }
+            playPvpClashAnimation(res.room, "host");
+          } else if (res.room.status === "cancelled") {
+            stopPvpPolling();
+            state.pvpRoom = null;
+            renderPvpWaitingBox();
+          }
+        }
+      }, 2500);
+    }
+
+    async function createPvpRoom() {
+      if (!state.currentUser) { showToast("Vui lòng đăng nhập ở tab Tài khoản!"); switchTab("account"); return; }
+      if (state.pvpRoom && state.pvpRoom.status === "waiting") { showToast("Bạn đang có 1 phòng chờ đối thủ!"); return; }
+
+      const bet = Math.round((Number(document.getElementById("pvpBetInput")?.value) || 0) * 100) / 100;
+      if (isNaN(bet) || bet < 1) { showToast("Mức cược tối thiểu là $1!"); return; }
+      if (state.balance < bet) { showToast("Số dư không đủ để tạo phòng cược!"); return; }
+
+      let chosenCard = null;
+      if (state.pvpCreateMode === "card") {
+        chosenCard = state.collection.find(c => c.uid === state.selectedBattleUid) || state.collection[0];
+        if (!chosenCard) { showToast("Kho thẻ trống! Hãy chọn chế độ PK Random hoặc mở gói thẻ trước."); return; }
+      } else {
+        chosenCard = pickRandomCardForPvp(bet);
+      }
+
+      const btn = document.getElementById("createPvpRoomBtn");
+      if (btn) btn.disabled = true;
+      const res = await callAppsScript({
+        action: "create_battle_room",
+        username: state.currentUser,
+        mode: state.pvpCreateMode,
+        bet,
+        card: {
+          id: chosenCard.id,
+          name: chosenCard.name,
+          setName: chosenCard.setName || "Pokémon TCG",
+          rarity: chosenCard.rarity || "Common",
+          image: chosenCard.image || "",
+          valueUSD: chosenCard.valueUSD || 0
+        }
+      });
+      if (btn) btn.disabled = false;
+
+      if (!res || !res.ok) {
+        showToast(res?.error || "Không thể tạo phòng PvP!");
+        return;
+      }
+
+      if (typeof res.newBalance === "number") state.balance = res.newBalance;
+      else state.balance = Math.max(0, Math.round((state.balance - bet) * 100) / 100);
+      state.pvpRoom = res.room;
+      logTransaction("Tạo phòng cược PvP", `Phòng ${res.room.roomId} (${res.room.mode === "random" ? "PK Random" : "PK Thẻ"})`, -bet);
+      saveAccount();
+      updateHeader();
+      renderPvpWaitingBox();
+      refreshPvpOpenRooms();
+      startPvpPolling(res.room.roomId);
+      showToast(`Đã tạo phòng ${res.room.roomId}! Chia sẻ ID cho đối thủ.`);
+    }
+
+    async function cancelPvpRoom() {
+      if (!state.pvpRoom || !state.currentUser) return;
+      const roomId = state.pvpRoom.roomId;
+      const bet = state.pvpRoom.bet || 0;
+      const btn = document.getElementById("cancelPvpRoomBtn");
+      if (btn) btn.disabled = true;
+      const res = await callAppsScript({ action: "cancel_battle_room", roomId, username: state.currentUser });
+      if (btn) btn.disabled = false;
+      if (!res || !res.ok) {
+        showToast(res?.error || "Không thể hủy phòng!");
+        return;
+      }
+      stopPvpPolling();
+      state.pvpRoom = null;
+      if (typeof res.newBalance === "number") state.balance = res.newBalance;
+      else state.balance = Math.round((state.balance + bet) * 100) / 100;
+      logTransaction("Hủy phòng cược PvP", `Hoàn tiền phòng ${roomId}`, bet);
+      saveAccount();
+      updateHeader();
+      renderPvpWaitingBox();
+      refreshPvpOpenRooms();
+      showToast(`Đã hủy phòng ${roomId} và hoàn ${formatMoney(bet)}!`);
+    }
+
+    async function refreshPvpOpenRooms() {
+      const listEl = document.getElementById("pvpOpenRoomsList");
+      if (!listEl) return;
+      listEl.innerHTML = `<div class="text-[11px] text-zinc-400 py-2">Đang tải danh sách phòng...</div>`;
+      const res = await callAppsScript({ action: "list_battle_rooms" });
+      if (!res || !res.ok || !Array.isArray(res.rooms)) {
+        listEl.innerHTML = `<div class="text-[11px] text-zinc-500 py-2">Chưa tải được danh sách phòng.</div>`;
+        return;
+      }
+      state.pvpOpenRooms = res.rooms;
+      if (res.rooms.length === 0) {
+        listEl.innerHTML = `<div class="text-[11px] text-zinc-500 py-2">Hiện chưa có phòng nào đang chờ. Hãy tạo phòng mới!</div>`;
+        return;
+      }
+      listEl.innerHTML = res.rooms.map(rm => {
+        const isMine = state.currentUser && rm.hostUser.toLowerCase() === state.currentUser.toLowerCase();
+        const modeTxt = rm.mode === "random" ? "PK Random" : "PK Thẻ";
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-white flex items-center gap-1.5">
+                <span class="tracking-wider">${rm.roomId}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 font-semibold">${modeTxt}</span>
+              </div>
+              <div class="text-[11px] text-zinc-400 truncate">Chủ phòng: ${rm.hostUser} · Cược: <strong class="text-white">${formatMoney(rm.bet)}</strong></div>
+            </div>
+            ${isMine
+              ? `<span class="text-[10px] text-zinc-400 shrink-0">Phòng của bạn</span>`
+              : `<button data-join-pvp-room="${rm.roomId}" class="glass-btn-primary px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0">Vào đấu</button>`
+            }
+          </div>
+        `;
+      }).join("");
+      listEl.querySelectorAll("[data-join-pvp-room]").forEach(btn => {
+        btn.addEventListener("click", () => joinPvpRoom(btn.dataset.joinPvpRoom));
+      });
+    }
+
+    async function joinPvpRoom(roomIdRaw) {
+      if (state.battleInProgress) return;
+      if (!state.currentUser) { showToast("Vui lòng đăng nhập ở tab Tài khoản!"); switchTab("account"); return; }
+      const roomId = String(roomIdRaw || "").trim().toUpperCase();
+      if (!roomId) { showToast("Vui lòng nhập ID phòng!"); return; }
+
+      const checkRes = await callAppsScript({ action: "get_battle_room", roomId });
+      if (!checkRes || !checkRes.ok || !checkRes.room) {
+        showToast(checkRes?.error || "Không tìm thấy phòng đấu!");
+        return;
+      }
+      const roomMeta = checkRes.room;
+      if (roomMeta.status !== "waiting") {
+        showToast("Phòng này đã kết thúc hoặc đã có người vào!");
+        refreshPvpOpenRooms();
+        return;
+      }
+      if (roomMeta.hostUser.toLowerCase() === state.currentUser.toLowerCase()) {
+        showToast("Bạn không thể tự vào phòng của chính mình!");
+        return;
+      }
+      if (state.balance < roomMeta.bet) {
+        showToast(`Số dư không đủ! Phòng này yêu cầu cược ${formatMoney(roomMeta.bet)}.`);
+        return;
+      }
+
+      let guestCard = null;
+      if (roomMeta.mode === "card") {
+        guestCard = state.collection.find(c => c.uid === state.selectedBattleUid) || state.collection[0];
+        if (!guestCard) {
+          showToast("Phòng này là PK Thẻ — bạn cần ít nhất 1 thẻ trong Bộ sưu tập!");
+          return;
+        }
+      } else {
+        guestCard = pickRandomCardForPvp(roomMeta.bet);
+      }
+
+      state.battleInProgress = true;
+      const joinBtn = document.getElementById("joinPvpRoomBtn");
+      if (joinBtn) joinBtn.disabled = true;
+
+      const res = await callAppsScript({
+        action: "join_battle_room",
+        roomId,
+        username: state.currentUser,
+        card: {
+          id: guestCard.id,
+          name: guestCard.name,
+          setName: guestCard.setName || "Pokémon TCG",
+          rarity: guestCard.rarity || "Common",
+          image: guestCard.image || "",
+          valueUSD: guestCard.valueUSD || 0
+        }
+      });
+
+      if (joinBtn) joinBtn.disabled = false;
+      if (!res || !res.ok || !res.room) {
+        state.battleInProgress = false;
+        showToast(res?.error || "Không thể vào phòng!");
+        return;
+      }
+
+      if (typeof res.guestNewBalance === "number") {
+        state.balance = res.guestNewBalance;
+      }
+      refreshPvpOpenRooms();
+      playPvpClashAnimation(res.room, "guest");
+    }
+
+    function playPvpClashAnimation(room, myRole) {
+      state.battleInProgress = true;
+      const isHost = myRole === "host";
+      const myCard = isHost ? (room.hostCard || {}) : (room.guestCard || {});
+      const oppCard = isHost ? (room.guestCard || {}) : (room.hostCard || {});
+      const oppName = isHost ? (room.guestUser || "Đối thủ") : (room.hostUser || "Chủ phòng");
+      const rObj = room.result || {};
+      const myPower = isHost ? (rObj.hostPower || 100) : (rObj.guestPower || 100);
+      const oppPower = isHost ? (rObj.guestPower || 90) : (rObj.hostPower || 90);
+      const prize = rObj.prize || Math.round(room.bet * GAME_CONFIG.battleMultiplier * 100) / 100;
+      const iWon = room.winner && room.winner.toLowerCase() === String(state.currentUser || "").toLowerCase();
+
+      const pImg = document.getElementById("battlePlayerFrontImg");
+      pImg.dataset.errStep = "0";
+      pImg.dataset.cardId = myCard.id || "";
+      pImg.onerror = () => handleCardImgError(pImg, myCard.image, myCard.name, myCard.rarity, myCard.id);
+      pImg.src = getCardImageUrl(myCard.image, "high");
+      document.getElementById("battlePlayerCardTitle").textContent = myCard.name || "Thẻ của tôi";
+      document.getElementById("battlePlayerPower").textContent = `${myPower} PTS`;
+      document.getElementById("battlePotentialWin").textContent = formatMoney(prize);
+
+      document.getElementById("battleOpponentName").textContent = oppName;
+      document.getElementById("battleOpponentPower").classList.add("hidden");
+      document.getElementById("battleOppCardTitle").textContent = "Đang ra bài...";
+      document.getElementById("battleStatusText").textContent = `PvP [${room.roomId}]`;
+
+      const oppCardEl = document.getElementById("battleOpponentCard");
+      oppCardEl.classList.remove("flipped");
+      const oImg = document.getElementById("battleOppFrontImg");
+      oImg.dataset.errStep = "0";
+      oImg.dataset.cardId = oppCard.id || "";
+      oImg.onerror = () => handleCardImgError(oImg, oppCard.image, oppCard.name, oppCard.rarity, oppCard.id);
+      oImg.src = getCardImageUrl(oppCard.image, "high");
+
+      setTimeout(() => {
+        playSound("flip");
+        oppCardEl.classList.add("flipped");
+      }, 320);
+
+      setTimeout(() => {
+        playSound("clash");
+        document.getElementById("battlePlayerWrap").classList.add("animate-clash-right");
+        document.getElementById("battleOpponentWrap").classList.add("animate-clash-left");
+        const sw = document.getElementById("battleShockwave");
+        sw.classList.remove("hidden", "battle-shockwave");
+        void sw.offsetWidth;
+        sw.classList.add("battle-shockwave");
+      }, 950);
+
+      setTimeout(() => {
+        document.getElementById("battlePlayerWrap").classList.remove("animate-clash-right");
+        document.getElementById("battleOpponentWrap").classList.remove("animate-clash-left");
+        document.getElementById("battleOppCardTitle").textContent = oppCard.name || "Đối thủ";
+        const oppPwrEl = document.getElementById("battleOpponentPower");
+        oppPwrEl.textContent = `${oppPower} PTS`;
+        oppPwrEl.classList.remove("hidden");
+
+        state.battleTotal++;
+        if (iWon) {
+          state.battleWins++;
+          state.battleStreak++;
+          state.totalBattlesWon = (state.totalBattlesWon || 0) + 1;
+          state.bestBattleStreak = Math.max(state.bestBattleStreak || 0, state.battleStreak);
+          addPlayerXp(30);
+          logTransaction(`Thắng phòng PvP [${room.roomId}]`, `${myCard.name} (${myPower}) vs ${oppName} (${oppPower})`, isHost ? prize : (prize - room.bet));
+          document.getElementById("battleStatusText").textContent = `THẮNG! +${formatMoney(prize)}`;
+          playSound("win");
+          showToast(`Thắng phòng PvP ${room.roomId}! Nhận ${formatMoney(prize)}!`);
+        } else {
+          state.battleStreak = 0;
+          addPlayerXp(10);
+          logTransaction(`Thua phòng PvP [${room.roomId}]`, `${myCard.name} (${myPower}) vs ${oppName} (${oppPower})`, isHost ? 0 : -room.bet);
+          document.getElementById("battleStatusText").textContent = `THUA! (-${formatMoney(room.bet)})`;
+          showToast(`Thua phòng PvP ${room.roomId} trước ${oppName} (${oppPower} PTS).`);
+        }
+
+        state.pvpRoom = null;
+        renderPvpWaitingBox();
+        saveAccount();
+        updateHeader();
+        state.battleInProgress = false;
+      }, 1550);
+    }
+
+    // =========================================================================
     // COLLECTION, MARKETPLACE & ACCOUNT VIEWS
     // =========================================================================
     function renderCollection() {
@@ -3541,6 +4079,64 @@
       }
     }
 
+    async function syncMarketWithBackend(showFeedback = false) {
+      if (state.marketSyncing) return;
+      state.marketSyncing = true;
+      const iconEl = document.getElementById("refreshMarketIcon");
+      const textEl = document.getElementById("refreshMarketText");
+      const btnEl = document.getElementById("refreshMarketBtn");
+      if (iconEl) iconEl.classList.add("animate-spin");
+      if (textEl) textEl.textContent = "Đang đồng bộ...";
+      if (btnEl) btnEl.disabled = true;
+
+      try {
+        const res = await callAppsScript({
+          action: "sync_market_state",
+          username: state.currentUser || ""
+        });
+        if (res && res.ok) {
+          if (Array.isArray(res.items)) {
+            const remoteTraders = res.items
+              .filter(r => r.shopType === "trader" && !r.buyer)
+              .map(r => {
+                let parsed = {};
+                try { parsed = JSON.parse(r.cardJson || "{}"); } catch (e) {}
+                return {
+                  uid: r.uid,
+                  id: r.id,
+                  name: parsed.name || r.id,
+                  setName: parsed.setName || "Pokémon TCG",
+                  rarity: parsed.rarity || "Common",
+                  image: parsed.image || "",
+                  valueUSD: parsed.valueUSD || r.priceUSD,
+                  priceUSD: r.priceUSD,
+                  seller: r.seller,
+                  shopType: "trader",
+                  isUserListing: r.seller === state.currentUser
+                };
+              });
+            const sysOnly = state.marketListings.filter(m => m.shopType !== "trader");
+            state.marketListings = [...remoteTraders, ...sysOnly];
+          }
+          if (res.payouts && res.payouts.totalCredited > 0) {
+            applyShopPayouts(res.payouts, res.serverBalance);
+          }
+          if (state.activeTab === "market") renderMarket();
+          if (showFeedback) showToast("Đã cập nhật dữ liệu Cửa hàng mới nhất!");
+        } else if (showFeedback) {
+          await syncHourlyMarket(false);
+          showToast("Đã đồng bộ Cửa hàng!");
+        }
+      } catch (e) {
+        if (showFeedback) showToast("Không thể đồng bộ Cửa hàng lúc này.");
+      } finally {
+        state.marketSyncing = false;
+        if (iconEl) iconEl.classList.remove("animate-spin");
+        if (textEl) textEl.textContent = "Làm mới";
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
     function tickMarketTimer() {
       const curHour = getCurrentMarketHourId();
       if (state.marketHourId !== null && state.marketHourId !== curHour) {
@@ -3566,7 +4162,7 @@
             playSound("coin");
             showToast(`${buyerName} (Bot) đã mua ${picked.name} của bạn (+${formatMoney(picked.priceUSD)})!`);
           }
-          callAppsScript({ action: "shop_buy", uid: picked.uid, buyer: `bot:${buyerName}`, balanceDelta: picked.priceUSD });
+          callAppsScript({ action: "shop_buy", uid: picked.uid, buyer: `bot:${buyerName}`, balanceDelta: picked.priceUSD, sellerAlreadyCredited: state.currentUser && picked.seller === state.currentUser });
           if (state.activeTab === "market") renderMarket();
           if (state.activeTab === "account") renderAccount();
         } else {
@@ -3654,7 +4250,7 @@
           });
         });
         grid.querySelectorAll("[data-buy-mkt]").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const idx = state.marketListings.findIndex(m => m.uid === btn.dataset.buyMkt);
             if (idx === -1) return;
             const item = state.marketListings[idx];
@@ -3666,13 +4262,33 @@
               showToast(`Không đủ tiền! Cần ${formatMoney(totalCost)} (gồm 1% phí).`);
               return;
             }
-            state.balance = Math.max(0, Math.round((state.balance - totalCost) * 100) / 100);
+
+            btn.disabled = true;
+            btn.textContent = "Đang xử lý...";
+
+            if (item.shopType === "trader") {
+              const res = await callAppsScript({ action: "shop_buy", uid: item.uid, buyer: state.currentUser, balanceDelta: -totalCost });
+              if (!res || !res.ok) {
+                showToast(res?.error || "Thẻ này đã có người mua!");
+                syncMarketWithBackend(false);
+                return;
+              }
+              if (typeof res.buyerNewBalance === "number") {
+                state.balance = res.buyerNewBalance;
+              } else {
+                state.balance = Math.max(0, Math.round((state.balance - totalCost) * 100) / 100);
+              }
+            } else {
+              state.balance = Math.max(0, Math.round((state.balance - totalCost) * 100) / 100);
+              callAppsScript({ action: "shop_buy", uid: item.uid, buyer: state.currentUser, balanceDelta: -totalCost });
+            }
+
             state.totalMarketTrades = (state.totalMarketTrades || 0) + 1;
             addPlayerXp(15);
-            state.marketListings.splice(idx, 1);
+            const curIdx = state.marketListings.findIndex(m => m.uid === item.uid);
+            if (curIdx !== -1) state.marketListings.splice(curIdx, 1);
             state.collection.unshift({ ...item, seller: undefined, priceUSD: undefined, shopType: undefined, isUserListing: undefined, pulledAt: Date.now() });
             logTransaction(`Mua thẻ tại Cửa hàng (phí ${Math.round(GAME_CONFIG.shopBuyFeeRate * 1000) / 10}%)`, `${item.name} (+${formatMoney(fee)} phí)`, -totalCost);
-            callAppsScript({ action: "shop_buy", uid: item.uid, buyer: state.currentUser, balanceDelta: -totalCost });
             saveAccount();
             updateHeader();
             playSound("coin");
@@ -3888,6 +4504,30 @@
       renderDailyCheckin();
     }
 
+    function renderTransactionListOnly() {
+      const list = document.getElementById("transactionHistoryList");
+      if (!list) return;
+      if (state.transactions.length === 0) {
+        list.innerHTML = `<div class="text-xs text-zinc-500 py-4 text-center">Chưa có giao dịch nào.</div>`;
+        return;
+      }
+      list.innerHTML = state.transactions.map(tx => {
+        const dt = new Date(tx.time).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit", day: "2-digit", month: "2-digit" });
+        const pos = tx.amount >= 0;
+        return `
+          <div class="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs">
+            <div class="min-w-0">
+              <div class="font-semibold text-white truncate">${tx.type} · <span class="text-zinc-300 font-normal">${tx.detail}</span></div>
+              <div class="text-[11px] text-zinc-500">${dt}</div>
+            </div>
+            <span class="font-bold tabular-nums shrink-0 ${pos ? "text-white" : "text-zinc-400"}">
+              ${pos ? "+" : ""}${formatMoney(tx.amount)}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderAccount() {
       const authBox = document.getElementById("accountAuthBox");
       const dashBox = document.getElementById("accountDashboard");
@@ -3927,28 +4567,8 @@
         ? "Đã kết nối hệ thống · Tự động đồng bộ sau mọi giao dịch"
         : "Hệ thống chưa sẵn sàng";
 
-      const list = document.getElementById("transactionHistoryList");
       document.getElementById("historyCount").textContent = `${state.transactions.length} giao dịch`;
-
-      if (state.transactions.length === 0) {
-        list.innerHTML = `<div class="text-xs text-zinc-500 py-4 text-center">Chưa có giao dịch nào.</div>`;
-      } else {
-        list.innerHTML = state.transactions.map(tx => {
-          const dt = new Date(tx.time).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          const pos = tx.amount >= 0;
-          return `
-            <div class="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs">
-              <div class="min-w-0">
-                <div class="font-semibold text-white truncate">${tx.type} · <span class="text-zinc-300 font-normal">${tx.detail}</span></div>
-                <div class="text-[11px] text-zinc-500">${dt}</div>
-              </div>
-              <span class="font-bold tabular-nums shrink-0 ${pos ? "text-white" : "text-zinc-400"}">
-                ${pos ? "+" : ""}${formatMoney(tx.amount)}
-              </span>
-            </div>
-          `;
-        }).join("");
-      }
+      renderTransactionListOnly();
       lucide.createIcons();
     }
 
@@ -4178,9 +4798,15 @@
           : `nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 ${sz} rounded-xl font-medium text-zinc-400 whitespace-nowrap`);
       });
 
-      if (tab === "battle") renderBattleView();
+      if (tab === "battle") {
+        renderBattleView();
+        if (state.battleMode === "pvp") refreshPvpOpenRooms();
+      }
       if (tab === "collection") renderCollection();
-      if (tab === "market") renderMarket();
+      if (tab === "market") {
+        renderMarket();
+        syncMarketWithBackend(false);
+      }
       if (tab === "account") renderAccount();
       if (tab === "admin") renderAdminView();
     }
@@ -4239,7 +4865,19 @@
           state.adminAuth = null;
         }
         updateAdminNavVisibility();
-        state.transactions = [{ id: `tx-${Date.now()}`, type: "Đồng bộ hệ thống", detail: `Chào mừng ${u.username}`, amount: 0, time: Date.now() }];
+        const savedTx = loadTransactionsFromLocal(u.username);
+        if (savedTx.length > 0) {
+          state.transactions = savedTx;
+        } else {
+          state.transactions = [{ id: `tx-${Date.now()}`, type: "Đồng bộ hệ thống", detail: `Chào mừng ${u.username}`, amount: 0, time: Date.now() }];
+          saveTransactionsToLocal();
+        }
+        if (u.shopPayouts && u.shopPayouts.totalCredited > 0 && Array.isArray(u.shopPayouts.items)) {
+          u.shopPayouts.items.forEach(it => {
+            logTransaction("Bán thẻ tại Cửa hàng", `${it.cardName} (Người mua: ${it.buyer || "Người chơi"})`, Number(it.amount) || 0);
+          });
+          showToast(`+${formatMoney(u.shopPayouts.totalCredited)} từ thẻ đã bán trong lúc bạn offline!`);
+        }
         tickInterest();
         updateHeader();
         renderAccount();
@@ -5424,6 +6062,34 @@
         showToast(`Đã tạo Giftcode ${code} (+${formatMoney(amount)})!`);
       } else {
         showToast(res?.error || "Lỗi tạo Giftcode!");
+      }
+    });
+
+    document.getElementById("refreshMarketBtn")?.addEventListener("click", () => syncMarketWithBackend(true));
+    document.getElementById("battleModeSoloBtn")?.addEventListener("click", () => setBattleMode("solo"));
+    document.getElementById("battleModePvpBtn")?.addEventListener("click", () => setBattleMode("pvp"));
+    document.getElementById("pvpModeCardBtn")?.addEventListener("click", () => setPvpCreateMode("card"));
+    document.getElementById("pvpModeRandomBtn")?.addEventListener("click", () => setPvpCreateMode("random"));
+    document.querySelectorAll("[data-pvp-bet-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById("pvpBetInput");
+        if (inp) inp.value = btn.dataset.pvpBetPreset;
+      });
+    });
+    document.getElementById("createPvpRoomBtn")?.addEventListener("click", createPvpRoom);
+    document.getElementById("cancelPvpRoomBtn")?.addEventListener("click", cancelPvpRoom);
+    document.getElementById("refreshPvpRoomsBtn")?.addEventListener("click", refreshPvpOpenRooms);
+    document.getElementById("joinPvpRoomBtn")?.addEventListener("click", () => {
+      const val = document.getElementById("pvpJoinRoomIdInput")?.value || "";
+      joinPvpRoom(val);
+    });
+    document.getElementById("copyPvpRoomIdBtn")?.addEventListener("click", () => {
+      const code = state.pvpRoom?.roomId || "";
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast(`Đã sao chép ID phòng: ${code}`)).catch(() => showToast(`Mã phòng: ${code}`));
+      } else {
+        showToast(`Mã phòng: ${code}`);
       }
     });
 
