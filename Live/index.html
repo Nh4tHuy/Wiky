@@ -2470,18 +2470,18 @@
                     return;
                 }
                 const list = parseVangTodayResponse(j, false);
-                logApi('vang.today (giá hiện tại)', apiUrl, list.length ? 'API_VALID' : 'API_EMPTY', list.length);
+                logApi('vang.today', apiUrl, list.length ? 'API_VALID' : 'API_EMPTY', list.length);
                 setSyncPill('pillSyncVt', list.length > 0);
                 list.forEach(item => mergeItemPreservePrev(item, true));
             });
 
             const tSjcJson = fetchSjcJsonLive().then(items => {
                 if (!items || !items.length) {
-                    logApi('sjc.com.vn (JSON PriceService)', SJC_JSON_URL, 'API_ERROR');
+                    logApi('sjc.com.vn', SJC_JSON_URL, 'API_ERROR');
                     setSyncPill('pillSyncSjc', false);
                     return;
                 }
-                logApi('sjc.com.vn (JSON PriceService)', SJC_JSON_URL, 'API_VALID', items.length);
+                logApi('sjc.com.vn', SJC_JSON_URL, 'API_VALID', items.length);
                 setSyncPill('pillSyncSjc', true);
                 items.forEach(item => mergeItemPreservePrev(item, true));
             });
@@ -3497,7 +3497,7 @@
                     sheetHistoryEntries: [...sheetHistory.entries()],
                     vnNewsCache: (vnNewsCache || []).slice(0, 30)
                 }));
-                logApi('Offline Cache (Local)', 'localStorage://' + SWR_CACHE_KEY, 'API_VALID', goldDataList.length);
+                logApi('Offline Cache', 'localStorage://' + SWR_CACHE_KEY, 'API_VALID', goldDataList.length);
             } catch (e) {}
         }
 
