@@ -3518,7 +3518,7 @@
                     vnNewsCache = raw.vnNewsCache;
                 }
                 apiPhase = 'ok';
-                logApi('Offline Cache (Local)', 'localStorage://' + SWR_CACHE_KEY, 'API_VALID', goldDataList.length);
+                logApi('Offline Cache', 'localStorage://' + SWR_CACHE_KEY, 'API_VALID', goldDataList.length);
                 return true;
             } catch (e) { return false; }
         }
