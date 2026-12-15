@@ -457,7 +457,7 @@
               </div>
               <div class="p-3 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold text-slate-900">Điều kiện vào lệnh chuẩn</span>
+                  <span class="text-[11px] font-bold text-slate-900">Điều kiện vào lệnh:</span>
                   <span id="checklist-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600">CHỜ TÍN HIỆU</span>
                 </div>
                 <div id="ict-checklist-rows" class="space-y-1 text-[10px]"></div>
@@ -557,7 +557,7 @@
       <main id="view-dashboard" class="hidden space-y-3 flex-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">Dashboard Tổng Hợp Lệnh Telegram &amp; Cải Tiến Phương Pháp</h2>
+            <h2 class="text-sm font-bold">Dashboard Tổng Hợp</h2>
             
           </div>
           <button id="sync-gsheet-btn" class="pressable flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#111111] text-white">
@@ -566,11 +566,11 @@
         </div>
 
         <section class="grid grid-cols-2 lg:grid-cols-6 gap-2.5">
-          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TỔNG LỆNH TG</div><div id="dash-total-trades" class="text-lg font-extrabold num mt-0.5">0</div></div>
+          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TỔNG LỆNH</div><div id="dash-total-trades" class="text-lg font-extrabold num mt-0.5">0</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">WIN RATE</div><div id="dash-winrate" class="text-lg font-extrabold num mt-0.5 text-emerald-600">0%</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PNL ĐÃ CHỐT</div><div id="dash-pnl" class="text-lg font-extrabold num mt-0.5">$0.00</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PNL ĐANG MỞ</div><div id="dash-floating-pnl" class="text-lg font-extrabold num mt-0.5 text-sky-600">$0.00</div></div>
-          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PROFIT FACTOR</div><div id="dash-pf" class="text-lg font-extrabold num mt-0.5">0.00</div></div>
+          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PROFIT</div><div id="dash-pf" class="text-lg font-extrabold num mt-0.5">0.00</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TOKEN TIẾT KIỆM</div><div id="dash-tokens-saved" class="text-lg font-extrabold num mt-0.5 text-emerald-600">0</div></div>
         </section>
 
@@ -580,19 +580,19 @@
             <div class="relative h-56"><canvas id="equity-chart"></canvas></div>
           </div>
           <div class="lg:col-span-5 app-card rounded-3xl p-3.5 flex flex-col">
-            <div class="text-[11px] font-bold mb-2">Nhật ký Quét &amp; Bộ lọc Tin Đỏ / Token</div>
+            <div class="text-[11px] font-bold mb-2">Nhật ký</div>
             <div id="bot-log-list" class="space-y-1 text-[10px] overflow-y-auto max-h-56 scroll-slim flex-1"></div>
           </div>
         </section>
 
         <section class="app-card rounded-3xl p-3.5">
-          <div class="text-[11px] font-bold mb-2">Lịch sử lệnh Telegram</div>
+          <div class="text-[11px] font-bold mb-2">Lịch sử lệnh</div>
           <div class="overflow-x-auto">
             <table class="w-full text-[11px] text-left whitespace-nowrap">
               <thead class="text-[10px] text-slate-500 border-b border-slate-200">
                 <tr>
                   <th class="py-1.5 pr-2">Thời gian</th>
-                  <th class="py-1.5 pr-2">Mã / Loại</th>
+                  <th class="py-1.5 pr-2">Loại</th>
                   <th class="py-1.5 pr-2">Chiều</th>
                   <th class="py-1.5 pr-2">Entry / SL / TP1 / TP2</th>
                   <th class="py-1.5 pr-2">Điểm / AI</th>
@@ -703,26 +703,26 @@
               </div>
             </div>
             <div>
-              <label class="text-[10px] font-semibold text-slate-500">Lịch tự động quét (Web &amp; Apps Script)</label>
+              <label class="text-[10px] font-semibold text-slate-500">Lịch tự động quét</label>
               <select id="cfg-scan-mode" class="w-full mt-0.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 font-semibold text-[11px]">
-                <option value="ICT_KILLZONE">Khung giờ chuẩn ICT (Killzone NY/London - Tối ưu tỷ lệ)</option>
-                <option value="EVERY_15M">Tự động quét mỗi 15 phút (24/7 - Thỏa hết ĐK mới gọi AI)</option>
+                <option value="ICT_KILLZONE">Khung giờ chuẩn ICT</option>
+                <option value="EVERY_15M">Tự động quét mỗi 15 phút</option>
               </select>
-              <p class="text-[9.5px] text-slate-500 mt-1">Killzone chuẩn: London (02–05h NY), NY AM (08:30–11h NY), NY PM (13:30–16h NY).</p>
+              <p class="text-[9.5px] text-slate-500 mt-1">Killzone: London (02–05h NY), NY AM (08:30–11h NY), NY PM (13:30–16h NY).</p>
             </div>
             <div class="pt-1 border-t border-slate-200/70 space-y-1.5 text-[11px]">
-              <div class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Cấu hình Apps Script &amp; Telegram (Lưu Sheet ICT_Config)</div>
+              <div class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Cấu hình Apps Script &amp; Telegram</div>
               <div>
-                <label class="text-[10px] font-semibold text-slate-500">Apps Script Web App URL</label>
+                <label class="text-[10px] font-semibold text-slate-500">Apps Script</label>
                 <input id="cfg-apps-script-url" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="text-[10px] font-semibold text-slate-500">Telegram Bot Token</label>
+                  <label class="text-[10px] font-semibold text-slate-500">Bot Token</label>
                   <input id="cfg-tg-token" type="password" placeholder="BotFather Token" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
                 </div>
                 <div>
-                  <label class="text-[10px] font-semibold text-slate-500">Telegram Chat ID</label>
+                  <label class="text-[10px] font-semibold text-slate-500">Chat ID</label>
                   <input id="cfg-tg-chat-id" type="text" placeholder="-100..." class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
                 </div>
               </div>
@@ -735,7 +735,7 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button id="save-settings-btn" class="pressable w-full py-2.5 rounded-full bg-[#111111] text-white text-[11px] font-bold hover:bg-slate-800 transition">Lưu cấu hình</button>
-              <button id="sync-watchlist-sheet-btn" type="button" class="pressable w-full py-2.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">Đồng bộ Coin Quan tâm</button>
+              <button id="sync-watchlist-sheet-btn" type="button" class="pressable w-full py-2.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">Đồng bộ Coin</button>
             </div>
           </div>
         </div>
@@ -980,7 +980,7 @@
       if (Math.abs(diffMin) <= 30) return { blocked: true, label: 'SÁT TIN ĐỎ', desc: `${ev.title} (${Math.round(diffMin)}p)` };
       if (diffMin > 0 && diffMin <= 720 && (!nextHigh || diffMin < nextHigh.diffMin)) nextHigh = { title: ev.title, diffMin };
     }
-    return { blocked: false, label: 'AN TOÀN', desc: nextHigh ? `${nextHigh.title} (${Math.round(nextHigh.diffMin)}p)` : 'Không sát tin đỏ USD' };
+    return { blocked: false, label: 'AN TOÀN', desc: nextHigh ? `${nextHigh.title} (${Math.round(nextHigh.diffMin)}p)` : 'Không sát tin đỏ' };
   }
 
   function renderNewsUI() {
@@ -1867,16 +1867,16 @@
       }
 
       const badge = document.getElementById('checklist-badge');
-      badge.textContent = !ict.qualified ? `CHỜ (>70đ · ${ict.score}/100)` : `${ict.side} · ${ict.score}/100`;
+      badge.textContent = !ict.qualified ? `Chờ (${ict.score}/100)` : `${ict.side} · ${ict.score}/100`;
       badge.className = `text-[9px] font-bold px-2 py-0.5 rounded-full ${!ict.qualified ? 'bg-slate-500/15 text-slate-600' : (ict.side === 'LONG' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-rose-500/15 text-rose-700')}`;
 
       const checks = [
-        ['Điểm chuẩn (>70)', ict.score > ict.minScoreThreshold, `${ict.score}/100`],
+        ['Điểm chuẩn >70', ict.score > ict.minScoreThreshold, `${ict.score}/100`],
         ['Thuận 4H / 1H', ict.checks.htf, `${state.mtf['4h']} / ${state.mtf['1h']}`],
-        ['Quét thanh khoản (Sweep)', ict.checks.sweep, ict.checks.sweep ? 'Đã quét' : 'Chờ quét'],
+        ['Quét thanh khoản', ict.checks.sweep, ict.checks.sweep ? 'Đã quét' : 'Chờ quét'],
         ['Displacement + MSS', ict.checks.mss, ict.checks.mss ? 'Đạt chuẩn' : 'Chưa phá'],
         ['FVG + Discount/Premium', ict.checks.fvg && ict.checks.pd, `${ict.pdPct.toFixed(0)}% · R:R ${ict.rr ? ict.rr.toFixed(1) : '--'}`],
-        ['Không sát Tin Đỏ USD', ict.checks.news, news.blocked ? 'Đang sát tin' : 'An toàn']
+        ['Không sát Tin Đỏ', ict.checks.news, news.blocked ? 'Đang sát tin' : 'An toàn']
       ];
       document.getElementById('ict-checklist-rows').innerHTML = checks.map(([lbl, ok, val]) => `
         <div class="flex items-center justify-between">
