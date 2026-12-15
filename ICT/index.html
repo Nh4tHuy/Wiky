@@ -565,10 +565,11 @@
           </button>
         </div>
 
-        <section class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <section class="grid grid-cols-2 lg:grid-cols-6 gap-2.5">
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TỔNG LỆNH TG</div><div id="dash-total-trades" class="text-lg font-extrabold num mt-0.5">0</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">WIN RATE</div><div id="dash-winrate" class="text-lg font-extrabold num mt-0.5 text-emerald-600">0%</div></div>
-          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TỔNG PNL</div><div id="dash-pnl" class="text-lg font-extrabold num mt-0.5">$0.00</div></div>
+          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PNL ĐÃ CHỐT</div><div id="dash-pnl" class="text-lg font-extrabold num mt-0.5">$0.00</div></div>
+          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PNL ĐANG MỞ</div><div id="dash-floating-pnl" class="text-lg font-extrabold num mt-0.5 text-sky-600">$0.00</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PROFIT FACTOR</div><div id="dash-pf" class="text-lg font-extrabold num mt-0.5">0.00</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TOKEN TIẾT KIỆM</div><div id="dash-tokens-saved" class="text-lg font-extrabold num mt-0.5 text-emerald-600">0</div></div>
         </section>
@@ -647,10 +648,13 @@
             <div>
               <label class="text-[10px] font-semibold text-slate-500">Chế độ chọn Model</label>
               <select id="cfg-gemini-router" class="w-full mt-0.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 font-semibold text-[11px]">
-                <option value="AUTO" selected>Tự động chọn Model (Smart Router - Tối ưu Token)</option>
-                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Nhanh, tiết kiệm)</option>
-                <option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option>
-                <option value="gemini-2.5-pro">Gemini 2.5 Pro (Suy luận sâu)</option>
+                <option value="AUTO" selected>Tự động tương thích 3.5+ / 4.x (Smart Router)</option>
+                <option value="gemini-4-carbon">Gemini 4 Carbon (Cao cấp nhất - Suy luận sâu)</option>
+                <option value="gemini-4-neon">Gemini 4 Neon (Cân bằng cao cấp)</option>
+                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Nhanh &amp; Mạnh)</option>
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Mới nhất dòng Flash)</option>
+                <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Siêu tốc, tiết kiệm)</option>
                 <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview</option>
               </select>
             </div>
@@ -680,6 +684,24 @@
                 <input id="cfg-min-score" type="number" min="70" max="99" value="70" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
               </div>
             </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">Khung quét Script</label>
+                <select id="cfg-as-timeframe" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold">
+                  <option value="5m">5m</option>
+                  <option value="15m" selected>15m</option>
+                  <option value="1H">1H</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">R:R tối thiểu</label>
+                <input id="cfg-min-rr" type="number" step="0.1" value="2.0" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">Chặn tin (phút)</label>
+                <input id="cfg-news-buffer" type="number" value="30" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+              </div>
+            </div>
             <div>
               <label class="text-[10px] font-semibold text-slate-500">Lịch tự động quét (Web &amp; Apps Script)</label>
               <select id="cfg-scan-mode" class="w-full mt-0.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 font-semibold text-[11px]">
@@ -687,6 +709,23 @@
                 <option value="EVERY_15M">Tự động quét mỗi 15 phút (24/7 - Thỏa hết ĐK mới gọi AI)</option>
               </select>
               <p class="text-[9.5px] text-slate-500 mt-1">Killzone chuẩn: London (02–05h NY), NY AM (08:30–11h NY), NY PM (13:30–16h NY).</p>
+            </div>
+            <div class="pt-1 border-t border-slate-200/70 space-y-1.5 text-[11px]">
+              <div class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Cấu hình Apps Script &amp; Telegram (Lưu Sheet ICT_Config)</div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">Apps Script Web App URL</label>
+                <input id="cfg-apps-script-url" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500">Telegram Bot Token</label>
+                  <input id="cfg-tg-token" type="password" placeholder="BotFather Token" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
+                </div>
+                <div>
+                  <label class="text-[10px] font-semibold text-slate-500">Telegram Chat ID</label>
+                  <input id="cfg-tg-chat-id" type="text" placeholder="-100..." class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
+                </div>
+              </div>
             </div>
             <div class="space-y-1.5 pt-1 text-[11px]">
               <label class="flex items-center gap-2 cursor-pointer"><input id="cfg-htf-confirm" type="checkbox" checked class="accent-emerald-600 w-3.5 h-3.5" /><span>Bắt buộc thuận xu hướng 4H &amp; 1H</span></label>
@@ -721,7 +760,7 @@
   const HARDCODED_INTEGRATIONS = {
     TG_BOT_TOKEN: "9135630120:AAFKDcOmywv8qizNhUT8ZIgm8qWrIOkv-eI",    // Ví dụ: "7123456789:AAH..."
     TG_CHAT_ID: "-1005967911442",      // Ví dụ: "123456789" hoặc "-100..."
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzB-wdM8bg_MzItZKTSLo2VDzg19FPvx7K8jRL2yPq4bOIproaX3t5cOmeGt7xdPZO5/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwtw47OHn2iufDXP2KqK7-j-SEqyeny8KqxLt8fH54BNs6xlki4WHjKKzBtHHLGI3bP/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
   };
 
   const STORE_KEY = 'aurevo_ict_finance_v8';
@@ -756,7 +795,13 @@
       newsFilter: true,
       kzOnly: false,
       noStack: true,
-      scanMode: 'ICT_KILLZONE' 
+      scanMode: 'ICT_KILLZONE',
+      asTimeframe: '15m',
+      minRR: 2.0,
+      newsBufferMin: 30,
+      appsScriptUrl: HARDCODED_INTEGRATIONS.APPS_SCRIPT_URL,
+      tgBotToken: HARDCODED_INTEGRATIONS.TG_BOT_TOKEN,
+      tgChatId: HARDCODED_INTEGRATIONS.TG_CHAT_ID
     }
   };
 
@@ -1396,6 +1441,38 @@
     }
   }
 
+  const discoveredModelsCache = new Map();
+  const PREFERRED_DEEP_MODELS = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.1-pro-preview', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+  const PREFERRED_FAST_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-4-neon'];
+
+  async function discoverGeminiModelsForKey(apiKey) {
+    if (discoveredModelsCache.has(apiKey)) return discoveredModelsCache.get(apiKey);
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      if (!r.ok) return null;
+      const j = await r.json();
+      const ids = (j.models || [])
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(id => /^gemini-(3\.[5-9]|[4-9]|3\.1-pro|3-flash)/.test(id) && !/(tts|live|image|transcribe|audio|robotics|computer-use)/i.test(id));
+      if (ids.length) discoveredModelsCache.set(apiKey, ids);
+      return ids.length ? ids : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function buildModelCandidates(availableIds, forcePro, score) {
+    if (state.config.geminiRouter && state.config.geminiRouter !== 'AUTO') {
+      return Array.from(new Set([state.config.geminiRouter, ...(availableIds || []), ...PREFERRED_DEEP_MODELS]));
+    }
+    const basePref = (forcePro || score >= 80) ? PREFERRED_DEEP_MODELS : PREFERRED_FAST_MODELS;
+    if (!availableIds || !availableIds.length) return basePref;
+    const ordered = basePref.filter(m => availableIds.includes(m));
+    const extras = availableIds.filter(m => !ordered.includes(m));
+    return [...ordered, ...extras];
+  }
+
   async function callGeminiSmart(forcePro = false, symOverride = null, ictOverride = null, candlesOverride = null, mtfOverride = null) {
     const keys = getValidGeminiKeys();
     if (!keys.length) {
@@ -1408,33 +1485,27 @@
     const mtf = mtfOverride || state.mtf;
     if (!ict || !candles.length) return null;
 
-    const models = state.config.geminiRouter !== 'AUTO'
-      ? Array.from(new Set([state.config.geminiRouter, 'gemini-2.5-pro', 'gemini-2.5-flash']))
-      : (forcePro || ict.score >= 80 ? ['gemini-2.5-pro', 'gemini-3.1-pro-preview', 'gemini-2.5-flash'] : ['gemini-2.5-flash', 'gemini-3-flash-preview']);
-
     const compact = candles.slice(-13, -1).map(c => [+c.open.toFixed(4), +c.high.toFixed(4), +c.low.toFixed(4), +c.close.toFixed(4)]);
     const news = getNewsGuardStatus();
     const prompt = `Chuyên gia ICT Futures. Mã=${sym} TF=${state.timeframe} 15M=${mtf['15m']} 1H=${mtf['1h']} 4H=${mtf['4h']} 1D=${mtf['1d']} Tin=${news.desc}. Setup=${JSON.stringify({ side: ict.candidateSide || ict.side, qualified: !!ict.qualified, score: ict.score, kz: ict.kz.name, pdPct: +ict.pdPct.toFixed(1), entry: +ict.entry.toFixed(4), sl: +ict.sl.toFixed(4), tp1: +ict.tp1.toFixed(4), tp2: +ict.tp2.toFixed(4), rr: +ict.rr.toFixed(2) })}. OHLC12=${JSON.stringify(compact)}. Chỉ trả về JSON thuần: {"action":"LONG|SHORT|WAIT","confidence":0-100,"summary":"<=35 từ tiếng Việt","risk_note":"<=15 từ"}.`;
 
     const outBox = document.getElementById('ai-output-box');
-    if (!symOverride) outBox.innerHTML = `<div class="text-emerald-600 font-semibold">Đang phân tích (${models[0]})...</div>`;
+    if (!symOverride) outBox.innerHTML = `<div class="text-emerald-600 font-semibold">Đang chọn mô hình Gemini 3.5+/4.x tối ưu...</div>`;
 
     let lastErr = '';
     for (let ki = 0; ki < keys.length; ki++) {
       const apiKey = keys[ki];
+      const availableIds = await discoverGeminiModelsForKey(apiKey);
+      const models = buildModelCandidates(availableIds, forcePro, ict.score);
+      if (!symOverride && models.length) outBox.innerHTML = `<div class="text-emerald-600 font-semibold">Đang phân tích (${models[0]})...</div>`;
       for (const model of models) {
         try {
-          const isProModel = model.includes('pro');
+          const isHighTier = /(pro|carbon|neon|argon|4-)/i.test(model);
           const genCfg = {
             responseMimeType: 'application/json',
-            maxOutputTokens: isProModel ? 4096 : (forcePro ? 2048 : 1024),
+            maxOutputTokens: isHighTier ? 4096 : (forcePro ? 2048 : 1024),
             temperature: 0.1
           };
-          if (model === 'gemini-2.5-pro') {
-            genCfg.thinkingConfig = { thinkingBudget: 512 };
-          } else if (model === 'gemini-2.5-flash') {
-            genCfg.thinkingConfig = { thinkingBudget: forcePro ? 256 : 0 };
-          }
 
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1468,8 +1539,18 @@
     return null;
   }
 
+  function getAppsScriptUrl() {
+    return (state.config.appsScriptUrl || HARDCODED_INTEGRATIONS.APPS_SCRIPT_URL || '').trim();
+  }
+  function getTgCreds() {
+    return {
+      token: (state.config.tgBotToken || HARDCODED_INTEGRATIONS.TG_BOT_TOKEN || '').trim(),
+      chatId: (state.config.tgChatId || HARDCODED_INTEGRATIONS.TG_CHAT_ID || '').trim()
+    };
+  }
+
   async function postToAppsScript(payload) {
-    const url = HARDCODED_INTEGRATIONS.APPS_SCRIPT_URL;
+    const url = getAppsScriptUrl();
     if (!url) return false;
     try {
       await fetch(url, {
@@ -1495,18 +1576,26 @@
   }
 
   async function syncSettingsToGoogleSheet(silent = false) {
+    const keys = getValidGeminiKeys();
+    const tg = getTgCreds();
     const ok = await postToAppsScript({
       action: 'sync_settings',
       settings: {
+        timeframe: state.config.asTimeframe || '15m',
         scanMode: state.config.scanMode || 'ICT_KILLZONE',
         minScore: Math.max(70, Number(state.config.minScore) || 70),
+        minRR: Number(state.config.minRR) || 2.0,
+        newsBufferMin: Number(state.config.newsBufferMin) || 30,
         htfConfirm: !!state.config.htfConfirm,
         newsFilter: !!state.config.newsFilter,
         kzOnly: !!state.config.kzOnly,
         balance: Number(state.config.balance) || 10000,
         riskPct: Number(state.config.riskPct) || 0.5,
         maxDaily: Number(state.config.maxDaily) || 10,
-        geminiRouter: state.config.geminiRouter || 'AUTO'
+        geminiRouter: state.config.geminiRouter || 'AUTO',
+        geminiApiKey: keys[0] || '',
+        tgBotToken: tg.token,
+        tgChatId: tg.chatId
       }
     });
     if (ok && !silent) showToast('Đã đồng bộ cấu hình quét lên Google Sheet!', 'success');
@@ -1524,7 +1613,7 @@
       }
     });
 
-    const tk = HARDCODED_INTEGRATIONS.TG_BOT_TOKEN, cid = HARDCODED_INTEGRATIONS.TG_CHAT_ID;
+    const { token: tk, chatId: cid } = getTgCreds();
     if (!tk || !cid) {
       showToast('Đã lưu lệnh vào Dashboard (Chèn TG_BOT_TOKEN & TG_CHAT_ID trong code để gửi Telegram)', 'info');
       return;
@@ -1582,7 +1671,7 @@
         if (!ict.qualified || ict.side === 'WAIT' || ict.score <= Math.max(70, Number(state.config.minScore) || 70)) {
           state.gate0Skips += 1; state.tokensSaved += 350; continue;
         }
-        if (state.config.noStack && state.signals.some(s => s.symbol === sym && s.status === 'WAITING')) continue;
+        if (state.config.noStack && state.signals.some(s => s.symbol === sym && (s.status === 'OPEN' || s.status === 'WAITING'))) continue;
 
         const ai = getValidGeminiKeys().length ? await callGeminiSmart(false, sym, ict, candles, mtf) : { action: ict.side, model: 'ICT-Rule', summary: 'Đạt đủ 5 bước ICT + Thuận 4H/1H' };
         if (!ai || ai.action !== ict.side) continue;
@@ -1592,7 +1681,7 @@
           side: ict.side, ordType: ict.ordType, entry: +ict.entry.toFixed(4), sl: +ict.sl.toFixed(4),
           tp1: +ict.tp1.toFixed(4), tp2: +ict.tp2.toFixed(4), rr: +ict.rr.toFixed(2),
           riskUsd: +(state.config.balance * state.config.riskPct / 100).toFixed(2), score: ict.score,
-          m15: mtf['15m'], h1: mtf['1h'], h4: mtf['4h'], d1: mtf['1d'], news: news.desc, model: ai.model, summary: ai.summary, status: 'WAITING', pnl: 0
+          m15: mtf['15m'], h1: mtf['1h'], h4: mtf['4h'], d1: mtf['1d'], news: news.desc, model: ai.model, summary: ai.summary, status: 'OPEN', pnl: 0
         });
       } catch (_) {}
     }
@@ -1664,6 +1753,60 @@
     });
     const badge = document.getElementById('ind-active-count');
     if (badge) badge.textContent = activeCount;
+  }
+
+  function getLivePriceForSymbol(sym) {
+    const clean = normalizeSymbol(sym);
+    if (clean === state.symbol && state.candles.length) {
+      return state.candles[state.candles.length - 1].close;
+    }
+    const tk = state.marketTickers.find(t => t.symbol === clean);
+    return tk && tk.last ? tk.last : null;
+  }
+
+  function checkAndAutoCloseOpenSignals() {
+    let changed = false;
+    state.signals.forEach(s => {
+      if (s.status !== 'OPEN' && s.status !== 'WAITING') return;
+      const livePx = getLivePriceForSymbol(s.symbol);
+      if (!livePx) return;
+      const entry = Number(s.entry), sl = Number(s.sl), tp2 = Number(s.tp2);
+      const riskUsd = Number(s.riskUsd) || (state.config.balance * state.config.riskPct / 100);
+      const slDist = Math.abs(entry - sl);
+      const rr = Number(s.rr) || (slDist > 0 ? Math.abs(tp2 - entry) / slDist : 2.0);
+      if (!entry || !sl || !tp2 || slDist <= 0) return;
+
+      // Check auto-close on live price or latest candle high/low
+      let hi = livePx, lo = livePx;
+      if (normalizeSymbol(s.symbol) === state.symbol && state.candles.length) {
+        const c = state.candles[state.candles.length - 1];
+        hi = Math.max(livePx, c.high);
+        lo = Math.min(livePx, c.low);
+      }
+      if (s.side === 'LONG') {
+        if (lo <= sl) {
+          s.status = 'SL_LOSS'; s.pnl = -Number(riskUsd.toFixed(2)); changed = true;
+        } else if (hi >= tp2) {
+          s.status = 'TP2_WIN'; s.pnl = Number((riskUsd * rr).toFixed(2)); changed = true;
+        }
+      } else if (s.side === 'SHORT') {
+        if (hi >= sl) {
+          s.status = 'SL_LOSS'; s.pnl = -Number(riskUsd.toFixed(2)); changed = true;
+        } else if (lo <= tp2) {
+          s.status = 'TP2_WIN'; s.pnl = Number((riskUsd * rr).toFixed(2)); changed = true;
+        }
+      }
+      if (changed && (s.status === 'TP2_WIN' || s.status === 'SL_LOSS')) {
+        state.botLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), msg: `[AUTO ĐÓNG] ${s.symbol} ${s.side} -> ${s.status} (${s.pnl >= 0 ? '+' : ''}${s.pnl}$)` });
+        saveSignalToGoogleSheet(s, 'update_signal');
+      } else {
+        const rNow = s.side === 'LONG' ? (livePx - entry) / slDist : (entry - livePx) / slDist;
+        s.livePx = livePx;
+        s.liveR = Number(rNow.toFixed(2));
+        s.floatingPnl = Number((rNow * riskUsd).toFixed(2));
+      }
+    });
+    if (changed) saveState();
   }
 
   let equityChart = null;
@@ -1757,23 +1900,33 @@
         <span>${s}</span><i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-500"></i>
       </button>`).join('');
 
-    const waiting = state.signals.filter(s => s.status === 'WAITING');
-    document.getElementById('open-sig-count').textContent = waiting.length;
+    checkAndAutoCloseOpenSignals();
+    const openOrders = state.signals.filter(s => s.status === 'OPEN' || s.status === 'WAITING');
+    document.getElementById('open-sig-count').textContent = openOrders.length;
     document.getElementById('sidebar-sig-count').textContent = state.signals.length;
-    document.getElementById('active-signals-list').innerHTML = waiting.length
-      ? waiting.map(s => `<div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-0.5">
-          <div class="flex justify-between font-bold"><span>${s.symbol} (${s.ordType})</span><span class="${s.side === 'LONG' ? 'text-emerald-600' : 'text-rose-600'}">${s.side}</span></div>
-          <div class="text-[10px] num text-slate-500">E: ${s.entry} · SL: ${s.sl} · TP2: ${s.tp2}</div>
-        </div>`).join('')
-      : '<div class="text-center text-slate-500 py-4">Chưa có lệnh chờ gửi Telegram.</div>';
+    document.getElementById('active-signals-list').innerHTML = openOrders.length
+      ? openOrders.map(s => {
+          const fp = Number(s.floatingPnl || 0);
+          return `<div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-0.5">
+            <div class="flex justify-between font-bold"><span>${s.symbol} (${s.ordType})</span><span class="${s.side === 'LONG' ? 'text-emerald-600' : 'text-rose-600'}">${s.side} · <span class="${fp >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fp >= 0 ? '+' : ''}${fp.toFixed(2)}$</span></span></div>
+            <div class="text-[10px] num text-slate-500">E: ${s.entry} · SL: ${s.sl} · TP2: ${s.tp2}</div>
+          </div>`;
+        }).join('')
+      : '<div class="text-center text-slate-500 py-4">Chưa có lệnh nào đang mở.</div>';
 
-    const closed = state.signals.filter(s => s.status !== 'WAITING');
+    const closed = state.signals.filter(s => s.status !== 'OPEN' && s.status !== 'WAITING');
     const wins = closed.filter(s => s.pnl > 0), losses = closed.filter(s => s.pnl < 0);
     const totalPnl = closed.reduce((a, b) => a + (+b.pnl || 0), 0);
+    const totalFloating = openOrders.reduce((a, b) => a + (+b.floatingPnl || 0), 0);
     const gw = wins.reduce((a, b) => a + (+b.pnl || 0), 0), gl = Math.abs(losses.reduce((a, b) => a + (+b.pnl || 0), 0));
-    document.getElementById('dash-total-trades').textContent = state.signals.length;
+    document.getElementById('dash-total-trades').textContent = `${state.signals.length} (${openOrders.length} mở)`;
     document.getElementById('dash-winrate').textContent = closed.length ? `${((wins.length / closed.length) * 100).toFixed(1)}%` : '0%';
-    document.getElementById('dash-pnl').textContent = `$${totalPnl.toFixed(2)}`;
+    document.getElementById('dash-pnl').textContent = `${totalPnl >= 0 ? '+' : ''}$${totalPnl.toFixed(2)}`;
+    const fpEl = document.getElementById('dash-floating-pnl');
+    if (fpEl) {
+      fpEl.textContent = `${totalFloating >= 0 ? '+' : ''}$${totalFloating.toFixed(2)}`;
+      fpEl.className = `text-lg font-extrabold num mt-0.5 ${totalFloating >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+    }
     document.getElementById('dash-pf').textContent = gl > 0 ? (gw / gl).toFixed(2) : (gw > 0 ? gw.toFixed(2) : '0.00');
     document.getElementById('dash-tokens-saved').textContent = state.tokensSaved.toLocaleString();
 
@@ -1782,19 +1935,26 @@
       : '<div class="text-slate-500">Chưa có nhật ký quét.</div>';
 
     document.getElementById('signal-history-tbody').innerHTML = state.signals.length
-      ? state.signals.slice(0, 30).map(s => `
-        <tr>
-          <td class="py-2 pr-2">${s.time}</td>
-          <td class="py-2 pr-2 font-semibold">${s.symbol} (${s.ordType})</td>
-          <td class="py-2 pr-2 font-bold ${s.side === 'LONG' ? 'text-emerald-600' : 'text-rose-600'}">${s.side}</td>
-          <td class="py-2 pr-2 num">${s.entry} / ${s.sl} / ${s.tp1} / ${s.tp2}</td>
-          <td class="py-2 pr-2">${s.score}/100 · ${s.model}</td>
-          <td class="py-2 pr-2 font-semibold">${s.status} (${s.pnl >= 0 ? '+' : ''}${s.pnl}$)</td>
-          <td class="py-2 text-right space-x-1">
-            <button data-mark-tp="${s.id}" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-semibold">TP2</button>
-            <button data-mark-sl="${s.id}" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-semibold">SL</button>
-          </td>
-        </tr>`).join('')
+      ? state.signals.slice(0, 40).map(s => {
+          const isOpen = s.status === 'OPEN' || s.status === 'WAITING';
+          const dispPnl = isOpen ? Number(s.floatingPnl || 0) : Number(s.pnl || 0);
+          const statusHtml = isOpen
+            ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 font-bold text-[9.5px]">ĐANG MỞ</span> <span class="num font-bold ${dispPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${dispPnl >= 0 ? '+' : ''}${dispPnl.toFixed(2)}$ (${s.liveR >= 0 ? '+' : ''}${s.liveR || 0}R)</span>`
+            : `<span class="font-semibold ${dispPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${s.status} (${dispPnl >= 0 ? '+' : ''}${dispPnl.toFixed(2)}$)</span>`;
+          return `
+          <tr>
+            <td class="py-2 pr-2">${s.time}</td>
+            <td class="py-2 pr-2 font-semibold">${s.symbol} (${s.ordType})</td>
+            <td class="py-2 pr-2 font-bold ${s.side === 'LONG' ? 'text-emerald-600' : 'text-rose-600'}">${s.side}</td>
+            <td class="py-2 pr-2 num">${s.entry} / ${s.sl} / ${s.tp1} / ${s.tp2}</td>
+            <td class="py-2 pr-2">${s.score}/100 · ${s.model}</td>
+            <td class="py-2 pr-2">${statusHtml}</td>
+            <td class="py-2 text-right space-x-1">
+              <button data-mark-tp="${s.id}" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-semibold">TP2</button>
+              <button data-mark-sl="${s.id}" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-semibold">SL</button>
+            </td>
+          </tr>`;
+        }).join('')
       : '<tr><td colspan="7" class="py-4 text-center text-slate-500">Chưa có lệnh nào được tạo.</td></tr>';
 
     renderMarketsUI();
@@ -1989,7 +2149,7 @@
           tp1: +ict.tp1.toFixed(4), tp2: +ict.tp2.toFixed(4), rr: +ict.rr.toFixed(2),
           riskUsd: +(state.config.balance * state.config.riskPct / 100).toFixed(2), score: ict.score,
           m15: state.mtf['15m'], h1: state.mtf['1h'], h4: state.mtf['4h'], d1: state.mtf['1d'], news: getNewsGuardStatus().desc,
-          model: ai.model, summary: ai.summary, status: 'WAITING', pnl: 0
+          model: ai.model, summary: ai.summary, status: 'OPEN', pnl: 0
         });
       }
     });
@@ -2006,7 +2166,7 @@
         side, ordType: state.ictSetup?.ordType || 'LIMIT', entry: e, sl, tp1, tp2, rr,
         riskUsd: +(state.config.balance * state.config.riskPct / 100).toFixed(2),
         score: state.ictSetup?.score || 75, m15: state.mtf['15m'], h1: state.mtf['1h'], h4: state.mtf['4h'], d1: state.mtf['1d'],
-        news: getNewsGuardStatus().desc, model: 'Manual+ICT', summary: 'Lệnh tạo thủ công từ Kịch bản ICT', status: 'WAITING', pnl: 0
+        news: getNewsGuardStatus().desc, model: 'Manual+ICT', summary: 'Lệnh tạo thủ công từ Kịch bản ICT', status: 'OPEN', pnl: 0
       });
     });
 
@@ -2021,12 +2181,21 @@
     });
 
     document.getElementById('sync-gsheet-btn').addEventListener('click', async () => {
-      if (!HARDCODED_INTEGRATIONS.APPS_SCRIPT_URL) return showToast('Chưa chèn APPS_SCRIPT_URL trong mã nguồn', 'info');
+      const url = getAppsScriptUrl();
+      if (!url) return showToast('Chưa có Apps Script URL trong Cấu hình', 'info');
       try {
-        const r = await fetch(HARDCODED_INTEGRATIONS.APPS_SCRIPT_URL);
+        const r = await fetch(url);
         const j = await r.json();
         if (Array.isArray(j.signals)) {
-          j.signals.forEach(s => { if (!state.signals.some(x => x.time === s.time && x.symbol === s.symbol)) state.signals.unshift({ id: Date.now() + Math.random(), ...s }); });
+          j.signals.forEach(s => {
+            const existing = state.signals.find(x => x.time === s.time && x.symbol === s.symbol);
+            if (existing) {
+              existing.status = s.status || existing.status;
+              existing.pnl = Number(s.pnl ?? existing.pnl);
+            } else {
+              state.signals.unshift({ id: Date.now() + Math.random(), ...s, status: s.status || 'OPEN', pnl: Number(s.pnl || 0) });
+            }
+          });
         }
         if (Array.isArray(j.watchlist) && j.watchlist.length) {
           j.watchlist.forEach(sym => {
@@ -2034,7 +2203,14 @@
             if (clean && !state.watchlist.includes(clean)) state.watchlist.push(clean);
           });
         }
-        saveState(); renderAllUI(); showToast(`Đã đồng bộ ${(j.signals || []).length} tín hiệu & ${(j.watchlist || []).length} coin!`, 'success');
+        if (j.settings) {
+          if (j.settings.scanMode) state.config.scanMode = j.settings.scanMode;
+          if (j.settings.timeframe) state.config.asTimeframe = j.settings.timeframe;
+          if (j.settings.minScore) state.config.minScore = Math.max(70, Number(j.settings.minScore));
+          if (j.settings.minRR) state.config.minRR = Number(j.settings.minRR);
+          if (j.settings.newsBufferMin) state.config.newsBufferMin = Number(j.settings.newsBufferMin);
+        }
+        saveState(); renderAllUI(); showToast(`Đã đồng bộ ${(j.signals || []).length} lệnh & ${(j.watchlist || []).length} coin!`, 'success');
       } catch (_) { showToast('Không đọc được từ Apps Script URL', 'error'); }
     });
 
@@ -2073,6 +2249,12 @@
     document.getElementById('cfg-kz-only').checked = state.config.kzOnly;
     document.getElementById('cfg-no-stack').checked = state.config.noStack;
     document.getElementById('cfg-scan-mode').value = state.config.scanMode || 'ICT_KILLZONE';
+    document.getElementById('cfg-as-timeframe').value = state.config.asTimeframe || '15m';
+    document.getElementById('cfg-min-rr').value = state.config.minRR || 2.0;
+    document.getElementById('cfg-news-buffer').value = state.config.newsBufferMin || 30;
+    document.getElementById('cfg-apps-script-url').value = getAppsScriptUrl();
+    document.getElementById('cfg-tg-token').value = getTgCreds().token;
+    document.getElementById('cfg-tg-chat-id').value = getTgCreds().chatId;
 
     document.getElementById('save-settings-btn').addEventListener('click', async () => {
       state.config.geminiRouter = document.getElementById('cfg-gemini-router').value;
@@ -2085,12 +2267,18 @@
       state.config.kzOnly = document.getElementById('cfg-kz-only').checked;
       state.config.noStack = document.getElementById('cfg-no-stack').checked;
       state.config.scanMode = document.getElementById('cfg-scan-mode').value || 'ICT_KILLZONE';
+      state.config.asTimeframe = document.getElementById('cfg-as-timeframe').value || '15m';
+      state.config.minRR = +document.getElementById('cfg-min-rr').value || 2.0;
+      state.config.newsBufferMin = +document.getElementById('cfg-news-buffer').value || 30;
+      state.config.appsScriptUrl = document.getElementById('cfg-apps-script-url').value.trim();
+      state.config.tgBotToken = document.getElementById('cfg-tg-token').value.trim();
+      state.config.tgChatId = document.getElementById('cfg-tg-chat-id').value.trim();
       document.getElementById('cfg-min-score').value = state.config.minScore;
       saveState();
       if (state.candles.length) state.ictSetup = runIct2022Engine(state.candles);
       renderChartData(false); renderAllUI();
       await Promise.all([syncSettingsToGoogleSheet(true), syncWatchlistToGoogleSheet(true)]);
-      showToast('Đã lưu cấu hình & đồng bộ Google Sheet!', 'success');
+      showToast('Đã lưu toàn bộ CONFIG & đồng bộ Google Sheet!', 'success');
     });
 
     document.getElementById('sync-watchlist-sheet-btn').addEventListener('click', () => syncWatchlistToGoogleSheet(false));
@@ -2098,17 +2286,21 @@
     document.getElementById('test-gemini-btn').addEventListener('click', async () => {
       const keys = getValidGeminiKeys(), st = document.getElementById('gemini-test-status');
       if (!keys.length) { st.textContent = 'Chưa có API Key'; return; }
-      st.textContent = 'Đang kiểm tra...';
-      let okCount = 0;
+      st.textContent = 'Đang quét mô hình 3.5+/4.x...';
+      let okCount = 0, topModel = '';
       for (const k of keys) {
-        try {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: 'OK' }] }], generationConfig: { maxOutputTokens: 5 } })
-          });
-          if (r.ok) okCount++;
-        } catch (_) {}
+        const avail = await discoverGeminiModelsForKey(k);
+        const testModels = buildModelCandidates(avail, false, 75).slice(0, 3);
+        for (const m of testModels) {
+          try {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(k)}`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: 'OK' }] }], generationConfig: { maxOutputTokens: 16 } })
+            });
+            if (r.ok) { okCount++; topModel = m; break; }
+          } catch (_) {}
+        }
       }
-      st.textContent = `${okCount}/${keys.length} Key hoạt động tốt`;
+      st.textContent = okCount ? `${okCount}/${keys.length} Key tốt (${topModel})` : '0 Key hoạt động';
     });
   }
 
