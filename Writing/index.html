@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiky Writing – Ôn Tập VSTEP Toàn Diện</title>
+<script>
+try {
+  var t = localStorage.getItem("wiky-theme");
+  if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  document.documentElement.dataset.theme = t;
+} catch (e) {
+  document.documentElement.dataset.theme = "dark";
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root {
+  color-scheme: dark;
+  --w: 255,255,255;
+  --fg: #f5f5f7;
+  --soft: #d2d2d7;
+  --bg: #000000;
+  --surface: rgba(24,24,27,0.72);
+  --line: rgba(255,255,255,0.1);
+  --pri: #ffffff;
+  --on: #000000;
+  --mut: #8e8e93;
+  --green: #30d158;
+  --red: #ff453a;
+  --amber: #ffd60a;
+  --blue: #0a84ff;
+  --glass: rgba(255,255,255,0.03);
+  --ease: cubic-bezier(.32,.72,0,1);
+  --ibg: linear-gradient(150deg,#3a3a3e,#141416 70%);
+  --ish: 0 8px 22px rgba(0,0,0,0.55);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --w: 0,0,0;
+  --fg: #1d1d1f;
+  --soft: #424245;
+  --bg: #f5f5f7;
+  --surface: rgba(255,255,255,0.78);
+  --line: rgba(0,0,0,0.09);
+  --pri: #1d1d1f;
+  --on: #ffffff;
+  --mut: #6e6e73;
+  --green: #248a3d;
+  --red: #d70015;
+  --amber: #b25000;
+  --blue: #0066cc;
+  --glass: rgba(255,255,255,0.55);
+  --ibg: linear-gradient(150deg,#ffffff,#dcdce2);
+  --ish: 0 8px 20px rgba(0,0,0,0.1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background .35s, color .35s;
+}
+
+/* Wiky Background Grid + Orbs */
+.wiky-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.wiky-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(var(--w),.045) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(var(--w),.045) 1px, transparent 1px) 0 0 / 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000, transparent 70%);
+}
+.orb { position: absolute; border-radius: 50%; filter: blur(110px); }
+.o1 { width: 640px; height: 400px; background: rgba(var(--w), .13); top: -220px; left: 50%; margin-left: -320px; }
+.o2 { width: 340px; height: 340px; background: rgba(var(--w), .05); top: 60%; right: -120px; }
+.o3 { width: 300px; height: 300px; background: rgba(var(--w), .05); top: 30%; left: -120px; }
+[data-theme="light"] .o1 { background: rgba(0,0,0,.06); }
+
+/* Wiky Glass Material */
+.glass {
+  position: relative;
+  background: linear-gradient(160deg, rgba(var(--w),.075), rgba(var(--w),.015) 55%, var(--glass));
+  border: 1px solid var(--line);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 18px 46px rgba(0,0,0,.32), inset 0 1px 0 rgba(var(--w),.14);
+  transition: transform .4s var(--ease), box-shadow .35s, border-color .35s;
+}
+[data-theme="light"] .glass {
+  background: linear-gradient(160deg, rgba(255,255,255,.94), rgba(255,255,255,.62));
+  box-shadow: 0 14px 36px rgba(0,0,0,.07), inset 0 1px 0 #fff;
+}
+.glass-hover:hover { border-color: rgba(var(--w), .24); }
+.glass-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .35s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--w), .09), transparent 45%);
+}
+.glass-spotlight:hover::before { opacity: 1; }
+
+/* Sticky Pill Navbar */
+.wiky-nav {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  background: rgba(20, 20, 22, 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(var(--w), .11);
+  box-shadow: 0 10px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(var(--w),.1);
+}
+[data-theme="light"] .wiky-nav {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(0,0,0,.08);
+  box-shadow: 0 10px 30px rgba(0,0,0,.07);
+}
+
+/* Wiky Buttons */
+.w-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  border-radius: 99px;
+  background: var(--pri);
+  color: var(--on);
+  box-shadow: 0 6px 20px rgba(var(--w),.12), inset 0 1px 0 rgba(255,255,255,.5);
+  transition: transform .25s var(--ease), box-shadow .25s, opacity .2s, background .25s;
+}
+[data-theme="light"] .w-btn {
+  box-shadow: 0 6px 18px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.w-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(var(--w),.2); }
+.w-btn:active:not(:disabled) { transform: scale(.96); }
+.w-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.w-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  border-radius: 99px;
+  background: rgba(var(--w), .06);
+  color: var(--fg);
+  border: 1px solid rgba(var(--w), .16);
+  transition: transform .25s var(--ease), background .25s, border-color .25s;
+}
+.w-btn-ghost:hover { background: rgba(var(--w), .12); border-color: rgba(var(--w), .28); }
+.w-btn-ghost:active { transform: scale(.96); }
+
+/* Icon Box */
+.ib {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--ibg);
+  border: 1px solid rgba(var(--w), .14);
+  box-shadow: var(--ish), inset 0 1px 0 rgba(255,255,255,.22);
+  color: var(--fg);
+  flex: none;
+}
+
+/* Theme Toggle */
+.tg {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--w), .15);
+  background: rgba(var(--w), .06);
+  color: var(--fg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform .35s var(--ease), background .25s;
+}
+.tg:hover { transform: rotate(18deg) scale(1.06); background: rgba(var(--w), .12); }
+.tg .moon { display: none; }
+[data-theme="light"] .tg .sun { display: none; }
+[data-theme="light"] .tg .moon { display: block; }
+
+/* Inputs & Textareas */
+.w-input {
+  background: rgba(var(--w), .045);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  transition: border-color .25s, box-shadow .25s, background .25s;
+}
+[data-theme="light"] .w-input { background: rgba(255,255,255,.72); }
+.w-input:focus {
+  outline: none;
+  border-color: rgba(var(--w), .42);
+  box-shadow: 0 0 0 3px rgba(var(--w), .08);
+  background: rgba(var(--w), .07);
+}
+[data-theme="light"] .w-input:focus {
+  background: #ffffff;
+  border-color: rgba(0,0,0,.35);
+  box-shadow: 0 0 0 3px rgba(0,0,0,.06);
+}
+.w-input::placeholder { color: var(--mut); }
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(var(--w), .18); border-radius: 99px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(var(--w), .32); }
+
+/* Pills & Tags */
+.nav-pill {
+  color: var(--mut);
+  transition: color .25s, background .25s;
+}
+.nav-pill:hover { color: var(--fg); background: rgba(var(--w), .07); }
+.nav-pill.active { color: var(--on); background: var(--pri); box-shadow: 0 4px 14px rgba(var(--w),.15); }
+
+.cat-chip {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: rgba(var(--w), .04);
+  color: var(--mut);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+}
+.cat-chip:hover { color: var(--fg); background: rgba(var(--w), .09); }
+.cat-chip.active { background: var(--pri); color: var(--on); border-color: transparent; }
+
+/* Placeholder Highlight */
+.ph-tag {
+  display: inline-block;
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.92em;
+  background: rgba(10, 132, 255, 0.16);
+  color: #409cff;
+  border: 1px solid rgba(10, 132, 255, 0.32);
+}
+[data-theme="light"] .ph-tag {
+  background: rgba(0, 102, 204, 0.1);
+  color: #005bb5;
+  border-color: rgba(0, 102, 204, 0.25);
+}
+
+/* Diff Errors */
+.diff-miss {
+  display: inline-block;
+  background: rgba(255, 69, 58, 0.16);
+  color: #ff6961;
+  font-weight: 600;
+  border-bottom: 2px solid var(--red);
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 4px;
+}
+[data-theme="light"] .diff-miss {
+  background: rgba(215, 0, 21, 0.1);
+  color: #c70012;
+}
+
+/* Toast Notification */
+#toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 90;
+  transform: translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: all .3s var(--ease);
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+@keyframes pulseFast { 0%,100%{opacity:1} 50%{opacity:.55} }
+.timer-urgent { background: rgba(255,69,58,.2) !important; border-color: rgba(255,69,58,.6) !important; color: var(--red) !important; animation: pulseFast 1s infinite; }
+</style>
+</head>
+<body class="p-2 sm:p-4 lg:p-6">
+
+<!-- Wiky Background -->
+<div class="wiky-bg">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
+
+<!-- Main App Shell -->
+<div class="max-w-[1440px] mx-auto flex flex-col gap-4">
+
+  <!-- Sticky Pill Navbar (Wiky Space Style) -->
+  <nav class="wiky-nav rounded-2xl lg:rounded-full px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5">
+      <div class="ib">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      </div>
+      <div class="leading-tight">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold tracking-tight text-sm sm:text-base">Wiky Writing</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[var(--line)] text-[var(--mut)]">VSTEP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Pills -->
+    <div class="flex items-center gap-1 p-1 rounded-full border border-[var(--line)] bg-[rgba(var(--w),.04)] overflow-x-auto max-w-full">
+      <button id="nav-drill" onclick="switchTab('drill')" class="nav-pill active px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+        Luyện Gõ Dàn Ý
+      </button>
+      <button id="nav-library" onclick="switchTab('library')" class="nav-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+        Kho Mẫu & Ý Chính
+      </button>
+      <button id="nav-exam" onclick="switchTab('exam')" class="nav-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        Thực Hành Đề Thi
+      </button>
+      <button id="nav-config" onclick="switchTab('config')" class="nav-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Cấu Hình
+      </button>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2.5">
+      <!-- Live Timer Pill -->
+      <div id="timer-pill" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[rgba(var(--w),.05)] font-mono text-sm font-semibold tabular-nums transition-all">
+        <svg class="w-4 h-4 text-[var(--mut)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="timer-text">00:00</span>
+      </div>
+
+      <!-- User MSSV Badge (Synced with Wiky Spaces) -->
+      <div id="wiky-user-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--line)] bg-[rgba(var(--w),.04)] text-xs font-medium text-[var(--soft)]">
+        <span class="w-2 h-2 rounded-full bg-[var(--green)]"></span>
+        <span id="wiky-user-name">Khách</span>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button class="tg" id="theme-toggle" aria-label="Đổi giao diện sáng/tối">
+        <svg class="w-4 h-4 sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="w-4 h-4 moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TAB 1: LUYỆN GÕ DÀN Ý -->
+  <section id="sec-drill" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    
+    <!-- Left Sidebar: Danh sách bài ôn -->
+    <aside class="lg:col-span-4 xl:col-span-3 glass rounded-3xl p-4 flex flex-col gap-3 lg:sticky lg:top-20 lg:max-h-[calc(100vh-110px)]">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">Danh Mục Ôn Tập</h2>
+          <p id="drill-progress-summary" class="text-xs text-[var(--mut)] mt-0.5">0 / 0 bài đã thuộc</p>
+        </div>
+        <button onclick="pickRandomTemplate()" class="w-btn-ghost px-3 py-1.5 text-xs" title="Chọn ngẫu nhiên 1 bài">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          Ngẫu nhiên
+        </button>
+      </div>
+
+      <!-- Search -->
+      <div class="relative">
+        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--mut)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="drill-search" type="text" placeholder="Tìm dàn ý, ý chính..." oninput="renderDrillSidebar()" class="w-input w-full pl-9 pr-3 py-2 rounded-xl text-xs">
+      </div>
+
+      <!-- Category Chips -->
+      <div id="drill-cats" class="flex gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- List -->
+      <div id="drill-list" class="flex flex-col gap-1.5 overflow-y-auto max-h-[260px] lg:max-h-[calc(100vh-300px)] pr-1 custom-scrollbar">
+        <!-- Injected by JS -->
+      </div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <main class="lg:col-span-8 xl:col-span-9 glass glass-spotlight rounded-3xl p-4 sm:p-6 flex flex-col gap-4">
+      <!-- Top Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--line)]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="drill-cat-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[rgba(var(--w),.08)] text-[var(--soft)] border border-[var(--line)]">Category</span>
+            <span id="drill-word-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[rgba(var(--w),.05)] text-[var(--mut)] border border-[var(--line)] tabular-nums">0 / 0 từ</span>
+            <span id="drill-mastered-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[rgba(48,209,88,.15)] text-[var(--green)] border border-[rgba(48,209,88,.3)]">Đã thuộc chuẩn</span>
+          </div>
+          <h1 id="template-title" class="text-xl sm:text-2xl font-semibold tracking-tight">Đang tải...</h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-hint" onclick="toggleHint()" class="w-btn-ghost px-3.5 py-2 text-xs sm:text-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="hint-btn-text">Xem Gợi Ý</span>
+          </button>
+          <button onclick="handleRetry()" class="w-btn-ghost px-3.5 py-2 text-xs sm:text-sm" title="Làm lại bài này">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Làm lại
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Hint Box -->
+      <div id="hint-box" class="hidden rounded-2xl p-4 border border-[var(--line)] bg-[rgba(var(--w),.04)] text-sm leading-relaxed text-[var(--soft)] whitespace-pre-wrap font-normal"></div>
+
+      <!-- Input Mode -->
+      <div id="practice-input-mode" class="flex flex-col gap-4">
+        <textarea
+          id="user-input"
+          oninput="updateWordCount()"
+          placeholder="Bắt đầu gõ dàn ý hoặc câu ý chính vào đây... (Đồng hồ tự động chạy khi bạn gõ ký tự đầu tiên)"
+          class="w-input w-full h-[42vh] lg:h-[50vh] p-5 rounded-2xl resize-none text-base sm:text-lg leading-relaxed custom-scrollbar"
+        ></textarea>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-xs text-[var(--mut)]">Mẹo: Không cần gõ phần trong ngoặc vuông <code class="px-1.5 py-0.5 rounded bg-[rgba(var(--w),.08)]">[...]</code> khi luyện thuộc khung sườn.</p>
+          <button id="btn-check" onclick="handleCheck()" disabled class="w-btn w-full sm:w-auto px-7 py-2.5 text-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"/></svg>
+            Kiểm Tra Kết Quả
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Mode -->
+      <div id="practice-result-mode" class="hidden flex-col gap-4">
+        <div id="result-banner" class="rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <!-- Injected by JS -->
+        </div>
+
+        <div class="rounded-2xl p-5 border border-[var(--line)] bg-[rgba(var(--w),.03)]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-[var(--line)] text-xs text-[var(--mut)]">
+            <span>So sánh chi tiết với mẫu gốc</span>
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[rgba(10,132,255,.35)] border border-[#409cff]"></span> Chỗ điền [...]</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[rgba(255,69,58,.35)] border-b-2 border-[var(--red)]"></span> Sai / Thiếu</span>
+            </div>
+          </div>
+          <div id="diff-content" class="text-base sm:text-lg leading-relaxed whitespace-pre-wrap min-h-[26vh]"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-1">
+          <button onclick="handleRetry()" class="w-btn-ghost w-full sm:w-auto px-6 py-2.5 text-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Viết Lại Bài Này
+          </button>
+          <button id="btn-next" onclick="handleNext()" class="w-btn w-full sm:w-auto px-7 py-2.5 text-sm">
+            <span>Dàn Ý Tiếp Theo</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- TAB 2: KHO MẪU & Ý CHÍNH -->
+  <section id="sec-library" class="hidden flex-col gap-4">
+    <div class="glass rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-tight">Kho Dàn Ý & 61+ Câu Ý Chính VSTEP</h2>
+        <p class="text-xs sm:text-sm text-[var(--mut)] mt-1">Tra cứu nhanh Email, Essay, 61 câu ý chính và bộ câu "tà đạo" cứu cánh khi bí ý.</p>
+      </div>
+      <div class="relative w-full md:w-80">
+        <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--mut)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="lib-search" type="text" placeholder="Tìm theo từ khóa tiếng Việt / Anh..." oninput="renderLibrary()" class="w-input w-full pl-10 pr-4 py-2.5 rounded-full text-sm">
+      </div>
+    </div>
+
+    <div id="lib-cats" class="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
+      <!-- Injected by JS -->
+    </div>
+
+    <div id="lib-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <!-- Injected by JS -->
+    </div>
+  </section>
+
+  <!-- TAB 3: THỰC HÀNH ĐỀ THI (TASK 1 & TASK 2 SIMULATOR) -->
+  <section id="sec-exam" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- Left: Task Selector, Active Prompt & Exam Bank -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+      <!-- Task Selector & Active Prompt -->
+      <div class="glass rounded-3xl p-5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1.5 p-1 rounded-full border border-[var(--line)] bg-[rgba(var(--w),.04)]">
+            <button id="exam-task1-btn" onclick="switchExamTask('task1')" class="cat-chip active !border-0">Task 1: Email (20p)</button>
+            <button id="exam-task2-btn" onclick="switchExamTask('task2')" class="cat-chip !border-0">Task 2: Essay (40p)</button>
+          </div>
+          <button onclick="nextSamplePrompt()" class="w-btn-ghost px-3 py-1.5 text-xs">Đổi đề ngẫu nhiên</button>
+        </div>
+
+        <div class="rounded-2xl p-4 border border-[var(--line)] bg-[rgba(var(--w),.03)]">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="exam-prompt-type" class="text-[11px] font-semibold uppercase tracking-wider text-[var(--mut)]">Đề mẫu</span>
+            <button onclick="insertExamOutline()" class="text-xs font-semibold text-[#409cff] hover:underline flex items-center gap-1 flex-none">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Chèn dàn ý mẫu
+            </button>
+          </div>
+          <h3 id="exam-prompt-title" class="text-sm font-semibold mb-1.5"></h3>
+          <p id="exam-prompt-text" class="text-xs sm:text-sm leading-relaxed text-[var(--soft)]"></p>
+        </div>
+      </div>
+
+      <!-- Exam Bank List -->
+      <div class="glass rounded-3xl p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold">Bộ Đề Thi VSTEP</h3>
+          <span id="exam-bank-count" class="text-[11px] text-[var(--mut)]">0 đề</span>
+        </div>
+        <input id="exam-prompt-search" type="text" placeholder="Tìm đề theo chủ đề hoặc dạng bài..." oninput="renderExamBank()" class="w-input w-full px-3.5 py-2 rounded-xl text-xs">
+        <div id="exam-prompt-list" class="flex flex-col gap-2 max-h-[320px] overflow-y-auto pr-1 custom-scrollbar">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Exam Editor -->
+    <div class="lg:col-span-7 glass glass-spotlight rounded-3xl p-5 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--line)]">
+        <div>
+          <h2 id="exam-editor-title" class="text-lg font-semibold">Bài Làm Task 1 (Email / Letter)</h2>
+          <p id="exam-target-desc" class="text-xs text-[var(--mut)]">Yêu cầu tối thiểu: 120 từ • Thời gian chuẩn: 20 phút</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="px-3 py-1.5 rounded-full border border-[var(--line)] bg-[rgba(var(--w),.04)] font-mono text-xs font-semibold tabular-nums" id="exam-timer-display">20:00</div>
+          <button id="exam-timer-toggle" onclick="toggleExamTimer()" class="w-btn-ghost px-3 py-1.5 text-xs">Bắt đầu</button>
+          <button onclick="resetExamTimer()" class="w-btn-ghost px-3 py-1.5 text-xs">Đặt lại</button>
+        </div>
+      </div>
+
+      <!-- Word Count Progress Bar -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex justify-between text-xs font-medium">
+          <span id="exam-wc-label" class="tabular-nums">0 từ</span>
+          <span id="exam-wc-status" class="text-[var(--mut)]">Mục tiêu: ≥ 120 từ</span>
+        </div>
+        <div class="h-2 rounded-full bg-[rgba(var(--w),.08)] overflow-hidden">
+          <div id="exam-wc-bar" class="h-full rounded-full bg-[var(--blue)] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <textarea
+        id="exam-textarea"
+        oninput="onExamInput()"
+        placeholder="Viết bài hoàn chỉnh của bạn tại đây, hoặc bấm 'Chèn dàn ý mẫu' ở bên trái để bắt đầu nhanh..."
+        class="w-input w-full h-[46vh] p-5 rounded-2xl resize-none text-base leading-relaxed custom-scrollbar"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="clearExamDraft()" class="w-btn-ghost px-4 py-2 text-xs text-[var(--red)]">Xóa bài viết</button>
+        <button onclick="copyExamDraft()" class="w-btn px-5 py-2 text-xs sm:text-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Sao chép bài viết
+        </button>
+      </div>
+
+      <!-- Note hướng dẫn chấm điểm bằng AI -->
+      <div class="rounded-2xl p-4 border border-[var(--line)] bg-[rgba(var(--w),.03)] flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[rgba(var(--w),.08)] border border-[var(--line)] flex items-center justify-center text-xs font-bold">AI</span>
+            <h3 class="text-xs sm:text-sm font-semibold">Note: Nhờ AI chấm điểm chuẩn VSTEP</h3>
+          </div>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full border border-[var(--line)] text-[var(--mut)]">Prompt chuẩn 4 tiêu chí</span>
+        </div>
+        <p class="text-xs text-[var(--soft)] leading-relaxed">
+          Sau khi viết xong, bạn có thể bấm <b>Sao chép bài viết</b> để lấy nhanh Đề bài + Bài viết, hoặc bấm nút bên dưới để sao chép trọn bộ <b>Prompt giám khảo VSTEP + Đề bài + Bài làm</b> rồi dán vào Gemini / ChatGPT để nhận điểm số, danh sách lỗi cần sửa và bài mẫu nâng band.
+        </p>
+        <div class="rounded-xl p-3 border border-[var(--line)] bg-[rgba(var(--w),.02)] text-[11px] font-mono text-[var(--mut)] leading-relaxed whitespace-pre-line">Bạn là giám khảo chấm thi VSTEP Writing chính thức. Hãy chấm bài viết dưới đây theo đúng 4 tiêu chí VSTEP (Task Fulfillment, Organization, Vocabulary, Grammar) trên thang điểm 10 và quy đổi trình độ (B1/B2/C1). Chỉ ra lỗi sai kèm cách sửa, gợi ý từ vựng/cấu trúc nâng band và viết lại 1 bản mẫu hoàn chỉnh.
+Đề bài: [Tự động chèn đề đang chọn]
+Bài tôi viết: [Tự động chèn bài làm của bạn]</div>
+        <div class="flex justify-end">
+          <button onclick="copyExamAIPrompt()" class="w-btn-ghost px-4 py-2 text-xs font-semibold">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+            Sao chép Prompt chấm bài
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CẤU HÌNH DÀN Ý -->
+  <section id="sec-config" class="hidden flex-col gap-4">
+    <div class="glass rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-tight">Quản Lý Dàn Ý & Thời Gian</h2>
+        <p class="text-xs sm:text-sm text-[var(--mut)] mt-1">Tùy chỉnh nội dung mẫu, thêm bài mới hoặc khôi phục bộ dữ liệu chuẩn từ tài liệu Ôn Tập VSTEP.</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <button onclick="handleResetConfig()" class="w-btn-ghost px-4 py-2 text-xs sm:text-sm">Khôi Phục Gốc</button>
+        <button onclick="handleAddNewTemplate()" class="w-btn-ghost px-4 py-2 text-xs sm:text-sm">+ Thêm Mới</button>
+        <button onclick="handleSaveConfig()" class="w-btn px-5 py-2 text-xs sm:text-sm">Lưu Thay Đổi</button>
+      </div>
+    </div>
+
+    <div id="config-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-8">
+      <!-- Injected by JS -->
+    </div>
+  </section>
+
+  <!-- Footer Bản Quyền -->
+  <footer class="mt-2 pt-4 pb-2 border-t border-[var(--line)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--mut)]">
+    <div class="flex items-center gap-2">
+      <span class="font-semibold text-[var(--soft)]">Wiky Writing</span>
+      <span>•</span>
+      <span>Tiện ích thuộc hệ sinh thái Wiky Spaces</span>
+    </div>
+    <div>© 2026 Wiky. Bảo lưu mọi quyền.</div>
+  </footer>
+
+</div>
+
+<!-- Glass Modal -->
+<div id="custom-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 p-4">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeModal(false)"></div>
+  <div id="custom-modal-content" class="relative glass rounded-3xl p-6 sm:p-7 max-w-md w-full transform scale-95 transition-transform duration-200">
+    <div class="flex flex-col items-center text-center">
+      <div id="modal-icon" class="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"></div>
+      <h3 id="modal-title" class="text-xl font-semibold mb-2">Thông báo</h3>
+      <p id="modal-message" class="text-sm text-[var(--mut)] mb-6 leading-relaxed"></p>
+      <div id="modal-buttons" class="flex gap-3 w-full"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="glass rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center gap-2 shadow-xl">
+  <span class="w-2 h-2 rounded-full bg-[var(--green)]"></span>
+  <span id="toast-text">Đã lưu</span>
+</div>
+
+<script>
+// ==================== DỮ LIỆU CHUẨN TỪ FILE ÔN TẬP VSTEP - H.DOCX ====================
+const DATA_VERSION = 2;
+
+const defaultTemplates = [
+  // --- I. EMAIL (2 DẠNG CHUẨN) ---
+  {
+    id: 'email-thong-dung',
+    cat: 'Email',
+    duration: 5,
+    title: 'Email 1: Dạng Thông Dụng',
+    content: `Dear [Tên người nhận],\n\nHow have you been? I hope this email finds you well. It was such a pleasant surprise to receive your email, and I was really happy to hear from you. I am writing to update you on my situation as well as respond to your questions.\n\nFirst and foremost, regarding [Ý trả lời 1]. Moving on to [Ý trả lời 2]. In addition, concerning [Ý trả lời 3]. Moreover, as for [Ý trả lời 4]. Last but not least, with regard to [Ý trả lời 5].\n\nThat is pretty much everything for now. Please drop me a line whenever you are free, as I am eager to hear your thoughts.\n\nBest wishes,\n[Ký tên T. Anh]`
+  },
+  {
+    id: 'email-feedback',
+    cat: 'Email',
+    duration: 5,
+    title: 'Email 2: Feedback / Complain',
+    content: `Dear [Tên người nhận],\n\nI hope this email finds you well. I am writing to [share my feedback / express my complain] regarding the service I recently experienced at your [Tên dịch vụ]. While I appreciate your service quality, there are still a few key aspects that I believe need your attention.\n\nFirst and foremost, regarding [Ý trả lời 1]. Secondly, about [Ý trả lời 2]. In addition, concerning [Ý trả lời 3]. Moreover, as for [Ý trả lời 4]. Last but not least, with regard to [Ý trả lời 5].\n\nI hope my input will be helpful in improving your service quality in the future. Please feel free to contact me if you require any further details.\n\nThank you for your time and consideration.\n\nBest regards,\n[Ký tên T. Anh]`
+  },
+
+  // --- II. ESSAY (4 DẠNG CHUẨN) ---
+  {
+    id: 'essay-1-2-yeu-cau',
+    cat: 'Essay',
+    duration: 10,
+    title: 'Essay 1.1: Dạng 1 – 2 Yêu Cầu',
+    content: `In this day and age, [Chủ đề] has become one of the most concerned matters of many people. This essay will discuss clearly both [Vấn đề A] and [Vấn đề B] as well as give some reasons and examples to support the discussion before reaching a logical conclusion.\n\nThere are many main [Vấn đề A] of this matter. In the first place, the most important thing is that [Ý chính 1]. Second, another main thing is that [Ý chính 2]. Moreover, it is worth noting that [Ý chính 3]. Finally, [Ý chính 4]. These are some of the primary [Vấn đề A] of [Chủ đề].\n\nOn the other hand, this matter has some major [Vấn đề B] as follows. First of all, we cannot deny that [Ý chính 1]. Secondly, one of the main points is that [Ý chính 2]. In addition, [Ý chính 3]. In the end, [Ý chính 4]. These are some major [Vấn đề B] of [Chủ đề].\n\nTaking everything into consideration, besides some [Vấn đề A], there are several [Vấn đề B] of this matter discussed clearly in the essay above. From my point of view, [Ý kiến riêng].`
+  },
+  {
+    id: 'essay-1-1-yeu-cau',
+    cat: 'Essay',
+    duration: 8,
+    title: 'Essay 1.2: Dạng 1 – 1 Yêu Cầu',
+    content: `In this day and age, [Chủ đề] has become one of the most concerned matters of many people. This essay will discuss clearly [Vấn đề] as well as give some reasons and examples to support the discussion before reaching a logical conclusion.\n\nThere are many main [Vấn đề] of this matter. In the first place, the most important thing is that [Ý chính 1]. Second, another main thing is that [Ý chính 2]. Moreover, it is worth noting that [Ý chính 3]. Finally, [Ý chính 4]. These are some of the primary [Vấn đề] of [Chủ đề].\n\nTaking everything into consideration, there are several [Vấn đề] of this matter discussed clearly in the essay above. From my point of view, [Ý kiến riêng].`
+  },
+  {
+    id: 'essay-2-1-quan-diem',
+    cat: 'Essay',
+    duration: 10,
+    title: 'Essay 2.1: Dạng 2 – 1 Quan Điểm',
+    content: `In this day and age, it is thought by many people that [1 Quan điểm]. From my point of view, I partly agree with this view due to some following reasons and examples that will be discussed in this essay.\n\nOn the one hand, I agree with this statement to a certain extent for several main reasons. In the first place, the most important thing is that [Agree 1]. Second, another main thing is that [Agree 2]. Moreover, it is worth noting that [Agree 3]. Finally, [Agree 4]. These are the primary reasons why I support this view.\n\nOn the other hand, there are some reasons for my disagreement with this view. First of all, we cannot deny that [Disagree]. Secondly, one of the main points is that [Disagree]. In addition, [Disagree]. In the end, it is clear that [Disagree]. These are the main reasons for my reservation about this view.\n\nTaking everything into consideration, it is undeniable that there are many different views about this matter. From my point of view, each individual has their own views due to two sides of this matter.`
+  },
+  {
+    id: 'essay-2-2-quan-diem',
+    cat: 'Essay',
+    duration: 10,
+    title: 'Essay 2.2: Dạng 2 – 2 Quan Điểm',
+    content: `In this day and age, it is thought by many people that [Quan điểm 1] and [Quan điểm 2]. From my point of view, I partly agree with this view due to some following reasons and examples that will be discussed in this essay.\n\nOn the one hand, I agree with this statement to a certain extent for several main reasons. In the first place, the most important thing is that [Agree 1.1]. Second, another main thing is that [Agree 1.2]. Moreover, it is worth noting that [Agree 1.3]. Finally, [Agree 1.4]. These are the primary reasons why I support this view.\n\nOn the other hand, there are some reasons for my agreement with the second view. First of all, we cannot deny that [Agree 2.1]. Secondly, one of the main points is that [Agree 2.2]. In addition, [Agree 2.3]. In the end, it is clear that [Agree 2.4]. These are the main reasons for my agreement with the second view.\n\nTaking everything into consideration, it is undeniable that there are many different views about this matter. From my point of view, each individual has their own views due to two sides of this matter.`
+  },
+
+  // --- III. 61 CÂU Ý CHÍNH: I. BENEFITS (1–24) ---
+  { id: 'b1', cat: 'Benefits', duration: 3, title: '1. Thư giãn', content: `It can help us relax and reduce stress. We can feel happy and comfortable. It is very important.` },
+  { id: 'b2', cat: 'Benefits', duration: 3, title: '2. Kiến thức', content: `It can help us widen knowledge and learn a lot of new things. It is very useful and necessary for our work and study.` },
+  { id: 'b3', cat: 'Benefits', duration: 3, title: '3. Tìm thông tin nhanh', content: `It can help us find information quickly and easily. We can save time. It is very fast.` },
+  { id: 'b4', cat: 'Benefits', duration: 3, title: '4. Thông tin chính xác', content: `It can help us know exact information. We will have a lot of reliable information. It is very useful.` },
+  { id: 'b5', cat: 'Benefits', duration: 3, title: '5. Kỹ năng', content: `It can help us learn a lot of necessary skills for work. It is also very important in our life.` },
+  { id: 'b6', cat: 'Benefits', duration: 3, title: '6. Kết bạn', content: `It can help us make friends with a lot of people. We can learn a lot of useful things from them. It is very good.` },
+  { id: 'b7', cat: 'Benefits', duration: 3, title: '7. Sức khỏe', content: `It can help us keep healthy and prevent sicknesses. It is very useful and good for health.` },
+  { id: 'b8', cat: 'Benefits', duration: 3, title: '8. Giữ dáng', content: `It can help us keep fit and have a good shape. It is very good for us. We will feel more confident.` },
+  { id: 'b9', cat: 'Benefits', duration: 3, title: '9. Môi trường', content: `It can help us protect the environment. It is very important and necessary for our life.` },
+  { id: 'b10', cat: 'Benefits', duration: 3, title: '10. Tiết kiệm tiền', content: `It can help us save a lot of money. We will not pay a lot of money for it. It is very suitable for many people.` },
+  { id: 'b11', cat: 'Benefits', duration: 3, title: '11. Kiếm tiền', content: `It can help us make a lot of money. We will have a better life. It is very important with everyone.` },
+  { id: 'b12', cat: 'Benefits', duration: 3, title: '12. Tiết kiệm thời gian', content: `It can help us save a lot of time because it is very fast. We will not spend a lot of time on it. It is very useful.` },
+  { id: 'b13', cat: 'Benefits', duration: 3, title: '13. Nhiều cơ hội việc làm', content: `It can help us have a lot of good jobs in the future easily. We can work in many places. It is very important.` },
+  { id: 'b14', cat: 'Benefits', duration: 3, title: '14. Học tập tốt hơn', content: `It can help us study better. It is very necessary and important in our study.` },
+  { id: 'b15', cat: 'Benefits', duration: 3, title: '15. Làm việc tốt hơn', content: `It can help us work better. It is very necessary and important in our work.` },
+  { id: 'b16', cat: 'Benefits', duration: 3, title: '16. Tự do', content: `It can help us feel free and comfortable. We can do anything that we want. We will not depend on anyone.` },
+  { id: 'b17', cat: 'Benefits', duration: 3, title: '17. Quyền lựa chọn', content: `It can help everyone have the right to choose. It is suitable for our ability and the hobbies.` },
+  { id: 'b18', cat: 'Benefits', duration: 3, title: '18. Giảm kẹt xe', content: `It can help us reduce traffic jams. We will save time when we go out. It is very important.` },
+  { id: 'b19', cat: 'Benefits', duration: 3, title: '19. Giảm tai nạn', content: `It can help us reduce traffic accidents. We will feel safe when we go out. It is very useful.` },
+  { id: 'b20', cat: 'Benefits', duration: 3, title: '20. Phát triển kinh tế', content: `It can help us develop the economy. It is very important and necessary.` },
+  { id: 'b21', cat: 'Benefits', duration: 3, title: '21. Tạo việc làm', content: `It can help us create a lot of jobs for everyone. It is very necessary.` },
+  { id: 'b22', cat: 'Benefits', duration: 3, title: '22. Tránh mâu thuẫn', content: `It can help us avoid a lot of conflicts. We will not feel stressed.` },
+  { id: 'b23', cat: 'Benefits', duration: 3, title: '23. An toàn', content: `It can help us feel safe. We can avoid some problems. It is very useful.` },
+  { id: 'b24', cat: 'Benefits', duration: 3, title: '24. Tiện lợi', content: `It can bring a lot of benefits for us. We cannot deny its importance in our life.` },
+
+  // --- II. DRAWBACKS (25–42) ---
+  { id: 'd25', cat: 'Drawbacks', duration: 3, title: '25. Ảnh hưởng sức khỏe', content: `It can affect our health. It is not good for our health and it can cause a lot of sicknesses. It is very dangerous.` },
+  { id: 'd26', cat: 'Drawbacks', duration: 3, title: '26. Ảnh hưởng công việc / học', content: `It can affect our study / work. It is very bad for our study / work.` },
+  { id: 'd27', cat: 'Drawbacks', duration: 3, title: '27. Thông tin không chính xác', content: `It will not provide exact information. We cannot know a lot of reliable information. It is very harmful.` },
+  { id: 'd28', cat: 'Drawbacks', duration: 3, title: '28. Lãng phí thời gian', content: `It will spend a lot of time. We will not have a lot of time to do other useful things. It is very bad.` },
+  { id: 'd29', cat: 'Drawbacks', duration: 3, title: '29. Tốn tiền', content: `It will cost a lot of money. We must pay a lot of money for it because it is very expensive.` },
+  { id: 'd30', cat: 'Drawbacks', duration: 3, title: '30. Ồn ào, đông đúc', content: `It is very noisy and crowded. It will make us feel uncomfortable.` },
+  { id: 'd31_1', cat: 'Drawbacks', duration: 3, title: '31. Ô nhiễm (Cách 1)', content: `It will cause the environment pollution. It will affect health of people. It is very dangerous.` },
+  { id: 'd31_2', cat: 'Drawbacks', duration: 3, title: '31. Ô nhiễm (Cách 2)', content: `The environment pollution will cause this problem. It is very serious.` },
+  { id: 'd32', cat: 'Drawbacks', duration: 3, title: '32. Gây vấn đề môi trường', content: `It will cause a lot of environment problems such as the climate change, the greenhouse effect, the global warming. It is very serious.` },
+  { id: 'd33', cat: 'Drawbacks', duration: 3, title: '33. Bị lừa', content: `We can be cheated. We can lose a lot of important things. It is very dangerous.` },
+  { id: 'd34', cat: 'Drawbacks', duration: 3, title: '34. Mất thông tin', content: `We can lose a lot of important things such as personal information, even we can lose a lot of money. It is very serious.` },
+  { id: 'd35_1', cat: 'Drawbacks', duration: 3, title: '35. Bùng nổ dân số (Cách 1)', content: `Overpopulation can cause this problem. It is very serious and can cause a lot of problems.` },
+  { id: 'd35_2', cat: 'Drawbacks', duration: 3, title: '35. Bùng nổ dân số (Cách 2)', content: `It can cause overpopulation. It is very serious and can cause a lot of problems.` },
+  { id: 'd36', cat: 'Drawbacks', duration: 3, title: '36. Gây vấn đề xã hội', content: `It will cause a lot of problems in society such as traffic jams, traffic accidents, unemployment, lack of houses, so on. It is very serious.` },
+  { id: 'd37', cat: 'Drawbacks', duration: 3, title: '37. Gây mâu thuẫn', content: `It will cause a lot of conflicts because there are a lot of different thinkings. We will feel stressed. It is uncomfortable.` },
+  { id: 'd38', cat: 'Drawbacks', duration: 3, title: '38. Buồn / cô đơn', content: `It will make us feel sad and lonely. We feel stressed.` },
+  { id: 'd39', cat: 'Drawbacks', duration: 3, title: '39. Phụ thuộc vào người khác', content: `It will make us depend on other people. We will feel uncomfortable. It is very inconvenient.` },
+  { id: 'd40', cat: 'Drawbacks', duration: 3, title: '40. Phụ thuộc vào thiết bị', content: `It will make us depend on it / the device. We have to use it whenever we study / work. It is very inconvenient.` },
+  { id: 'd41', cat: 'Drawbacks', duration: 3, title: '41. Rủi ro / nguy hiểm', content: `It can cause some risks for us. We will feel unsafe. It can affect our health.` },
+  { id: 'd42', cat: 'Drawbacks', duration: 3, title: '42. Bất lợi', content: `It can cause a lot of disadvantages for us. We cannot deny a lot of drawbacks that it can cause in our life.` },
+
+  // --- III. CAUSES (43–48) ---
+  { id: 'c43', cat: 'Causes', duration: 3, title: '43. Thức ăn không tốt', content: `We eat a lot of unhealthy foods. We eat a lot of fast foods such as pizza, fried food, milk tea, so on. It can make us fat and cause a lot of sicknesses.` },
+  { id: 'c44', cat: 'Causes', duration: 3, title: '44. Thói quen không tốt', content: `We have a lot of unhealthy habits. We do not usually exercise, play sports. We usually stay up late. It can make us fat and cause a lot of sicknesses.` },
+  { id: 'c45', cat: 'Causes', duration: 3, title: '45. Ba mẹ không có thời gian', content: `Parents do not have a lot of time in order to take care of their children. They will lack love and cannot share with their parents.` },
+  { id: 'c46', cat: 'Causes', duration: 3, title: '46. Hành động xấu', content: `We can copy bad actions of some bad friends such as smoking, drinking, using bad words, crimes, so on.` },
+  { id: 'c47', cat: 'Causes', duration: 3, title: '47. Vi phạm pháp luật', content: `Some people break the laws. It will cause many serious problems.` },
+  { id: 'c48', cat: 'Causes', duration: 3, title: '48. Giao thông tệ', content: `The traffic system is bad. A lot of streets are very small and hard to move. It can cause traffic accidents and traffic jams.` },
+
+  // --- IV. SOLUTIONS (49–61) ---
+  { id: 's49', cat: 'Solutions', duration: 3, title: '49. Trồng cây', content: `We should plant a lot of trees in many places. We can plant trees in the parks, the school yards, along the streets, so on. It will help us create the fresh air.` },
+  { id: 's50', cat: 'Solutions', duration: 3, title: '50. Dùng giao thông công cộng', content: `Everyone should use public transport. They can use buses instead of a lot of private transport such as motorbikes, cars to reduce smoke, dust in the air.` },
+  { id: 's51', cat: 'Solutions', duration: 3, title: '51. Bảo vệ môi trường', content: `We should protect the environment. It can help us solve this problem. It is very necessary.` },
+  { id: 's52', cat: 'Solutions', duration: 3, title: '52. Thức ăn tốt', content: `People should eat a lot of healthy foods. We should eat a lot of vegetables, fruits, fish, so on. It can help us keep healthy and prevent a lot of sicknesses.` },
+  { id: 's53', cat: 'Solutions', duration: 3, title: '53. Tránh thói quen xấu', content: `People should avoid a lot of unhealthy habits. We should not stay up late, drink beer, eat a lot of fast food. It can cause a lot of sicknesses.` },
+  { id: 's54', cat: 'Solutions', duration: 3, title: '54. Tiết kiệm điện / nước', content: `We should save water / electricity. We should turn off when not in use. It can help us protect the environment and save a lot of money.` },
+  { id: 's55', cat: 'Solutions', duration: 3, title: '55. Giải pháp chung', content: `Everyone should raise awareness about this problem. We should consider carefully disadvantages that it can cause so that we can find a lot of ways to prevent it.` },
+  { id: 's56', cat: 'Solutions', duration: 3, title: '56. Chính phủ ra luật', content: `The government should pass the laws to solve this problem. It will help us have a safe life and it can protect everyone.` },
+  { id: 's57', cat: 'Solutions', duration: 3, title: '57. Chính phủ phạt', content: `The government should fine bad people when they break the laws. They should fine a lot of money. They will feel afraid and will not do again.` },
+  { id: 's58', cat: 'Solutions', duration: 3, title: '58. Chính phủ tạo việc làm', content: `The government should create a lot of jobs for everyone, especially young people in many places. When they have a good job, they will not go to work in far places.` },
+  { id: 's59', cat: 'Solutions', duration: 3, title: '59. Chính phủ cải thiện giao thông', content: `The government should improve the traffic system. They can widen streets, build public transport, so on. It can help us reduce traffic accidents and traffic jams.` },
+  { id: 's60', cat: 'Solutions', duration: 3, title: '60. Ba mẹ dành thời gian', content: `Parents should spend a lot of time for their children. They should take care of many things in life with their children and find the best solutions for their children.` },
+  { id: 's61', cat: 'Solutions', duration: 3, title: '61. Ba mẹ có nhiều hoạt động với con', content: `Parents should encourage their children to take part in useful activities. Parents and children can join in a lot of activities together. They can play sports, go swimming, go camping, travel.` },
+
+  // --- V. CÂU TÀ ĐẠO (BÍ Ý CHỦ ĐỀ NÀO CŨNG DÙNG ĐƯỢC) ---
+  { id: 'td1', cat: 'Câu Tà Đạo', duration: 3, title: 'Tà Đạo - Thuận lợi (1)', content: `It can bring a lot of benefits for us. We cannot deny its importance in our life.` },
+  { id: 'td2', cat: 'Câu Tà Đạo', duration: 3, title: 'Tà Đạo - Thuận lợi (2)', content: `This trend provides people with more opportunities to improve their quality of life, develop new skills, and achieve greater success.` },
+  { id: 'td3', cat: 'Câu Tà Đạo', duration: 3, title: 'Tà Đạo - Bất lợi (1)', content: `It can cause a lot of disadvantages. We cannot deny a lot of drawbacks that it can cause in our life.` },
+  { id: 'td4', cat: 'Câu Tà Đạo', duration: 3, title: 'Tà Đạo - Bất lợi (2)', content: `This issue can cause pressure, reduce life quality, and affect people in many different ways.` },
+  { id: 'td5', cat: 'Câu Tà Đạo', duration: 3, title: 'Tà Đạo - Giải pháp (1)', content: `Everyone should raise awareness about this matter. We should consider carefully a lot of disadvantages that it can cause so that we can find many ways to prevent it.` },
+  { id: 'td6', cat: 'Câu Tà Đạo', duration: 3, title: 'Tà Đạo - Giải pháp (2)', content: `People should be encouraged to take more responsibility for their actions in daily life.` },
+  { id: 'td7', cat: 'Câu Tà Đạo', duration: 3, title: 'Tà Đạo - Nguyên nhân (1)', content: `Some people often ignore the negative impacts that can appear in the future.` },
+  { id: 'td8', cat: 'Câu Tà Đạo', duration: 3, title: 'Tà Đạo - Nguyên nhân (2)', content: `Many people lack responsibility for the consequences of their decisions and actions.` }
+];
+
+const SAMPLE_PROMPTS = {
+  task1: [
+    {
+      title: 'Đề 1: Gợi ý khách sạn tại Hà Nội (Thư thân mật)',
+      type: 'Informal Letter',
+      outlineId: 'email-thong-dung',
+      text: 'This is part of a letter you received from an English-speaking friend, Jane: "I am going to Hanoi to work in two weeks. Can you suggest some hotels which are near my workplace in the city center? Please give me detailed information about their room rates and breakfast reservations." Write an email to Jane (at least 120 words).'
+    },
+    {
+      title: 'Đề 2: Hướng dẫn đường đi & địa điểm tham quan (Thư thân mật)',
+      type: 'Informal Letter',
+      outlineId: 'email-thong-dung',
+      text: 'This is part of a letter you received from an English-speaking friend: "I am going to your country for a short visit. I plan to stay at your home during the time I am there. Could you tell me how to go from the airport to your house? Besides, please suggest some interesting places we can explore together." Write an email to your friend (at least 120 words).'
+    },
+    {
+      title: 'Đề 3: Đặt tiệc tốt nghiệp tại nhà hàng (Thư trang trọng)',
+      type: 'Formal Letter',
+      outlineId: 'email-thong-dung',
+      text: 'This is part of an email from Anna Smith: "Our class is going to have a graduation party next week and would like to celebrate it in your restaurant. Do you have a private room for 30 people? Do you provide decoration service? Our class would like to have a nice backdrop for taking pictures. Also, would you please send us your menu so that we could choose some food in advance? Please suggest some of the best food that is often ordered." Write an email to Ms. Smith (at least 120 words).'
+    },
+    {
+      title: 'Đề 4: Phản hồi đơn hàng máy sấy tóc bị hỏng (Thư trang trọng)',
+      type: 'Formal / Feedback',
+      outlineId: 'email-feedback',
+      text: 'This is part of an email from Mike Taylor: "I am Mike, a shop assistant in the online shop Homes. I am sorry that you received a broken hairdryer from my shop. Could you provide me with further information about the order of a hairdryer including order number and time, and special requirements for the shop to fix the problem? Please provide address and time available for receiving the present as an apology from the shop." Write an email to Mr. Mike (at least 120 words).'
+    },
+    {
+      title: 'Đề 5: Cảm ơn gia đình bạn đã cho ở nhờ khi đi tập huấn',
+      type: 'Thank-you Letter',
+      outlineId: 'email-thong-dung',
+      text: 'You went to another city for a training course and stayed at a friend\'s house for a week. They have been great hosts. Write a letter to Mr. Jackson. In your letter: thank them for having you at their house for a week; express your gratitude for their hospitality; say how much you miss them (at least 120 words).'
+    },
+    {
+      title: 'Đề 6: Cảm ơn bữa cơm gia đình & hẹn gặp lại ở nhà hàng',
+      type: 'Thank-you Letter',
+      outlineId: 'email-thong-dung',
+      text: 'One of your friends invited you for a meal with his/her family in their home. You enjoyed the meal and had been happy to be introduced to his/her family. Write a letter to your friend: thank your friend and say that you enjoyed the meal; say what else you liked about this visit; ask your friend to meet you someday at a restaurant (at least 120 words).'
+    },
+    {
+      title: 'Đề 7: Xin phép quản lý tham dự hội thảo kinh doanh',
+      type: 'Request Letter',
+      outlineId: 'email-thong-dung',
+      text: 'You recently saw an advertisement about a business conference that can be helpful for your work. Write a letter to your manager asking permission to attend the conference. In your letter, say: what the conference is about; how you know about the conference; explain why it is important that you attend this conference (at least 120 words).'
+    },
+    {
+      title: 'Đề 8: Hỏi thông tin kỳ nghỉ tuần trăng mật tại resort',
+      type: 'Request Letter',
+      outlineId: 'email-thong-dung',
+      text: 'You are going to have a honeymoon trip next month in a resort. You want to ask the event organizer for information about the trip. Write an email to the event organizer asking about: where your honeymoon trip will be; how much it costs; what interesting activities to do (at least 120 words).'
+    },
+    {
+      title: 'Đề 9: Ứng tuyển vị trí Trưởng phòng Kinh doanh (Sales Manager)',
+      type: 'Application Letter',
+      outlineId: 'email-thong-dung',
+      text: 'You have seen an advertisement in this week\'s magazine that invites suitable candidates to apply for the sales manager position in a company. Write an email to the manager of the company: introduce yourself; mention your educational background and relevant experience for the post; explain why you are interested in the post (at least 120 words).'
+    },
+    {
+      title: 'Đề 10: Ứng tuyển việc làm cuối tuần tại khách sạn',
+      type: 'Application Letter',
+      outlineId: 'email-thong-dung',
+      text: 'You have seen an advertisement for a \'weekend work\' in a hotel in the town where you are staying. You have worked in a hotel before and think that the job would be suitable for you. Write a letter to the hotel manager: introduce yourself; explain why you think you would be suitable for the job; ask what work you would be expected to do (at least 120 words).'
+    },
+    {
+      title: 'Đề 11: Phàn nàn về món hàng đặt online bị hư hỏng',
+      type: 'Complaint Letter',
+      outlineId: 'email-feedback',
+      text: 'You recently ordered a small item online but when it arrived, it was damaged. Write a letter to the company that sold you the item. In your letter: give details about the order you made; explain what was wrong with the item; tell the company what you want them to do about it (at least 120 words).'
+    },
+    {
+      title: 'Đề 12: Phàn nàn về chất lượng xe buýt công cộng hàng ngày',
+      type: 'Complaint Letter',
+      outlineId: 'email-feedback',
+      text: 'There have been some problems with the public transport you use to commute every day. Write a letter to the manager of the public transport company: describe the problems; explain how these problems are affecting you and others; suggest some changes which could be made (at least 120 words).'
+    },
+    {
+      title: 'Đề 13: Xin lỗi sếp vì đi làm muộn trong 6 ngày qua',
+      type: 'Apology Letter',
+      outlineId: 'email-thong-dung',
+      text: 'For the past six days, you were late for work because of some unavoidable issues at home. Write a letter to your manager: explain why you were late; apologise for going to work late; assure your manager that you will be on time from now on (at least 120 words).'
+    },
+    {
+      title: 'Đề 14: Xin lỗi bạn vì lỡ hẹn tiệc sinh nhật',
+      type: 'Apology Letter',
+      outlineId: 'email-thong-dung',
+      text: 'One of your friends organized a birthday celebration, but you missed it and forgot to tell your friend that you couldn\'t attend. Write a letter to your friend: apologize for missing the birthday celebration; explain why you missed it and didn\'t tell your friend; say what you would like to do to show that you are sorry (at least 120 words).'
+    }
+  ],
+  task2: [
+    {
+      title: 'Đề 1: Sinh viên làm thêm khi đang học đại học',
+      type: 'Advantage / Disadvantage',
+      outlineId: 'essay-1-2-yeu-cau',
+      text: 'Some people say that doing a part time job during university helps students earn some money to support their lives and gain practical experience. Others believe that working part time distracts students from their studies. Discuss the advantages and disadvantages of working part time during university (at least 250 words).'
+    },
+    {
+      title: 'Đề 2: Xu hướng làm việc tại nhà (Teleworking)',
+      type: 'Advantage / Disadvantage',
+      outlineId: 'essay-1-2-yeu-cau',
+      text: 'In the past, most people used to travel to their place of work. With increased use of computers, the internet and smartphones, more and more people start to work from home. What are the advantages and disadvantages of this development? (at least 250 words).'
+    },
+    {
+      title: 'Đề 3: Cấm trẻ em sử dụng thiết bị công nghệ',
+      type: 'Opinion Essay',
+      outlineId: 'essay-2-1-quan-diem',
+      text: 'Some people believe that technology badly affects children so kids should be banned from using technology. To what extent do you agree or disagree? (at least 250 words).'
+    },
+    {
+      title: 'Đề 4: Trẻ em xem TV và chơi trò chơi điện tử quá nhiều',
+      type: 'Opinion Essay',
+      outlineId: 'essay-2-1-quan-diem',
+      text: 'Nowadays children watch a lot of TV and play video games. However, some people think that these activities badly affect children\'s health and study. To what extent do you agree or disagree? (at least 250 words).'
+    },
+    {
+      title: 'Đề 5: Bùng nổ dân số – Hệ quả và Giải pháp',
+      type: 'Problem – Solution',
+      outlineId: 'essay-1-2-yeu-cau',
+      text: 'The world is experiencing a dramatic increase in population, which is causing problems not only for poor, undeveloped countries, but also for industrialized and developed nations. Describe some of the problems that overpopulation causes, and suggest several possible solutions (at least 250 words).'
+    },
+    {
+      title: 'Đề 6: Bùng nổ dân số – Nguyên nhân và Giải pháp',
+      type: 'Cause – Solution',
+      outlineId: 'essay-1-2-yeu-cau',
+      text: 'Overpopulation has led to numerous problems. What are the causes of overpopulation? Suggest ways to tackle these problems (at least 250 words).'
+    },
+    {
+      title: 'Đề 7: Vấn đề giao thông đô thị và Giải pháp',
+      type: 'Problem – Solution',
+      outlineId: 'essay-1-2-yeu-cau',
+      text: 'Many cities suffer from traffic-related problems. What problems does traffic cause in cities and what are the possible solutions? (at least 250 words).'
+    },
+    {
+      title: 'Đề 8: Nóng lên toàn cầu – Nguyên nhân và Hậu quả',
+      type: 'Cause – Effect',
+      outlineId: 'essay-1-2-yeu-cau',
+      text: 'Global warming is one of the biggest threats to our environment. What are the causes and effects of global warming? (at least 250 words).'
+    },
+    {
+      title: 'Đề 9: Nóng lên toàn cầu – Nguyên nhân và Giải pháp',
+      type: 'Cause – Solution',
+      outlineId: 'essay-1-2-yeu-cau',
+      text: 'Global warming is one of the biggest threats to our environment. What causes global warming? What solutions are there to this problem? (at least 250 words).'
+    },
+    {
+      title: 'Đề 10: Nạn phá rừng – Nguyên nhân và Hậu quả',
+      type: 'Cause – Effect',
+      outlineId: 'essay-1-2-yeu-cau',
+      text: 'Forests produce fresh oxygen and participate in regulating climate. But every year tree cover of our planet is lessening due to deforestation. What are the causes and effects of deforestation? (at least 250 words).'
+    }
+  ]
+};
+
+const CATEGORIES = ['Tất cả', 'Email', 'Essay', 'Benefits', 'Drawbacks', 'Causes', 'Solutions', 'Câu Tà Đạo'];
+
+// ==================== STATE ====================
+let templates = [];
+let masteredIds = new Set();
+let currentIndex = 0;
+let activeTab = 'drill';
+let drillCat = 'Tất cả';
+let libCat = 'Tất cả';
+let hintVisible = false;
+
+// Drill Timer
+let timerInterval = null;
+let timeRemaining = 0;
+let timerStarted = false;
+
+// Exam Simulator State
+let examTask = 'task1';
+let examPromptIdx = 0;
+let examTimerInterval = null;
+let examTimeRemaining = 20 * 60;
+let examTimerRunning = false;
+
+// Modal Callback
+let modalConfirmCallback = null;
+
+// ==================== HELPERS ====================
+function normalizeString(word) {
+  return word.replace(/[^\w\u00C0-\u1EF9]/gi, '').toLowerCase();
+}
+
+function getWordCount(text) {
+  const noBrackets = text.replace(/\[.*?\]/g, '');
+  return noBrackets.split(/[\s\n]+/).filter(w => normalizeString(w) !== '').length;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlightPlaceholders(text) {
+  return escapeHtml(text).replace(/(\[.*?\])/g, '<span class="ph-tag">$1</span>');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ==================== INIT & STORAGE ====================
+function init() {
+  // Load templates
+  try {
+    const savedVer = parseInt(localStorage.getItem('vstep-data-version') || '0', 10);
+    const saved = localStorage.getItem('vstep-templates');
+    if (saved && savedVer >= DATA_VERSION) {
+      templates = JSON.parse(saved);
+    } else {
+      templates = JSON.parse(JSON.stringify(defaultTemplates));
+      localStorage.setItem('vstep-templates', JSON.stringify(templates));
+      localStorage.setItem('vstep-data-version', String(DATA_VERSION));
+    }
+  } catch (e) {
+    templates = JSON.parse(JSON.stringify(defaultTemplates));
+  }
+
+  // Load mastered IDs
+  try {
+    const m = JSON.parse(localStorage.getItem('vstep-mastered') || '[]');
+    masteredIds = new Set(m);
+  } catch (e) {
+    masteredIds = new Set();
+  }
+
+  // Sync Wiky User (MSSV) from Home Wiky Space
+  try {
+    const u = JSON.parse(localStorage.getItem('wiky-user') || 'null');
+    if (u && u.mssv) {
+      document.getElementById('wiky-user-name').textContent = u.mssv;
+    }
+  } catch (e) {}
+
+  // Theme Toggle
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('wiky-theme', next); } catch (e) {}
+    showToast(next === 'light' ? 'Đã chuyển sang giao diện sáng' : 'Đã chuyển sang giao diện tối');
+  });
+
+  // Spotlight effect
+  document.querySelectorAll('.glass-spotlight').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  renderDrillCats();
+  renderDrillSidebar();
+  loadPracticeTemplate();
+  renderLibCats();
+  renderLibrary();
+  initExam();
+  renderConfigList();
+}
+
+// ==================== TAB NAVIGATION ====================
+function switchTab(tab) {
+  activeTab = tab;
+  const tabs = ['drill', 'library', 'exam', 'config'];
+  tabs.forEach(t => {
+    const navBtn = document.getElementById('nav-' + t);
+    const sec = document.getElementById('sec-' + t);
+    const isCurrent = t === tab;
+    navBtn.classList.toggle('active', isCurrent);
+    if (isCurrent) {
+      sec.classList.remove('hidden');
+      sec.classList.add(t === 'drill' || t === 'exam' ? 'grid' : 'flex');
+    } else {
+      sec.classList.add('hidden');
+      sec.classList.remove('grid', 'flex');
+    }
+  });
+
+  const timerPill = document.getElementById('timer-pill');
+  if (tab === 'drill') {
+    timerPill.classList.remove('hidden');
+  } else {
+    timerPill.classList.add('hidden');
+    stopTimer();
+  }
+
+  if (tab === 'config') renderConfigList();
+  if (tab === 'library') renderLibrary();
+}
+
+// ==================== TAB 1: DRILL SIDEBAR & PRACTICE ====================
+function renderDrillCats() {
+  const container = document.getElementById('drill-cats');
+  container.innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-chip ${drillCat === c ? 'active' : ''}" onclick="setDrillCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setDrillCat(cat) {
+  drillCat = cat;
+  renderDrillCats();
+  renderDrillSidebar();
+}
+
+function renderDrillSidebar() {
+  const q = (document.getElementById('drill-search').value || '').toLowerCase();
+  const list = document.getElementById('drill-list');
+
+  const filtered = templates
+    .map((t, idx) => ({ t, idx }))
+    .filter(({ t }) => (drillCat === 'Tất cả' || t.cat === drillCat))
+    .filter(({ t }) => (t.title + ' ' + t.content).toLowerCase().includes(q));
+
+  document.getElementById('drill-progress-summary').textContent =
+    `${masteredIds.size} / ${templates.length} bài đã thuộc chuẩn`;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<p class="text-xs text-[var(--mut)] py-6 text-center">Không tìm thấy bài phù hợp.</p>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(({ t, idx }) => {
+    const isActive = idx === currentIndex;
+    const isMastered = masteredIds.has(t.id);
+    return `
+      <button onclick="selectTemplate(${idx})" class="w-full text-left px-3 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+        isActive
+          ? 'bg-[var(--pri)] text-[var(--on)] border-transparent font-medium shadow-md'
+          : 'border-transparent hover:bg-[rgba(var(--w),.06)] text-[var(--soft)]'
+      }">
+        <div class="min-w-0">
+          <div class="text-xs font-medium truncate">${escapeHtml(t.title)}</div>
+          <div class="text-[10px] opacity-70 truncate">${escapeHtml(t.cat || 'Khác')} • ${t.duration || 3} phút</div>
+        </div>
+        ${isMastered ? `<span class="w-2 h-2 rounded-full flex-none ${isActive ? 'bg-[var(--on)]' : 'bg-[var(--green)]'}" title="Đã thuộc chuẩn"></span>` : ''}
+      </button>
+    `;
+  }).join('');
+}
+
+function selectTemplate(idx) {
+  currentIndex = idx;
+  loadPracticeTemplate();
+  renderDrillSidebar();
+}
+
+function pickRandomTemplate() {
+  if (templates.length === 0) return;
+  let nextIdx = Math.floor(Math.random() * templates.length);
+  if (templates.length > 1 && nextIdx === currentIndex) {
+    nextIdx = (currentIndex + 1) % templates.length;
+  }
+  selectTemplate(nextIdx);
+}
+
+function loadPracticeTemplate() {
+  if (templates.length === 0) {
+    document.getElementById('template-title').textContent = 'Chưa có dữ liệu';
+    document.getElementById('user-input').disabled = true;
+    return;
+  }
+  const tpl = templates[currentIndex];
+  document.getElementById('user-input').disabled = false;
+  document.getElementById('template-title').textContent = tpl.title;
+  document.getElementById('drill-cat-badge').textContent = tpl.cat || 'Tổng hợp';
+
+  const masteredBadge = document.getElementById('drill-mastered-badge');
+  masteredBadge.classList.toggle('hidden', !masteredIds.has(tpl.id));
+
+  // Hint reset
+  hintVisible = false;
+  document.getElementById('hint-box').classList.add('hidden');
+  document.getElementById('hint-box').innerHTML = highlightPlaceholders(tpl.content);
+  document.getElementById('hint-btn-text').textContent = 'Xem Gợi Ý';
+
+  // Timer reset
+  resetTimer();
+
+  // Word count target
+  const targetWords = getWordCount(tpl.content);
+  const badge = document.getElementById('drill-word-badge');
+  badge.dataset.target = targetWords;
+
+  document.getElementById('user-input').value = '';
+  updateWordCount();
+
+  document.getElementById('practice-input-mode').classList.remove('hidden');
+  document.getElementById('practice-input-mode').classList.add('flex');
+  document.getElementById('practice-result-mode').classList.add('hidden');
+  document.getElementById('practice-result-mode').classList.remove('flex');
+}
+
+function toggleHint() {
+  hintVisible = !hintVisible;
+  document.getElementById('hint-box').classList.toggle('hidden', !hintVisible);
+  document.getElementById('hint-btn-text').textContent = hintVisible ? 'Ẩn Gợi Ý' : 'Xem Gợi Ý';
+}
+
+function updateWordCount() {
+  const val = document.getElementById('user-input').value;
+  const words = getWordCount(val);
+  const badge = document.getElementById('drill-word-badge');
+  const target = badge.dataset.target || 0;
+  badge.textContent = `${words} / ${target} từ`;
+
+  if (!timerStarted && val.trim().length > 0) {
+    startTimer();
+  }
+
+  const btnCheck = document.getElementById('btn-check');
+  btnCheck.disabled = val.trim().length === 0;
+}
+
+// ==================== TIMER LOGIC ====================
+function formatTime(sec) {
+  const m = Math.floor(sec / 60).toString().padStart(2, '0');
+  const s = (sec % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function startTimer() {
+  if (timerStarted) return;
+  timerStarted = true;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    updateTimerUI();
+    if (timeRemaining <= 0) {
+      stopTimer();
+      document.getElementById('user-input').disabled = true;
+      showModal('Hết giờ!', 'Đã hết thời gian quy định cho bài này. Hệ thống sẽ chấm điểm phần bạn đã viết.', 'info', handleCheck);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerStarted = false;
+}
+
+function resetTimer() {
+  stopTimer();
+  const tpl = templates[currentIndex];
+  timeRemaining = tpl ? (tpl.duration || 3) * 60 : 0;
+  updateTimerUI(true);
+}
+
+function updateTimerUI(isReset = false) {
+  document.getElementById('timer-text').textContent = formatTime(Math.max(0, timeRemaining));
+  const pill = document.getElementById('timer-pill');
+  if (isReset) {
+    pill.classList.remove('timer-urgent');
+  } else if (timeRemaining <= 60 && timeRemaining > 0) {
+    pill.classList.add('timer-urgent');
+  }
+}
+
+// ==================== DIFF CHECKER ====================
+function tokenize(text) {
+  const regex = /(\[.*?\]|[\s\n]+)/;
+  return text.split(regex).filter(Boolean).map(part => {
+    if (/^\[.*?\]$/.test(part)) return { text: part, type: 'placeholder' };
+    if (/^[\s\n]+$/.test(part)) return { text: part, type: 'space' };
+    return { text: part, type: 'word' };
+  });
+}
+
+function computeDiffAdvanced(expected, actual) {
+  const expTokens = tokenize(expected);
+  const expWords = [];
+
+  expTokens.forEach(t => {
+    if (t.type === 'word') {
+      t.norm = normalizeString(t.text);
+      if (t.norm === '') {
+        t.type = 'punctuation';
+      } else {
+        t.matched = false;
+        expWords.push(t);
+      }
+    }
+  });
+
+  const actTokens = tokenize(actual);
+  const actWords = [];
+  actTokens.forEach(t => {
+    if (t.type === 'word' || t.type === 'placeholder') {
+      const norm = normalizeString(t.text);
+      if (norm !== '') actWords.push(norm);
+    }
+  });
+
+  const m = expWords.length;
+  const n = actWords.length;
+  const dp = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (expWords[i - 1].norm === actWords[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+
+  let i = m, j = n;
+  while (i > 0 && j > 0) {
+    if (expWords[i - 1].norm === actWords[j - 1]) {
+      expWords[i - 1].matched = true;
+      i--; j--;
+    } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+      i--;
+    } else {
+      j--;
+    }
+  }
+
+  const total = expWords.length;
+  const errors = expWords.filter(t => !t.matched).length;
+  const accuracy = total > 0 ? Math.round(((total - errors) / total) * 100) : 100;
+  return { elements: expTokens, errorCount: errors, totalWords: total, accuracy };
+}
+
+function handleCheck() {
+  stopTimer();
+  const tpl = templates[currentIndex];
+  const userInput = document.getElementById('user-input').value;
+  const result = computeDiffAdvanced(tpl.content, userInput);
+
+  if (result.errorCount === 0) {
+    masteredIds.add(tpl.id);
+    try { localStorage.setItem('vstep-mastered', JSON.stringify([...masteredIds])); } catch (e) {}
+    document.getElementById('drill-mastered-badge').classList.remove('hidden');
+    renderDrillSidebar();
+  }
+
+  renderDiffResult(result);
+  document.getElementById('practice-input-mode').classList.add('hidden');
+  document.getElementById('practice-input-mode').classList.remove('flex');
+  document.getElementById('practice-result-mode').classList.remove('hidden');
+  document.getElementById('practice-result-mode').classList.add('flex');
+}
+
+function renderDiffResult(result) {
+  const banner = document.getElementById('result-banner');
+  const diffEl = document.getElementById('diff-content');
+
+  if (result.errorCount === 0) {
+    banner.className = 'rounded-2xl p-4 sm:p-5 border border-[rgba(48,209,88,.4)] bg-[rgba(48,209,88,.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+    banner.innerHTML = `
+      <div>
+        <h3 class="text-base sm:text-lg font-semibold text-[var(--green)]">Xuất sắc! Chính xác 100%</h3>
+        <p class="text-xs sm:text-sm text-[var(--soft)] mt-0.5">Bạn đã gõ đúng toàn bộ ${result.totalWords} từ khóa chính của mẫu này.</p>
+      </div>
+      <div class="text-2xl font-bold tabular-nums text-[var(--green)]">100%</div>
+    `;
+  } else {
+    banner.className = 'rounded-2xl p-4 sm:p-5 border border-[rgba(255,69,58,.35)] bg-[rgba(255,69,58,.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+    banner.innerHTML = `
+      <div>
+        <h3 class="text-base sm:text-lg font-semibold text-[var(--red)]">Thiếu hoặc sai ${result.errorCount} / ${result.totalWords} từ</h3>
+        <p class="text-xs sm:text-sm text-[var(--soft)] mt-0.5">Các từ được gạch chân màu đỏ bên dưới là phần bạn gõ sai hoặc bỏ sót.</p>
+      </div>
+      <div class="text-2xl font-bold tabular-nums text-[var(--fg)]">${result.accuracy}%</div>
+    `;
+  }
+
+  let htmlStr = '';
+  result.elements.forEach(el => {
+    const text = escapeHtml(el.text);
+    if (el.type === 'space') {
+      htmlStr += text;
+    } else if (el.type === 'punctuation') {
+      htmlStr += `<span>${text}</span>`;
+    } else if (el.type === 'placeholder') {
+      htmlStr += `<span class="ph-tag">${text}</span>`;
+    } else if (el.type === 'word') {
+      htmlStr += el.matched
+        ? `<span>${text}</span>`
+        : `<span class="diff-miss" title="Từ bị thiếu hoặc sai">${text}</span>`;
+    }
+  });
+  diffEl.innerHTML = htmlStr;
+}
+
+function handleRetry() {
+  resetTimer();
+  document.getElementById('user-input').disabled = false;
+  document.getElementById('practice-input-mode').classList.remove('hidden');
+  document.getElementById('practice-input-mode').classList.add('flex');
+  document.getElementById('practice-result-mode').classList.add('hidden');
+  document.getElementById('practice-result-mode').classList.remove('flex');
+  document.getElementById('user-input').focus();
+}
+
+function handleNext() {
+  currentIndex = (currentIndex + 1) % templates.length;
+  loadPracticeTemplate();
+  renderDrillSidebar();
+}
+
+// ==================== TAB 2: KHO MẪU & Ý CHÍNH ====================
+function renderLibCats() {
+  document.getElementById('lib-cats').innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-chip ${libCat === c ? 'active' : ''}" onclick="setLibCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setLibCat(cat) {
+  libCat = cat;
+  renderLibCats();
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const q = (document.getElementById('lib-search').value || '').toLowerCase();
+  const grid = document.getElementById('lib-grid');
+
+  const items = templates
+    .map((t, idx) => ({ t, idx }))
+    .filter(({ t }) => libCat === 'Tất cả' || t.cat === libCat)
+    .filter(({ t }) => (t.title + ' ' + t.content).toLowerCase().includes(q));
+
+  if (items.length === 0) {
+    grid.innerHTML = `<div class="col-span-full text-center py-12 text-[var(--mut)] text-sm">Không có nội dung phù hợp với từ khóa.</div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(({ t, idx }) => `
+    <div class="glass glass-hover rounded-3xl p-5 flex flex-col justify-between gap-4">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[rgba(var(--w),.08)] text-[var(--soft)] border border-[var(--line)]">${escapeHtml(t.cat || 'Khác')}</span>
+          <span class="text-[11px] text-[var(--mut)]">${getWordCount(t.content)} từ</span>
+        </div>
+        <h3 class="font-semibold text-base mb-2">${escapeHtml(t.title)}</h3>
+        <div class="text-xs sm:text-sm text-[var(--soft)] leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto custom-scrollbar pr-1">${highlightPlaceholders(t.content)}</div>
+      </div>
+      <div class="flex items-center gap-2 pt-3 border-t border-[var(--line)]">
+        <button onclick="copyTextByIndex(${idx})" class="w-btn-ghost flex-1 py-2 text-xs">Sao chép</button>
+        <button onclick="practiceFromLib(${idx})" class="w-btn flex-1 py-2 text-xs">Luyện gõ bài này</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyTextByIndex(idx) {
+  copyString(templates[idx].content, `Đã sao chép "${templates[idx].title}"`);
+}
+
+function practiceFromLib(idx) {
+  currentIndex = idx;
+  switchTab('drill');
+  loadPracticeTemplate();
+  renderDrillSidebar();
+}
+
+// ==================== TAB 3: THỰC HÀNH ĐỀ THI ====================
+function initExam() {
+  renderExamPrompt();
+  renderExamBank();
+  loadExamDraft();
+}
+
+function switchExamTask(task) {
+  examTask = task;
+  examPromptIdx = 0;
+  document.getElementById('exam-task1-btn').classList.toggle('active', task === 'task1');
+  document.getElementById('exam-task2-btn').classList.toggle('active', task === 'task2');
+
+  const isT1 = task === 'task1';
+  document.getElementById('exam-editor-title').textContent = isT1
+    ? 'Bài Làm Task 1 (Email / Letter)'
+    : 'Bài Làm Task 2 (Essay)';
+  document.getElementById('exam-target-desc').textContent = isT1
+    ? 'Yêu cầu tối thiểu: 120 từ • Thời gian chuẩn: 20 phút'
+    : 'Yêu cầu tối thiểu: 250 từ • Thời gian chuẩn: 40 phút';
+
+  resetExamTimer();
+  renderExamPrompt();
+  renderExamBank();
+  loadExamDraft();
+}
+
+function renderExamPrompt() {
+  const list = SAMPLE_PROMPTS[examTask];
+  const item = list[examPromptIdx % list.length];
+  document.getElementById('exam-prompt-type').textContent = `Đề mẫu • ${item.type}`;
+  document.getElementById('exam-prompt-title').textContent = item.title;
+  document.getElementById('exam-prompt-text').textContent = item.text;
+}
+
+function selectExamPrompt(idx) {
+  examPromptIdx = idx;
+  renderExamPrompt();
+  renderExamBank();
+}
+
+function nextSamplePrompt() {
+  const list = SAMPLE_PROMPTS[examTask];
+  if (list.length <= 1) return;
+  let nextIdx = Math.floor(Math.random() * list.length);
+  if (nextIdx === examPromptIdx) nextIdx = (examPromptIdx + 1) % list.length;
+  selectExamPrompt(nextIdx);
+}
+
+function insertExamOutline() {
+  const list = SAMPLE_PROMPTS[examTask];
+  const item = list[examPromptIdx % list.length];
+  const tpl = templates.find(t => t.id === item.outlineId) || templates.find(t => t.cat === (examTask === 'task1' ? 'Email' : 'Essay'));
+  if (!tpl) return;
+  const ta = document.getElementById('exam-textarea');
+  if (ta.value.trim() === '') {
+    ta.value = tpl.content;
+  } else {
+    insertAtCursor(ta, '\n\n' + tpl.content);
+  }
+  onExamInput();
+  showToast(`Đã chèn khung "${tpl.title}"`);
+}
+
+function renderExamBank() {
+  const q = (document.getElementById('exam-prompt-search').value || '').toLowerCase();
+  const list = SAMPLE_PROMPTS[examTask]
+    .map((p, idx) => ({ p, idx }))
+    .filter(({ p }) => (p.title + ' ' + p.type + ' ' + p.text).toLowerCase().includes(q));
+
+  document.getElementById('exam-bank-count').textContent = `${list.length} / ${SAMPLE_PROMPTS[examTask].length} đề`;
+  const el = document.getElementById('exam-prompt-list');
+  if (list.length === 0) {
+    el.innerHTML = `<p class="text-xs text-[var(--mut)] py-4 text-center">Không tìm thấy đề phù hợp.</p>`;
+    return;
+  }
+
+  el.innerHTML = list.map(({ p, idx }) => {
+    const isActive = idx === examPromptIdx;
+    return `
+      <button onclick="selectExamPrompt(${idx})" class="text-left p-3 rounded-xl border transition-all ${
+        isActive
+          ? 'bg-[var(--pri)] text-[var(--on)] border-transparent shadow-md'
+          : 'border-[var(--line)] bg-[rgba(var(--w),.03)] hover:bg-[rgba(var(--w),.08)] text-[var(--fg)]'
+      }">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-semibold truncate">${escapeHtml(p.title)}</span>
+          <span class="text-[10px] opacity-75 flex-none">${escapeHtml(p.type)}</span>
+        </div>
+        <p class="text-xs opacity-75 line-clamp-2">${escapeHtml(p.text)}</p>
+      </button>
+    `;
+  }).join('');
+}
+
+function insertAtCursor(ta, text) {
+  const start = ta.selectionStart || 0;
+  const end = ta.selectionEnd || 0;
+  const val = ta.value;
+  ta.value = val.slice(0, start) + text + val.slice(end);
+  ta.selectionStart = ta.selectionEnd = start + text.length;
+  ta.focus();
+}
+
+function onExamInput() {
+  const ta = document.getElementById('exam-textarea');
+  const val = ta.value;
+  try { localStorage.setItem('vstep-exam-' + examTask, val); } catch (e) {}
+
+  const words = getWordCount(val);
+  const target = examTask === 'task1' ? 120 : 250;
+  const pct = Math.min(100, Math.round((words / target) * 100));
+
+  document.getElementById('exam-wc-label').textContent = `${words} từ`;
+  const statusEl = document.getElementById('exam-wc-status');
+  const barEl = document.getElementById('exam-wc-bar');
+  barEl.style.width = pct + '%';
+
+  if (words >= target) {
+    statusEl.textContent = `Đạt chuẩn VSTEP (≥ ${target} từ)`;
+    statusEl.className = 'text-[var(--green)] font-semibold';
+    barEl.style.background = 'var(--green)';
+  } else {
+    statusEl.textContent = `Còn thiếu ${target - words} từ để đạt mốc ${target}`;
+    statusEl.className = 'text-[var(--mut)]';
+    barEl.style.background = 'var(--blue)';
+  }
+}
+
+function loadExamDraft() {
+  try {
+    const saved = localStorage.getItem('vstep-exam-' + examTask) || '';
+    document.getElementById('exam-textarea').value = saved;
+  } catch (e) {}
+  onExamInput();
+}
+
+function clearExamDraft() {
+  showModal('Xóa bài viết?', 'Toàn bộ nội dung bài đang viết trong khung này sẽ bị xóa.', 'delete', () => {
+    document.getElementById('exam-textarea').value = '';
+    onExamInput();
+  });
+}
+
+function getActiveExamPromptText() {
+  const list = SAMPLE_PROMPTS[examTask];
+  const item = list[examPromptIdx % list.length];
+  return `${item.title} (${item.type})\n${item.text}`;
+}
+
+function copyExamDraft() {
+  const val = document.getElementById('exam-textarea').value;
+  if (!val.trim()) { showToast('Chưa có nội dung để sao chép'); return; }
+  const payload = `Đề bài: ${getActiveExamPromptText()}\n\nBài tôi viết:\n${val.trim()}`;
+  copyString(payload, 'Đã sao chép Đề bài & Bài viết');
+}
+
+function copyExamAIPrompt() {
+  const val = document.getElementById('exam-textarea').value;
+  if (!val.trim()) { showToast('Vui lòng viết bài trước khi sao chép Prompt chấm điểm'); return; }
+  const taskLabel = examTask === 'task1' ? 'Task 1 (Email / Letter - tối thiểu 120 từ)' : 'Task 2 (Essay - tối thiểu 250 từ)';
+  const aiPrompt = [
+    `Bạn là giám khảo chấm thi VSTEP Writing chính thức. Hãy chấm bài làm ${taskLabel} dưới đây theo đúng 4 tiêu chí của Bộ GD&ĐT:`,
+    '1. Task Fulfillment (Mức độ hoàn thành yêu cầu đề bài, đủ ý, đúng văn phong)',
+    '2. Organization (Bố cục, tính liên kết, từ nối)',
+    '3. Vocabulary (Vốn từ, collocations, tránh lặp từ)',
+    '4. Grammar (Độ chính xác và đa dạng cấu trúc câu)',
+    '',
+    'Yêu cầu phản hồi:',
+    '- Chấm điểm từng tiêu chí (0–10), điểm tổng và quy đổi trình độ (Chưa đạt / B1 / B2 / C1).',
+    '- Chỉ rõ từng lỗi ngữ pháp, chính tả, dùng từ kèm cách sửa cụ thể.',
+    '- Gợi ý cách nâng cấp câu/từ vựng để đạt band B2–C1.',
+    '- Viết lại 1 phiên bản mẫu hoàn chỉnh dựa trên ý tưởng của bài làm.',
+    '',
+    `Đề bài: ${getActiveExamPromptText()}`,
+    '',
+    `Bài tôi viết:\n${val.trim()}`
+  ].join('\n');
+  copyString(aiPrompt, 'Đã sao chép trọn bộ Prompt + Đề + Bài làm!');
+}
+
+function toggleExamTimer() {
+  const btn = document.getElementById('exam-timer-toggle');
+  if (examTimerRunning) {
+    clearInterval(examTimerInterval);
+    examTimerRunning = false;
+    btn.textContent = 'Tiếp tục';
+  } else {
+    examTimerRunning = true;
+    btn.textContent = 'Tạm dừng';
+    examTimerInterval = setInterval(() => {
+      examTimeRemaining--;
+      document.getElementById('exam-timer-display').textContent = formatTime(Math.max(0, examTimeRemaining));
+      if (examTimeRemaining <= 0) {
+        clearInterval(examTimerInterval);
+        examTimerRunning = false;
+        btn.textContent = 'Hết giờ';
+        showModal('Hết giờ làm bài!', 'Đã hết thời gian làm bài mô phỏng VSTEP.', 'info');
+      }
+    }, 1000);
+  }
+}
+
+function resetExamTimer() {
+  clearInterval(examTimerInterval);
+  examTimerRunning = false;
+  examTimeRemaining = examTask === 'task1' ? 20 * 60 : 40 * 60;
+  document.getElementById('exam-timer-display').textContent = formatTime(examTimeRemaining);
+  document.getElementById('exam-timer-toggle').textContent = 'Bắt đầu';
+}
+
+// ==================== TAB 4: CẤU HÌNH ====================
+function renderConfigList() {
+  const container = document.getElementById('config-list');
+  container.innerHTML = templates.map((t, index) => `
+    <div class="glass rounded-3xl p-5 flex flex-col gap-3">
+      <div class="flex items-start justify-between gap-2">
+        <input type="text" value="${escapeHtml(t.title)}" onchange="updateTpl(${index}, 'title', this.value)"
+          class="w-input flex-1 px-3 py-1.5 rounded-xl text-sm font-semibold" placeholder="Tên bài...">
+        <button onclick="handleDeleteTemplate(${index})" class="w-btn-ghost px-2.5 py-1.5 text-xs text-[var(--red)]" title="Xóa">
+          Xóa
+        </button>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <select onchange="updateTpl(${index}, 'cat', this.value)" class="w-input px-2.5 py-1.5 rounded-xl flex-1">
+          ${CATEGORIES.filter(c => c !== 'Tất cả').map(c => `<option value="${c}" ${t.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+        <label class="text-[var(--mut)]">Phút:</label>
+        <input type="number" min="1" max="120" value="${t.duration || 3}" onchange="updateTpl(${index}, 'duration', parseInt(this.value)||3)"
+          class="w-input w-16 text-center py-1.5 rounded-xl font-semibold">
+      </div>
+      <textarea oninput="updateTpl(${index}, 'content', this.value)"
+        class="w-input w-full h-36 p-3 rounded-xl text-xs leading-relaxed resize-none custom-scrollbar"
+        placeholder="Nội dung dàn ý...">${escapeHtml(t.content)}</textarea>
+    </div>
+  `).join('');
+}
+
+function updateTpl(idx, field, val) {
+  templates[idx][field] = val;
+}
+
+function handleAddNewTemplate() {
+  templates.unshift({
+    id: 'custom-' + Date.now(),
+    cat: 'Essay',
+    duration: 5,
+    title: 'Dàn ý mới',
+    content: ''
+  });
+  renderConfigList();
+  showToast('Đã thêm khung mới ở đầu danh sách');
+}
+
+function handleDeleteTemplate(idx) {
+  showModal('Xác nhận xóa', `Bạn có chắc muốn xóa "${templates[idx].title}" không?`, 'delete', () => {
+    templates.splice(idx, 1);
+    if (currentIndex >= templates.length) currentIndex = 0;
+    renderConfigList();
+  });
+}
+
+function handleSaveConfig() {
+  templates = templates.filter(t => t.title.trim() !== '' && t.content.trim() !== '');
+  try {
+    localStorage.setItem('vstep-templates', JSON.stringify(templates));
+    localStorage.setItem('vstep-data-version', String(DATA_VERSION));
+  } catch (e) {}
+  renderDrillSidebar();
+  renderLibrary();
+  loadPracticeTemplate();
+  showToast('Đã lưu cấu hình dàn ý');
+}
+
+function handleResetConfig() {
+  showModal('Khôi phục mặc định', 'Toàn bộ dàn ý sẽ được khôi phục về bộ dữ liệu chuẩn từ tài liệu Ôn Tập VSTEP.', 'confirm', () => {
+    templates = JSON.parse(JSON.stringify(defaultTemplates));
+    currentIndex = 0;
+    try {
+      localStorage.setItem('vstep-templates', JSON.stringify(templates));
+      localStorage.setItem('vstep-data-version', String(DATA_VERSION));
+    } catch (e) {}
+    renderConfigList();
+    renderDrillSidebar();
+    renderLibrary();
+      loadPracticeTemplate();
+    showToast('Đã khôi phục dữ liệu chuẩn');
+  });
+}
+
+// ==================== CLIPBOARD & MODAL ====================
+function copyString(text, toastMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+  } else {
+    fallbackCopy(text, toastMsg);
+  }
+}
+
+function fallbackCopy(text, toastMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(toastMsg); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function showModal(title, message, type = 'info', onConfirm = null) {
+  const modal = document.getElementById('custom-modal');
+  const content = document.getElementById('custom-modal-content');
+  const iconEl = document.getElementById('modal-icon');
+  const btnsEl = document.getElementById('modal-buttons');
+
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-message').textContent = message;
+  modalConfirmCallback = onConfirm;
+
+  if (type === 'info') {
+    iconEl.className = 'w-14 h-14 rounded-2xl flex items-center justify-center mb-4 bg-[rgba(10,132,255,.15)] text-[var(--blue)]';
+    iconEl.innerHTML = `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+  } else {
+    iconEl.className = 'w-14 h-14 rounded-2xl flex items-center justify-center mb-4 bg-[rgba(255,69,58,.15)] text-[var(--red)]';
+    iconEl.innerHTML = `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+  }
+
+  btnsEl.innerHTML = '';
+  if (type === 'info') {
+    const ok = document.createElement('button');
+    ok.className = 'w-btn w-full py-2.5 text-sm';
+    ok.textContent = 'Đã hiểu';
+    ok.onclick = () => closeModal(true);
+    btnsEl.appendChild(ok);
+  } else {
+    const cancel = document.createElement('button');
+    cancel.className = 'w-btn-ghost flex-1 py-2.5 text-sm';
+    cancel.textContent = 'Hủy';
+    cancel.onclick = () => closeModal(false);
+
+    const confirm = document.createElement('button');
+    confirm.className = 'w-btn flex-1 py-2.5 text-sm';
+    confirm.textContent = type === 'delete' ? 'Xóa' : 'Xác nhận';
+    confirm.onclick = () => closeModal(true);
+
+    btnsEl.appendChild(cancel);
+    btnsEl.appendChild(confirm);
+  }
+
+  modal.classList.remove('opacity-0', 'pointer-events-none');
+  content.classList.remove('scale-95');
+  content.classList.add('scale-100');
+}
+
+function closeModal(isConfirm) {
+  const modal = document.getElementById('custom-modal');
+  const content = document.getElementById('custom-modal-content');
+  modal.classList.add('opacity-0', 'pointer-events-none');
+  content.classList.add('scale-95');
+  content.classList.remove('scale-100');
+
+  if (isConfirm && modalConfirmCallback) {
+    const cb = modalConfirmCallback;
+    modalConfirmCallback = null;
+    setTimeout(cb, 200);
+  } else {
+    modalConfirmCallback = null;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
