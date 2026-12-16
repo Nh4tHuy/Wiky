@@ -760,7 +760,7 @@
   const HARDCODED_INTEGRATIONS = {
     TG_BOT_TOKEN: "9135630120:AAFKDcOmywv8qizNhUT8ZIgm8qWrIOkv-eI",    // Ví dụ: "7123456789:AAH..."
     TG_CHAT_ID: "-1005967911442",      // Ví dụ: "123456789" hoặc "-100..."
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwtw47OHn2iufDXP2KqK7-j-SEqyeny8KqxLt8fH54BNs6xlki4WHjKKzBtHHLGI3bP/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzh0u_pzEMBNWm2D5d4IbX4xUAy7eupVZTDuQvQ-jvgsIzpnxSuvbFc31bncUV8NyCC/exec"
   };
 
   const STORE_KEY = 'aurevo_ict_finance_v8';
@@ -787,17 +787,17 @@
     config: {
       geminiKeys: [''],
       geminiRouter: 'AUTO',
-      balance: 10000,
+      balance: 50,
       riskPct: 0.5,
-      maxDaily: 10,
-      minScore: 70,
+      maxDaily: 5,
+      minScore: 40,
       htfConfirm: true,
       newsFilter: true,
       kzOnly: false,
       noStack: true,
       scanMode: 'ICT_KILLZONE',
       asTimeframe: '15m',
-      minRR: 2.0,
+      minRR: 1.0,
       newsBufferMin: 30,
       appsScriptUrl: HARDCODED_INTEGRATIONS.APPS_SCRIPT_URL,
       tgBotToken: HARDCODED_INTEGRATIONS.TG_BOT_TOKEN,
