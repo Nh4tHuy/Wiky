@@ -680,8 +680,8 @@
                 <input id="cfg-max-daily" type="number" value="10" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
               </div>
               <div>
-                <label class="text-[10px] font-semibold text-slate-500">Điểm ICT tối thiểu (&gt;70)</label>
-                <input id="cfg-min-score" type="number" min="70" max="99" value="70" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+                <label class="text-[10px] font-semibold text-slate-500">Điểm ICT tối thiểu (&gt;40)</label>
+                <input id="cfg-min-score" type="number" min="40" max="99" value="40" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
               </div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-[11px]">
@@ -1117,7 +1117,7 @@
 
     const htfAligned = s => !state.config.htfConfirm || (s === 'LONG' ? (mtf['4h'] === 'TĂNG' && mtf['1h'] === 'TĂNG') : (mtf['4h'] === 'GIẢM' && mtf['1h'] === 'GIẢM'));
     const newsGuard = getNewsGuardStatus();
-    const minScoreThreshold = Math.max(70, Number(state.config.minScore) || 70);
+    const minScoreThreshold = Math.max(40, Number(state.config.minScore) || 40);
 
     let side = 'WAIT', candidateSide = 'WAIT', entry = last.close, sl = last.close, tp1 = last.close, tp2 = last.close, rr = 0, score = 0;
     let checks = { htf: false, sweep: false, mss: false, fvg: false, pd: false, rr: false, news: !newsGuard.blocked };
@@ -1216,7 +1216,7 @@
       rightPriceScale: { scaleMargins: { top: 0.12, bottom: 0.12 } }
     });
     rsiSeries = rsiChart.addLineSeries({ color: '#6366F1', lineWidth: 1.5, priceLineVisible: false });
-    rsiSeries.createPriceLine({ price: 70, color: 'rgba(239,68,68,0.45)', lineWidth: 1, lineStyle: 2 });
+    rsiSeries.createPriceLine({ price: 40, color: 'rgba(239,68,68,0.45)', lineWidth: 1, lineStyle: 2 });
     rsiSeries.createPriceLine({ price: 30, color: 'rgba(16,185,129,0.45)', lineWidth: 1, lineStyle: 2 });
 
     chart.subscribeCrosshairMove(p => {
@@ -1583,7 +1583,7 @@
       settings: {
         timeframe: state.config.asTimeframe || '15m',
         scanMode: state.config.scanMode || 'ICT_KILLZONE',
-        minScore: Math.max(70, Number(state.config.minScore) || 70),
+        minScore: Math.max(40, Number(state.config.minScore) || 40),
         minRR: Number(state.config.minRR) || 2.0,
         newsBufferMin: Number(state.config.newsBufferMin) || 30,
         htfConfirm: !!state.config.htfConfirm,
@@ -1668,7 +1668,7 @@
         if (state.lastSentTs[key] === ict.candleTs) continue;
         state.lastSentTs[key] = ict.candleTs;
 
-        if (!ict.qualified || ict.side === 'WAIT' || ict.score <= Math.max(70, Number(state.config.minScore) || 70)) {
+        if (!ict.qualified || ict.side === 'WAIT' || ict.score <= Math.max(40, Number(state.config.minScore) || 40)) {
           state.gate0Skips += 1; state.tokensSaved += 350; continue;
         }
         if (state.config.noStack && state.signals.some(s => s.symbol === sym && (s.status === 'OPEN' || s.status === 'WAITING'))) continue;
@@ -2206,7 +2206,7 @@
         if (j.settings) {
           if (j.settings.scanMode) state.config.scanMode = j.settings.scanMode;
           if (j.settings.timeframe) state.config.asTimeframe = j.settings.timeframe;
-          if (j.settings.minScore) state.config.minScore = Math.max(70, Number(j.settings.minScore));
+          if (j.settings.minScore) state.config.minScore = Math.max(40, Number(j.settings.minScore));
           if (j.settings.minRR) state.config.minRR = Number(j.settings.minRR);
           if (j.settings.newsBufferMin) state.config.newsBufferMin = Number(j.settings.newsBufferMin);
         }
@@ -2261,7 +2261,7 @@
       state.config.balance = +document.getElementById('cfg-balance').value || 10000;
       state.config.riskPct = +document.getElementById('cfg-risk-pct').value || 0.5;
       state.config.maxDaily = +document.getElementById('cfg-max-daily').value || 10;
-      state.config.minScore = Math.max(70, +document.getElementById('cfg-min-score').value || 70);
+      state.config.minScore = Math.max(40, +document.getElementById('cfg-min-score').value || 40);
       state.config.htfConfirm = document.getElementById('cfg-htf-confirm').checked;
       state.config.newsFilter = document.getElementById('cfg-news-filter').checked;
       state.config.kzOnly = document.getElementById('cfg-kz-only').checked;
