@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WPhim — Xem Phim Thuyết Minh Mới Nhất</title>
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WPhim" />
+  <meta name="description" content="WPhim — Ứng dụng web PWA xem phim cá nhân ưu tiên thuyết minh & năm phát hành mới nhất." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0d14'/%3E%3Crect x='6' y='6' width='116' height='116' rx='22' fill='none' stroke='%23ffd875' stroke-width='5' stroke-opacity='0.6'/%3E%3Ctext x='64' y='82' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='62' fill='%23ffd875'%3EW%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0d14',
+            surface: '#0f111a',
+            card: '#191b24',
+            elevated: '#202331',
+            borderSubtle: '#282b3a',
+            gold: '#ffd875',
+            goldHover: '#ffde8a',
+            goldDeep: '#f0c24d',
+            hdGreen: '#248a4d',
+          },
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #0b0d14;
+      --bg-2: #191b24;
+      --bg-3: #202331;
+      --primary: #ffd875;
+    }
+
+    html {
+      background-color: var(--bg-color);
+      color: #f3f4f6;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0d14; }
+    ::-webkit-scrollbar-thumb { background: #282b3a; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ffd875; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .movie-card-frame {
+      position: relative;
+      background-color: #191b24;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .group:hover .movie-card-frame {
+      border-color: rgba(255, 216, 117, 0.7);
+      box-shadow: 0 0 24px rgba(255, 216, 117, 0.18);
+      transform: translateY(-2px);
+    }
+    .group:hover .movie-card-img { transform: scale(1.045); }
+    .tm-ring { border-color: rgba(255, 216, 117, 0.32); }
+
+    #cinema-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 8, 0.94);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    body.cinema-mode #cinema-overlay { opacity: 1; pointer-events: auto; }
+    body.cinema-mode #player-stage {
+      position: relative;
+      z-index: 50;
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 216, 117, 0.25);
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #191b24 25%, #232636 50%, #191b24 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .glass-nav {
+      background: rgba(11, 13, 20, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .hero-gradient-bottom {
+      background: linear-gradient(to top, #0b0d14 0%, rgba(11, 13, 20, 0.72) 34%, rgba(11, 13, 20, 0.14) 68%, transparent 100%);
+    }
+    .hero-gradient-left {
+      background: linear-gradient(to right, rgba(11, 13, 20, 0.94) 0%, rgba(11, 13, 20, 0.52) 46%, transparent 100%);
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: toastIn 0.22s ease-out forwards; }
+
+    .main-bottom-pad { padding-bottom: 5.75rem; }
+    @media (min-width: 768px) { .main-bottom-pad { padding-bottom: 3rem; } }
+  </style>
+</head>
+<body class="bg-obsidian text-gray-100 min-h-screen flex flex-col">
+
+  <!-- Cinema Mode Dim Overlay -->
+  <div id="cinema-overlay" onclick="toggleCinemaMode(false)"></div>
+
+  <!-- Top Navigation Bar -->
+  <header id="app-header" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 glass-nav border-b border-white/5">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand: WPhim -->
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2 shrink-0 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/50 flex items-center justify-center font-black text-lg text-gold group-hover:bg-gold group-hover:text-obsidian transition-colors shadow-[0_0_12px_rgba(255,216,117,0.18)]">
+          W
+        </div>
+        <div class="leading-none text-left hidden sm:block">
+          <div class="font-extrabold text-base tracking-tight text-white">W<span class="text-gold">Phim</span></div>
+          <div class="text-[10px] font-semibold uppercase tracking-widest text-gold/80">Thuyết minh • Mới</div>
+        </div>
+      </button>
+
+      <!-- Desktop Primary Nav -->
+      <nav class="hidden lg:flex items-center gap-0.5 text-sm font-medium">
+        <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-pill px-3 py-1.5 rounded-lg transition-colors">Trang chủ</button>
+        <button type="button" data-nav="thuyet-minh" onclick="openBrowseType('phim-thuyet-minh', 'Phim Thuyết Minh')" class="nav-pill px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold"></span> Thuyết Minh
+        </button>
+        <button type="button" data-nav="phim-bo" onclick="openBrowseType('phim-bo', 'Phim Bộ')" class="nav-pill px-3 py-1.5 rounded-lg transition-colors">Phim Bộ</button>
+        <button type="button" data-nav="phim-le" onclick="openBrowseType('phim-le', 'Phim Lẻ')" class="nav-pill px-3 py-1.5 rounded-lg transition-colors">Phim Lẻ</button>
+        <button type="button" data-nav="hoat-hinh" onclick="openBrowseType('hoat-hinh', 'Hoạt Hình')" class="nav-pill px-3 py-1.5 rounded-lg transition-colors">Hoạt Hình</button>
+        <button type="button" data-nav="tv-shows" onclick="openBrowseType('tv-shows', 'TV Shows & Khác')" class="nav-pill px-3 py-1.5 rounded-lg transition-colors">TV Shows</button>
+        <button type="button" data-nav="library" onclick="navigateTo('library')" class="nav-pill px-3 py-1.5 rounded-lg transition-colors">Tủ phim</button>
+      </nav>
+
+      <!-- Search Bar -->
+      <form id="search-form" onsubmit="handleSearchSubmit(event)" class="flex-1 max-w-md relative min-w-0">
+        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Tìm phim, diễn viên..."
+          autocomplete="off"
+          class="w-full h-9 sm:h-10 pl-9 pr-8 rounded-full bg-white/5 border border-white/10 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-gold/70 focus:bg-card focus:shadow-[0_0_15px_rgba(255,216,117,0.2)] transition-all"
+        />
+        <button type="button" id="search-clear-btn" onclick="clearSearchInput()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white" aria-label="Xóa tìm kiếm">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          type="button"
+          id="tm-priority-btn"
+          onclick="toggleTmPriority()"
+          title="Ưu tiên nguồn phim Thuyết Minh / Lồng Tiếng"
+          class="h-9 px-2.5 sm:px-3 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all"
+        >
+          <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ưu tiên TM</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openCustomPlayerModal()"
+          title="Phát link M3U8 / Embed trực tiếp"
+          class="h-9 w-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-200 transition-colors"
+        >
+          <i data-lucide="link-2" class="w-4 h-4"></i>
+        </button>
+
+        <button
+          type="button"
+          onclick="openSettingsModal()"
+          title="Cài đặt, Nguồn API & Sao lưu"
+          class="h-9 w-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-200 transition-colors"
+        >
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main id="app-main" class="flex-1 pt-16 main-bottom-pad">
+    <!-- Rendered dynamically -->
+  </main>
+
+  <!-- Scroll to Top Floating Button -->
+  <button
+    id="scroll-top-btn"
+    type="button"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    aria-label="Cuộn lên đầu trang"
+    class="hidden fixed bottom-20 md:bottom-6 left-4 z-30 w-10 h-10 rounded-full bg-elevated/95 border border-gold/40 text-gold shadow-xl items-center justify-center hover:bg-gold hover:text-obsidian transition-all"
+  >
+    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+  </button>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav border-t border-white/10 px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div class="grid grid-cols-5 gap-1 text-[10px] font-semibold">
+      <button type="button" data-mnav="home" onclick="navigateTo('home')" class="mnav-btn flex flex-col items-center gap-1 py-1 rounded-lg">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span>Trang chủ</span>
+      </button>
+      <button type="button" data-mnav="phim-bo" onclick="openBrowseType('phim-bo', 'Phim Bộ')" class="mnav-btn flex flex-col items-center gap-1 py-1 rounded-lg">
+        <i data-lucide="tv" class="w-5 h-5"></i>
+        <span>Phim bộ</span>
+      </button>
+      <button type="button" data-mnav="phim-le" onclick="openBrowseType('phim-le', 'Phim Lẻ')" class="mnav-btn flex flex-col items-center gap-1 py-1 rounded-lg">
+        <i data-lucide="film" class="w-5 h-5"></i>
+        <span>Phim lẻ</span>
+      </button>
+      <button type="button" data-mnav="hoat-hinh" onclick="openBrowseType('hoat-hinh', 'Hoạt Hình')" class="mnav-btn flex flex-col items-center gap-1 py-1 rounded-lg">
+        <i data-lucide="smile" class="w-5 h-5"></i>
+        <span>Hoạt hình</span>
+      </button>
+      <button type="button" data-mnav="library" onclick="navigateTo('library')" class="mnav-btn flex flex-col items-center gap-1 py-1 rounded-lg">
+        <i data-lucide="bookmark" class="w-5 h-5"></i>
+        <span>Tủ phim</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Custom M3U8 / Embed Player -->
+  <div id="custom-player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-card border border-white/10 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-bold text-white">
+          <i data-lucide="link-2" class="w-4 h-4 text-gold"></i>
+          <span>Phát link video trực tiếp</span>
+        </div>
+        <button type="button" onclick="closeModal('custom-player-modal')" class="text-gray-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="playCustomLink(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">Đường dẫn HLS (.m3u8), MP4 hoặc Embed URL</label>
+          <input id="custom-url-input" type="url" required placeholder="https://example.com/playlist.m3u8" class="w-full h-10 px-3 rounded-xl bg-obsidian border border-white/15 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">Tên hiển thị (tuỳ chọn)</label>
+          <input id="custom-title-input" type="text" placeholder="Phim cá nhân..." class="w-full h-10 px-3 rounded-xl bg-obsidian border border-white/15 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <p class="text-xs text-gray-400 leading-relaxed">
+          Hỗ trợ phát trực tiếp luồng M3U8 qua HLS.js kèm chế độ rạp, chỉnh độ sáng, hẹn giờ tắt, phím tắt và tốc độ phát.
+        </p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('custom-player-modal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 text-gray-200">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-gold hover:bg-goldHover text-obsidian">Phát ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Settings, API Source, PWA & Backup -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-xl max-h-[88vh] flex flex-col rounded-2xl bg-card border border-white/10 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2 font-bold text-white">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-gold"></i>
+          <span>Cài đặt WPhim & PWA</span>
+        </div>
+        <button type="button" onclick="closeModal('settings-modal')" class="text-gray-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- Source selector -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gold mb-2">Nguồn dữ liệu phim (API)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" data-src="kkphim" onclick="setApiSource('kkphim')" class="src-btn p-3 rounded-xl border text-left transition-all">
+              <div class="text-sm font-bold">KKPhim</div>
+              <div class="text-[11px] text-gray-400">phimapi.com (Mặc định)</div>
+            </button>
+            <button type="button" data-src="nguonc" onclick="setApiSource('nguonc')" class="src-btn p-3 rounded-xl border text-left transition-all">
+              <div class="text-sm font-bold">NguonC</div>
+              <div class="text-[11px] text-gray-400">phim.nguonc.com</div>
+            </button>
+            <button type="button" data-src="ophim" onclick="setApiSource('ophim')" class="src-btn p-3 rounded-xl border text-left transition-all">
+              <div class="text-sm font-bold">OPhim</div>
+              <div class="text-[11px] text-gray-400">ophim.cc (Dự phòng)</div>
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-400 mt-2">
+            WPhim tự động chuyển sang nguồn dự phòng nếu nguồn chính bị lỗi hoặc không có phim.
+          </p>
+        </div>
+
+        <!-- Playback preferences -->
+        <div class="space-y-3 border-t border-white/10 pt-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gold">Tối ưu trải nghiệm xem</h4>
+          <label class="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <div class="text-sm font-semibold text-white">Ưu tiên phim năm mới nhất lên trước</div>
+              <div class="text-xs text-gray-400">Luôn đưa phim phát hành mới nhất (2026, 2025...) lên đầu danh sách</div>
+            </div>
+            <input id="opt-newest-first" type="checkbox" onchange="updateSetting('newestFirst', this.checked)" class="w-5 h-5 accent-[#ffd875] rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <div class="text-sm font-semibold text-white">Ưu tiên Thuyết Minh / Lồng Tiếng</div>
+              <div class="text-xs text-gray-400">Trong cùng năm, đẩy phim TM/LT lên trước & tự chọn server Thuyết Minh</div>
+            </div>
+            <input id="opt-tm-priority" type="checkbox" onchange="updateSetting('prioritizeTM', this.checked)" class="w-5 h-5 accent-[#ffd875] rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <div class="text-sm font-semibold text-white">Tự động chuyển tập tiếp theo</div>
+              <div class="text-xs text-gray-400">Chuyển tập sau 5 giây khi kết thúc tập đang xem</div>
+            </div>
+            <input id="opt-autonext" type="checkbox" onchange="updateSetting('autoNext', this.checked)" class="w-5 h-5 accent-[#ffd875] rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <div class="text-sm font-semibold text-white">Tự động lưu & tiếp tục vị trí xem</div>
+              <div class="text-xs text-gray-400">Nhớ chính xác phút giây đang xem của từng phim</div>
+            </div>
+            <input id="opt-autoresume" type="checkbox" onchange="updateSetting('autoResume', this.checked)" class="w-5 h-5 accent-[#ffd875] rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <div class="text-sm font-semibold text-white">Ưu tiên trình phát HLS (M3U8)</div>
+              <div class="text-xs text-gray-400">Tắt để dùng Embed iframe nếu mạng bị chặn luồng M3U8</div>
+            </div>
+            <input id="opt-preferhls" type="checkbox" onchange="updateSetting('preferHls', this.checked)" class="w-5 h-5 accent-[#ffd875] rounded" />
+          </label>
+        </div>
+
+        <!-- Keyboard Shortcuts -->
+        <div class="border-t border-white/10 pt-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gold mb-2">Phím tắt khi xem phim</h4>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="flex justify-between bg-obsidian/70 px-3 py-2 rounded-lg border border-white/5"><span class="text-gray-400">Phát / Tạm dừng</span><kbd class="text-gold font-bold">Space</kbd></div>
+            <div class="flex justify-between bg-obsidian/70 px-3 py-2 rounded-lg border border-white/5"><span class="text-gray-400">Tua ±10 giây</span><kbd class="text-gold font-bold">← / →</kbd></div>
+            <div class="flex justify-between bg-obsidian/70 px-3 py-2 rounded-lg border border-white/5"><span class="text-gray-400">Bỏ qua Intro +85s</span><kbd class="text-gold font-bold">I</kbd></div>
+            <div class="flex justify-between bg-obsidian/70 px-3 py-2 rounded-lg border border-white/5"><span class="text-gray-400">Chế độ rạp phim</span><kbd class="text-gold font-bold">C</kbd></div>
+            <div class="flex justify-between bg-obsidian/70 px-3 py-2 rounded-lg border border-white/5"><span class="text-gray-400">Toàn màn hình</span><kbd class="text-gold font-bold">F</kbd></div>
+            <div class="flex justify-between bg-obsidian/70 px-3 py-2 rounded-lg border border-white/5"><span class="text-gray-400">Tập tiếp theo</span><kbd class="text-gold font-bold">N</kbd></div>
+          </div>
+        </div>
+
+        <!-- PWA Install & Backup -->
+        <div class="border-t border-white/10 pt-4 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gold">PWA & Sao lưu dữ liệu cá nhân</h4>
+          <div id="pwa-install-box" class="hidden p-3 rounded-xl bg-gold/10 border border-gold/30 flex items-center justify-between gap-3">
+            <div class="text-xs text-gray-200">
+              <div class="font-bold text-gold">Cài đặt WPhim như ứng dụng</div>
+              <div>Thêm WPhim vào màn hình chính để mở toàn màn hình.</div>
+            </div>
+            <button type="button" onclick="triggerPwaInstall()" class="shrink-0 px-3 py-1.5 rounded-lg bg-gold text-obsidian text-xs font-bold">Cài đặt</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportUserData()" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center justify-center gap-2">
+              <i data-lucide="download" class="w-4 h-4 text-gold"></i> Xuất JSON sao lưu
+            </button>
+            <label class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4 text-gold"></i> Nhập JSON
+              <input type="file" accept="application/json" onchange="importUserData(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="confirmClearAllData()" class="w-full px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 text-xs font-semibold flex items-center justify-center gap-2">
+              <i data-lucide="trash-2" class="w-4 h-4"></i> Xóa toàn bộ lịch sử & tủ phim
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script>
+    /* =========================================================
+       1. SAFE STORAGE & APPLICATION STATE (WPhim)
+       ========================================================= */
+    const STORAGE_KEYS = {
+      settings: 'wphim_settings_v2',
+      history: 'wphim_history_v2',
+      favorites: 'wphim_favorites_v2',
+      progress: 'wphim_progress_v2',
+    };
+
+    const safeStorage = {
+      get(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) return JSON.parse(raw);
+          // Seamless migration from older rophim_personal keys if present
+          const legacyKey = key.replace('wphim_', 'rophim_personal_').replace('_v2', '_v1');
+          const legacy = localStorage.getItem(legacyKey);
+          return legacy ? JSON.parse(legacy) : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // Ignore storage restrictions
+        }
+      },
+    };
+
+    const DEFAULT_SETTINGS = {
+      apiSource: 'kkphim',
+      newestFirst: true,
+      prioritizeTM: true,
+      autoNext: true,
+      autoResume: true,
+      preferHls: true,
+      playbackRate: 1,
+      brightness: 100,
+    };
+
+    const state = {
+      settings: { ...DEFAULT_SETTINGS, ...safeStorage.get(STORAGE_KEYS.settings, {}) },
+      history: safeStorage.get(STORAGE_KEYS.history, []),
+      favorites: safeStorage.get(STORAGE_KEYS.favorites, []),
+      progress: safeStorage.get(STORAGE_KEYS.progress, {}),
+      route: { name: 'home', params: {} },
+      heroMovies: [],
+      heroIndex: 0,
+      heroTimer: null,
+      hlsInstance: null,
+      currentMovie: null,
+      currentEpisodes: [],
+      currentServerIdx: 0,
+      currentEpIdx: 0,
+      epRangeIdx: 0,
+      epSearchQuery: '',
+      playerMode: 'hls',
+      sleepTimerMode: null,
+      sleepEndsAt: null,
+      sleepTickId: null,
+      autoNextCountdownId: null,
+      deferredInstallPrompt: null,
+      filters: {
+        type: 'phim-thuyet-minh', // phim-moi | phim-thuyet-minh | phim-long-tieng | phim-bo | phim-le | hoat-hinh | tv-shows
+        genre: 'all',
+        country: 'all',
+        year: 'all',
+        lang: 'all',       // all | dubbed | tm | lt | vs
+        quality: 'all',    // all | 4k | fhd | hd
+        sort: 'year-tm',   // year-tm | year-desc | tm-first | rating-desc | name-asc
+        title: 'Phim Thuyết Minh',
+        page: 1,
+        totalPages: 1,
+        items: [],
+      },
+      searchState: { keyword: '', page: 1, langFilter: 'all', typeFilter: 'all', sort: 'year-tm', items: [], totalPages: 1 },
+      detailCache: new Map(),
+      lastProgressSave: 0,
+      pendingResumeTime: null,
+      libraryTab: 'continue',
+      relatedMovies: [],
+    };
+
+    const MOVIE_TYPES = [
+      { slug: 'phim-moi', name: 'Mới cập nhật', icon: 'sparkles' },
+      { slug: 'phim-thuyet-minh', name: 'Thuyết Minh', icon: 'mic' },
+      { slug: 'phim-long-tieng', name: 'Lồng Tiếng', icon: 'volume-2' },
+      { slug: 'phim-bo', name: 'Phim Bộ', icon: 'tv' },
+      { slug: 'phim-le', name: 'Phim Lẻ', icon: 'film' },
+      { slug: 'hoat-hinh', name: 'Hoạt Hình', icon: 'smile' },
+      { slug: 'tv-shows', name: 'TV Shows / Khác', icon: 'radio' },
+    ];
+
+    const GENRES = [
+      { name: 'Hành Động', slug: 'hanh-dong' },
+      { name: 'Tình Cảm', slug: 'tinh-cam' },
+      { name: 'Cổ Trang', slug: 'co-trang' },
+      { name: 'Hài Hước', slug: 'hai-huoc' },
+      { name: 'Tâm Lý', slug: 'tam-ly' },
+      { name: 'Hình Sự', slug: 'hinh-su' },
+      { name: 'Kinh Dị', slug: 'kinh-di' },
+      { name: 'Viễn Tưởng', slug: 'vien-tuong' },
+      { name: 'Phiêu Lưu', slug: 'phieu-luu' },
+      { name: 'Võ Thuật', slug: 'vo-thuat' },
+      { name: 'Hoạt Hình', slug: 'hoat-hinh' },
+      { name: 'Gia Đình', slug: 'gia-dinh' },
+      { name: 'Bí Ẩn', slug: 'bi-an' },
+      { name: 'Học Đường', slug: 'hoc-duong' },
+      { name: 'Chiến Tranh', slug: 'chien-tranh' },
+      { name: 'Thần Thoại', slug: 'than-thoai' },
+      { name: 'Tài Liệu', slug: 'tai-lieu' },
+      { name: 'Khoa Học', slug: 'khoa-hoc' },
+    ];
+
+    const COUNTRIES = [
+      { name: 'Hàn Quốc', slug: 'han-quoc' },
+      { name: 'Trung Quốc', slug: 'trung-quoc' },
+      { name: 'Âu Mỹ', slug: 'au-my' },
+      { name: 'Nhật Bản', slug: 'nhat-ban' },
+      { name: 'Thái Lan', slug: 'thai-lan' },
+      { name: 'Việt Nam', slug: 'viet-nam' },
+      { name: 'Hồng Kông', slug: 'hong-kong' },
+      { name: 'Đài Loan', slug: 'dai-loan' },
+      { name: 'Ấn Độ', slug: 'an-do' },
+      { name: 'Anh', slug: 'anh' },
+      { name: 'Pháp', slug: 'phap' },
+    ];
+
+    const YEAR_OPTIONS = [
+      { value: 'all', label: 'Tất cả năm' },
+      { value: '2026', label: '2026' },
+      { value: '2025', label: '2025' },
+      { value: '2024', label: '2024' },
+      { value: '2023', label: '2023' },
+      { value: '2022', label: '2022' },
+      { value: '2021', label: '2021' },
+      { value: '2020', label: '2020' },
+      { value: '2015-2019', label: '2015 – 2019' },
+      { value: 'old', label: 'Trước 2015' },
+    ];
+
+    /* =========================================================
+       2. PWA MANIFEST & SERVICE WORKER (WPhim)
+       ========================================================= */
+    function initPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0d14"/><rect x="24" y="24" width="464" height="464" rx="88" fill="none" stroke="#ffd875" stroke-width="18" stroke-opacity="0.65"/><text x="256" y="330" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="250" fill="#ffd875">W</text></svg>`;
+        const iconDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'WPhim — Xem Phim Thuyết Minh Mới Nhất',
+          short_name: 'WPhim',
+          description: 'Ứng dụng web PWA xem phim cá nhân ưu tiên thuyết minh & năm phát hành mới nhất.',
+          start_url: './',
+          display: 'standalone',
+          orientation: 'any',
+          background_color: '#0b0d14',
+          theme_color: '#0b0d14',
+          icons: [
+            { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+          ],
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        document.getElementById('pwa-install-box')?.classList.remove('hidden');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        try {
+          const swCode = `
+            const CACHE = 'wphim-shell-v2';
+            self.addEventListener('install', () => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              const url = e.request.url;
+              if (url.includes('.m3u8') || url.includes('.ts')) return;
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(() => {});
+        } catch {}
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (!state.deferredInstallPrompt) {
+        showToast('Hãy mở menu trình duyệt và chọn "Thêm vào màn hình chính"', 'info');
+        return;
+      }
+      state.deferredInstallPrompt.prompt();
+      const res = await state.deferredInstallPrompt.userChoice;
+      if (res && res.outcome === 'accepted') showToast('Đã cài đặt ứng dụng WPhim!', 'success');
+      state.deferredInstallPrompt = null;
+      document.getElementById('pwa-install-box')?.classList.add('hidden');
+    }
+
+    /* =========================================================
+       3. MULTI-SOURCE MOVIE API CLIENT (SORTED BY NEWEST YEAR)
+       ========================================================= */
+    const API_CONFIG = {
+      kkphim: { name: 'KKPhim', base: 'https://phimapi.com', img: 'https://phimimg.com' },
+      ophim: { name: 'OPhim', base: 'https://ophim.cc', img: 'https://img.ophim.live/uploads/movies/' },
+      nguonc: { name: 'NguonC', base: 'https://phim.nguonc.com', img: '' },
+    };
+
+    function formatImg(url, cdn = 'https://phimimg.com') {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//i, 'https://');
+      const base = (cdn || 'https://phimimg.com').replace(/\/+$/, '');
+      return `${base}${trimmed.startsWith('/') ? trimmed : '/' + trimmed}`;
+    }
+
+    function parseYearNum(val) {
+      const m = String(val || '').match(/\b(19|20)\d{2}\b/);
+      return m ? parseInt(m[0], 10) : 0;
+    }
+
+    function detectAudioType(text = '') {
+      const s = String(text).toLowerCase();
+      const hasTM = /thuyết\s*minh|thuyet\s*minh|\btm\b/i.test(s);
+      const hasLT = /lồng\s*tiếng|long\s*tieng|\blt\b/i.test(s);
+      const hasVS = /vietsub|phụ\s*đề|\bvs\b|\bpđ\b/i.test(s);
+      if (hasTM && hasLT) return { rank: 3, code: 'TM+LT', label: 'Thuyết minh + LT', isDubbed: true };
+      if (hasTM) return { rank: 3, code: 'TM', label: 'Thuyết minh', isDubbed: true };
+      if (hasLT) return { rank: 2, code: 'LT', label: 'Lồng tiếng', isDubbed: true };
+      if (hasVS) return { rank: 1, code: 'VS', label: 'Vietsub', isDubbed: false };
+      return { rank: 0, code: 'HD', label: text || 'Vietsub', isDubbed: false };
+    }
+
+    function normalizeMovieTypeSlug(rawType = '') {
+      const t = String(rawType).toLowerCase();
+      if (t.includes('series') || t.includes('phim-bo') || t.includes('bộ')) return 'phim-bo';
+      if (t.includes('single') || t.includes('phim-le') || t.includes('lẻ')) return 'phim-le';
+      if (t.includes('hoathinh') || t.includes('hoat-hinh') || t.includes('hoạt')) return 'hoat-hinh';
+      if (t.includes('tvshow') || t.includes('tv-show') || t.includes('show')) return 'tv-shows';
+      return '';
+    }
+
+    function sortMovies(items, mode) {
+      const sortMode = mode || (
+        state.settings.newestFirst
+          ? (state.settings.prioritizeTM ? 'year-tm' : 'year-desc')
+          : (state.settings.prioritizeTM ? 'tm-first' : 'year-desc')
+      );
+
+      return [...items].sort((a, b) => {
+        const ya = parseYearNum(a.year);
+        const yb = parseYearNum(b.year);
+        const ra = detectAudioType(a.lang).rank;
+        const rb = detectAudioType(b.lang).rank;
+        const scoreA = parseFloat(a.rating) || 0;
+        const scoreB = parseFloat(b.rating) || 0;
+
+        if (sortMode === 'year-tm') {
+          if (yb !== ya) return yb - ya;
+          if (rb !== ra) return rb - ra;
+          return scoreB - scoreA;
+        }
+        if (sortMode === 'year-desc') {
+          if (yb !== ya) return yb - ya;
+          return scoreB - scoreA;
+        }
+        if (sortMode === 'tm-first') {
+          if (rb !== ra) return rb - ra;
+          if (yb !== ya) return yb - ya;
+          return scoreB - scoreA;
+        }
+        if (sortMode === 'rating-desc') {
+          if (scoreB !== scoreA) return scoreB - scoreA;
+          return yb - ya;
+        }
+        if (sortMode === 'name-asc') {
+          return String(a.name || '').localeCompare(String(b.name || ''), 'vi');
+        }
+        return yb - ya;
+      });
+    }
+
+    function filterByLangMode(items, mode) {
+      if (!mode || mode === 'all') return items;
+      if (mode === 'dubbed') return items.filter((m) => detectAudioType(m.lang).isDubbed);
+      if (mode === 'tm') return items.filter((m) => /thuyết\s*minh|thuyet\s*minh|\btm\b/i.test(m.lang || ''));
+      if (mode === 'lt') return items.filter((m) => /lồng\s*tiếng|long\s*tieng|\blt\b/i.test(m.lang || ''));
+      if (mode === 'vs') return items.filter((m) => !detectAudioType(m.lang).isDubbed);
+      return items;
+    }
+
+    function filterByYear(items, yearVal) {
+      if (!yearVal || yearVal === 'all') return items;
+      return items.filter((m) => {
+        const y = parseYearNum(m.year);
+        if (!y) return false;
+        if (yearVal === '2015-2019') return y >= 2015 && y <= 2019;
+        if (yearVal === 'old') return y < 2015;
+        return y === Number(yearVal);
+      });
+    }
+
+    function filterByQuality(items, qVal) {
+      if (!qVal || qVal === 'all') return items;
+      return items.filter((m) => {
+        const q = String(m.quality || '').toLowerCase();
+        if (qVal === '4k') return q.includes('4k') || q.includes('2160');
+        if (qVal === 'fhd') return q.includes('fhd') || q.includes('1080') || q.includes('full');
+        if (qVal === 'hd') return q.includes('hd') || q.includes('720');
+        return true;
+      });
+    }
+
+    function applyCombinedFilters(items, filterObj) {
+      let out = [...items];
+      if (filterObj.lang && filterObj.lang !== 'all') out = filterByLangMode(out, filterObj.lang);
+      if (filterObj.year && filterObj.year !== 'all') out = filterByYear(out, filterObj.year);
+      if (filterObj.quality && filterObj.quality !== 'all') out = filterByQuality(out, filterObj.quality);
+      if (filterObj.typeFilter && filterObj.typeFilter !== 'all') {
+        out = out.filter((m) => normalizeMovieTypeSlug(m.type) === filterObj.typeFilter);
+      }
+      if (filterObj.genre && filterObj.genre !== 'all') {
+        out = out.filter((m) => {
+          if (!Array.isArray(m.category) || m.category.length === 0) return true;
+          return m.category.some((c) => c.slug === filterObj.genre);
+        });
+      }
+      if (filterObj.country && filterObj.country !== 'all') {
+        out = out.filter((m) => {
+          if (!Array.isArray(m.country) || m.country.length === 0) return true;
+          return m.country.some((c) => c.slug === filterObj.country);
+        });
+      }
+      return sortMovies(out, filterObj.sort);
+    }
+
+    function normalizeKkOrOphimList(data, sourceKey) {
+      const cfg = API_CONFIG[sourceKey] || API_CONFIG.kkphim;
+      const root = data?.data || data;
+      const rawItems = root?.items || data?.items || [];
+      const cdn = root?.APP_DOMAIN_CDN_IMAGE || root?.params?.cdnData || data?.pathImage || cfg.img;
+      const pagination = root?.params?.pagination || data?.pagination || { currentPage: 1, totalPages: 1 };
+
+      const items = rawItems
+        .filter((it) => it && it.slug && it.name)
+        .map((it) => ({
+          id: it._id || it.id || it.slug,
+          slug: it.slug,
+          name: it.name,
+          origin_name: it.origin_name || it.name,
+          poster_url: formatImg(it.poster_url || it.thumb_url, cdn),
+          thumb_url: formatImg(it.thumb_url || it.poster_url, cdn),
+          year: parseYearNum(it.year) || '',
+          quality: it.quality || 'HD',
+          lang: it.lang || 'Vietsub',
+          type: it.type || '',
+          category: Array.isArray(it.category) ? it.category : [],
+          country: Array.isArray(it.country) ? it.country : [],
+          episode_current: it.episode_current || '',
+          time: it.time || '',
+          rating: it.tmdb?.vote_average ? Number(it.tmdb.vote_average).toFixed(1) : (it.imdb?.vote_average ? Number(it.imdb.vote_average).toFixed(1) : ''),
+          source: sourceKey,
+        }));
+
+      return {
+        items,
+        currentPage: Number(pagination.currentPage || 1),
+        totalPages: Number(pagination.totalPages || Math.max(1, Math.ceil((pagination.totalItems || items.length) / (pagination.totalItemsPerPage || 24)))),
+      };
+    }
+
+    function normalizeNguoncList(data) {
+      const rawItems = data?.items || [];
+      const pagination = data?.paginate || {};
+      const items = rawItems
+        .filter((it) => it && it.slug && it.name)
+        .map((it) => ({
+          id: it.id || it.slug,
+          slug: it.slug,
+          name: it.name,
+          origin_name: it.original_name || it.name,
+          poster_url: formatImg(it.thumb_url || it.poster_url, ''),
+          thumb_url: formatImg(it.poster_url || it.thumb_url, ''),
+          year: parseYearNum(it.year) || '',
+          quality: it.quality || 'HD',
+          lang: it.language || 'Vietsub',
+          type: '',
+          category: [],
+          country: [],
+          episode_current: it.current_episode || '',
+          time: it.time || '',
+          rating: '',
+          source: 'nguonc',
+        }));
+
+      return {
+        items,
+        currentPage: Number(pagination.current_page || 1),
+        totalPages: Number(pagination.total_page || 1),
+      };
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 8500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function apiGetFilteredList({ type = 'phim-thuyet-minh', genre = 'all', country = 'all', year = 'all', page = 1 } = {}) {
+      const order = [state.settings.apiSource, 'kkphim', 'nguonc', 'ophim'].filter((v, i, a) => a.indexOf(v) === i);
+      const sortQuery = 'sort_field=year&sort_type=desc';
+      const exactYear = /^\d{4}$/.test(String(year)) ? `&year=${year}` : '';
+      const catParam = genre !== 'all' ? `&category=${genre}` : '';
+      const ctryParam = country !== 'all' ? `&country=${country}` : '';
+
+      for (const src of order) {
+        try {
+          if (src === 'nguonc') {
+            let path = `/api/films/phim-moi-cap-nhat?page=${page}`;
+            if (genre !== 'all') path = `/api/films/the-loai/${genre}?page=${page}`;
+            else if (country !== 'all') path = `/api/films/quoc-gia/${country}?page=${page}`;
+            else if (['phim-bo', 'phim-le', 'hoat-hinh', 'tv-shows'].includes(type)) path = `/api/films/danh-sach/${type}?page=${page}`;
+            else if (type === 'phim-thuyet-minh') path = `/api/films/danh-sach/phim-bo?page=${page}`;
+            else if (type === 'phim-long-tieng') path = `/api/films/danh-sach/phim-le?page=${page}`;
+            const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}${path}`);
+            const parsed = normalizeNguoncList(json);
+            if (parsed.items.length > 0) return { ...parsed, source: src };
+          } else {
+            const base = API_CONFIG[src].base;
+            let path = '';
+            if (type === 'phim-moi' && genre === 'all' && country === 'all' && !exactYear) {
+              path = `/danh-sach/phim-moi-cap-nhat?page=${page}`;
+            } else if (['phim-thuyet-minh', 'phim-long-tieng', 'phim-bo', 'phim-le', 'hoat-hinh', 'tv-shows'].includes(type)) {
+              path = `/v1/api/danh-sach/${type}?page=${page}&limit=24&${sortQuery}${catParam}${ctryParam}${exactYear}`;
+            } else if (genre !== 'all') {
+              path = `/v1/api/the-loai/${genre}?page=${page}&limit=24&${sortQuery}${ctryParam}${exactYear}`;
+            } else if (country !== 'all') {
+              path = `/v1/api/quoc-gia/${country}?page=${page}&limit=24&${sortQuery}${catParam}${exactYear}`;
+            } else {
+              path = `/v1/api/danh-sach/phim-bo?page=${page}&limit=24&${sortQuery}${exactYear}`;
+            }
+            const json = await fetchJsonWithTimeout(`${base}${path}`);
+            const parsed = normalizeKkOrOphimList(json, src);
+            if (parsed.items.length > 0) return { ...parsed, source: src };
+          }
+        } catch {
+          // Try next fallback source
+        }
+      }
+
+      // Fallback pool for Thuyết Minh / Lồng Tiếng
+      if (type === 'phim-thuyet-minh' || type === 'phim-long-tieng') {
+        try {
+          const [p1, p2, p3] = await Promise.all([
+            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/phim-bo?page=${page}&limit=24&${sortQuery}`),
+            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/phim-le?page=${page}&limit=24&${sortQuery}`),
+            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=24&${sortQuery}`),
+          ]);
+          const combined = [
+            ...normalizeKkOrOphimList(p1, 'kkphim').items,
+            ...normalizeKkOrOphimList(p2, 'kkphim').items,
+            ...normalizeKkOrOphimList(p3, 'kkphim').items,
+          ];
+          const unique = Array.from(new Map(combined.map((m) => [m.slug, m])).values());
+          const matched = filterByLangMode(unique, type === 'phim-thuyet-minh' ? 'tm' : 'lt');
+          return {
+            items: matched.length > 0 ? matched : unique,
+            currentPage: page,
+            totalPages: Math.max(page + 1, 5),
+            source: 'kkphim',
+          };
+        } catch {}
+      }
+
+      throw new Error('Không thể kết nối tới nguồn phim. Vui lòng kiểm tra mạng hoặc đổi nguồn API trong Cài đặt.');
+    }
+
+    async function apiSearch(keyword, page = 1) {
+      const q = encodeURIComponent(keyword.trim());
+      const order = [state.settings.apiSource, 'kkphim', 'nguonc', 'ophim'].filter((v, i, a) => a.indexOf(v) === i);
+
+      for (const src of order) {
+        try {
+          if (src === 'nguonc') {
+            const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}/api/films/search?keyword=${q}&page=${page}`);
+            const parsed = normalizeNguoncList(json);
+            if (parsed.items.length > 0) return { ...parsed, source: src };
+          } else {
+            const json = await fetchJsonWithTimeout(`${API_CONFIG[src].base}/v1/api/tim-kiem?keyword=${q}&page=${page}&limit=24&sort_field=year&sort_type=desc`);
+            const parsed = normalizeKkOrOphimList(json, src);
+            if (parsed.items.length > 0) return { ...parsed, source: src };
+          }
+        } catch {}
+      }
+      return { items: [], currentPage: 1, totalPages: 1, source: state.settings.apiSource };
+    }
+
+    async function apiGetMovieDetail(slug, preferredSource) {
+      const cacheKey = `${preferredSource || state.settings.apiSource}:${slug}`;
+      if (state.detailCache.has(cacheKey)) return state.detailCache.get(cacheKey);
+
+      const order = [preferredSource, state.settings.apiSource, 'kkphim', 'nguonc', 'ophim']
+        .filter(Boolean)
+        .filter((v, i, a) => a.indexOf(v) === i);
+
+      for (const src of order) {
+        try {
+          if (src === 'nguonc') {
+            const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}/api/film/${encodeURIComponent(slug)}`);
+            const m = json?.movie;
+            if (!m) continue;
+            const detail = {
+              id: m.id || m.slug,
+              slug: m.slug,
+              name: m.name,
+              origin_name: m.original_name || m.name,
+              content: stripHtml(m.description || ''),
+              poster_url: formatImg(m.thumb_url || m.poster_url, ''),
+              thumb_url: formatImg(m.poster_url || m.thumb_url, ''),
+              year: parseYearNum(m.category?.['3']?.list?.[0]?.name || m.year) || '',
+              quality: m.quality || 'HD',
+              lang: m.language || 'Vietsub',
+              time: m.time || '',
+              episode_current: m.current_episode || '',
+              episode_total: m.total_episodes || '',
+              actor: m.casts ? m.casts.split(',').map((s) => s.trim()).filter(Boolean) : [],
+              director: m.director ? m.director.split(',').map((s) => s.trim()).filter(Boolean) : [],
+              category: Object.values(m.category || {}).flatMap((g) => (g.name === 'Thể loại' ? g.list || [] : [])),
+              country: Object.values(m.category || {}).flatMap((g) => (g.name === 'Quốc gia' ? g.list || [] : [])),
+              rating: '',
+              source: 'nguonc',
+              episodes: (m.episodes || []).map((sv) => ({
+                server_name: sv.server_name || 'Server',
+                server_data: (sv.items || []).map((ep) => ({
+                  name: ep.name,
+                  slug: ep.slug || ep.name,
+                  link_m3u8: ep.m3u8 || '',
+                  link_embed: ep.embed || '',
+                })),
+              })),
+            };
+            state.detailCache.set(cacheKey, detail);
+            return detail;
+          } else {
+            const base = API_CONFIG[src].base;
+            const json = await fetchJsonWithTimeout(`${base}/phim/${encodeURIComponent(slug)}`);
+            const m = json?.movie;
+            if (!m) continue;
+            const detail = {
+              id: m._id || m.slug,
+              slug: m.slug,
+              name: m.name,
+              origin_name: m.origin_name || m.name,
+              content: stripHtml(m.content || ''),
+              poster_url: formatImg(m.poster_url || m.thumb_url, API_CONFIG[src].img),
+              thumb_url: formatImg(m.thumb_url || m.poster_url, API_CONFIG[src].img),
+              year: parseYearNum(m.year) || '',
+              quality: m.quality || 'HD',
+              lang: m.lang || 'Vietsub',
+              time: m.time || '',
+              episode_current: m.episode_current || '',
+              episode_total: m.episode_total || '',
+              actor: Array.isArray(m.actor) ? m.actor : [],
+              director: Array.isArray(m.director) ? m.director : [],
+              category: Array.isArray(m.category) ? m.category : [],
+              country: Array.isArray(m.country) ? m.country : [],
+              rating: m.tmdb?.vote_average ? Number(m.tmdb.vote_average).toFixed(1) : (m.imdb?.vote_average ? Number(m.imdb.vote_average).toFixed(1) : ''),
+              source: src,
+              episodes: (json.episodes || []).map((sv) => ({
+                server_name: sv.server_name || 'Server',
+                server_data: (sv.server_data || []).map((ep) => ({
+                  name: ep.name,
+                  slug: ep.slug || ep.name,
+                  link_m3u8: ep.link_m3u8 || '',
+                  link_embed: ep.link_embed || '',
+                })),
+              })),
+            };
+            state.detailCache.set(cacheKey, detail);
+            return detail;
+          }
+        } catch {}
+      }
+      throw new Error('Không tìm thấy chi tiết phim từ các nguồn hiện tại.');
+    }
+
+    function stripHtml(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      return (div.textContent || div.innerText || '').trim();
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function pickBestServerIndex(episodes = []) {
+      if (!Array.isArray(episodes) || episodes.length === 0) return 0;
+      if (!state.settings.prioritizeTM) return 0;
+      let bestIdx = 0;
+      let bestRank = -1;
+      episodes.forEach((sv, idx) => {
+        const rank = detectAudioType(sv.server_name || '').rank;
+        if (rank > bestRank) {
+          bestRank = rank;
+          bestIdx = idx;
+        }
+      });
+      return bestIdx;
+    }
+
+    /* =========================================================
+       4. UI HELPERS (Toast, Modals, Cards, Skeletons)
+       ========================================================= */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = {
+        info: 'border-white/15 bg-elevated text-white',
+        success: 'border-gold/40 bg-elevated text-gold',
+        error: 'border-red-500/40 bg-[#2a161a] text-red-200',
+      };
+      el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openCustomPlayerModal() {
+      openModal('custom-player-modal');
+      setTimeout(() => document.getElementById('custom-url-input')?.focus(), 100);
+    }
+
+    function openSettingsModal() {
+      document.getElementById('opt-newest-first').checked = Boolean(state.settings.newestFirst);
+      document.getElementById('opt-tm-priority').checked = Boolean(state.settings.prioritizeTM);
+      document.getElementById('opt-autonext').checked = Boolean(state.settings.autoNext);
+      document.getElementById('opt-autoresume').checked = Boolean(state.settings.autoResume);
+      document.getElementById('opt-preferhls').checked = Boolean(state.settings.preferHls);
+      document.querySelectorAll('.src-btn').forEach((btn) => {
+        const active = btn.dataset.src === state.settings.apiSource;
+        btn.className = `src-btn p-3 rounded-xl border text-left transition-all ${
+          active ? 'border-gold bg-gold/10 text-gold' : 'border-white/10 bg-obsidian/60 text-gray-300 hover:border-white/25'
+        }`;
+      });
+      openModal('settings-modal');
+    }
+
+    function updateTmPriorityBtn() {
+      const btn = document.getElementById('tm-priority-btn');
+      if (!btn) return;
+      btn.className = state.settings.prioritizeTM
+        ? 'h-9 px-2.5 sm:px-3 rounded-full border border-gold/60 bg-gold/15 text-gold text-xs font-bold flex items-center gap-1.5 transition-all shadow-[0_0_12px_rgba(255,216,117,0.18)]'
+        : 'h-9 px-2.5 sm:px-3 rounded-full border border-white/10 bg-white/5 text-gray-400 text-xs font-bold flex items-center gap-1.5 transition-all hover:text-white';
+    }
+
+    function toggleTmPriority() {
+      state.settings.prioritizeTM = !state.settings.prioritizeTM;
+      safeStorage.set(STORAGE_KEYS.settings, state.settings);
+      updateTmPriorityBtn();
+      showToast(
+        state.settings.prioritizeTM ? 'Đã bật: Ưu tiên Thuyết Minh & server TM' : 'Đã tắt ưu tiên Thuyết Minh',
+        state.settings.prioritizeTM ? 'success' : 'info'
+      );
+      if (state.route.name === 'home') renderHome(false);
+      else if (state.route.name === 'browse') renderBrowseGrid();
+      else if (state.route.name === 'search') renderSearchGrid();
+    }
+
+    function updateSetting(key, value) {
+      state.settings[key] = value;
+      safeStorage.set(STORAGE_KEYS.settings, state.settings);
+      if (key === 'prioritizeTM') updateTmPriorityBtn();
+      if (key === 'newestFirst' && state.route.name === 'home') renderHome(false);
+      showToast('Đã lưu cài đặt WPhim', 'success');
+    }
+
+    function setApiSource(src) {
+      state.settings.apiSource = src;
+      safeStorage.set(STORAGE_KEYS.settings, state.settings);
+      openSettingsModal();
+      showToast(`Đã chuyển nguồn ưu tiên sang ${API_CONFIG[src].name}`, 'success');
+      if (state.route.name === 'home') renderHome(true);
+      else if (state.route.name === 'browse') fetchAndRenderBrowse(1);
+    }
+
+    function updateActiveNav() {
+      const name = state.route.name;
+      const type = state.filters.type;
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        const id = btn.dataset.nav;
+        const active =
+          (name === 'home' && id === 'home') ||
+          (name === 'library' && id === 'library') ||
+          (name === 'browse' && (
+            (type === 'phim-thuyet-minh' && id === 'thuyet-minh') ||
+            (type === 'phim-bo' && id === 'phim-bo') ||
+            (type === 'phim-le' && id === 'phim-le') ||
+            (type === 'hoat-hinh' && id === 'hoat-hinh') ||
+            (type === 'tv-shows' && id === 'tv-shows')
+          ));
+        btn.className = `nav-pill px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+          active ? 'bg-gold/15 text-gold font-bold' : 'text-gray-300 hover:text-white hover:bg-white/5'
+        }`;
+      });
+      document.querySelectorAll('.mnav-btn').forEach((btn) => {
+        const id = btn.dataset.mnav;
+        const active =
+          (name === 'home' && id === 'home') ||
+          (name === 'library' && id === 'library') ||
+          (name === 'browse' && type === id);
+        btn.className = `mnav-btn flex flex-col items-center gap-1 py-1 rounded-lg ${active ? 'text-gold' : 'text-gray-400'}`;
+      });
+    }
+
+    function movieCardHtml(movie, opts = {}) {
+      const audio = detectAudioType(movie.lang);
+      const badgeColor =
+        audio.code === 'TM' || audio.code === 'TM+LT'
+          ? 'bg-amber-500 text-obsidian'
+          : audio.code === 'LT'
+          ? 'bg-sky-500 text-obsidian'
+          : 'bg-zinc-700/90 text-white';
+
+      const pct = opts.progressPct != null ? Math.min(100, Math.max(0, opts.progressPct)) : null;
+      const yearNum = parseYearNum(movie.year);
+      const isNewYear = yearNum >= 2025;
+
+      return `
+        <div class="group cursor-pointer" onclick="openMovieWatch('${escapeHtml(movie.slug)}', '${escapeHtml(movie.source || '')}', '${escapeHtml(opts.epSlug || '')}')">
+          <div class="movie-card-frame ${audio.isDubbed ? 'tm-ring' : ''} aspect-[2/3] rounded-lg overflow-hidden">
+            <img
+              src="${escapeHtml(movie.poster_url)}"
+              alt="${escapeHtml(movie.name)}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 300%22%3E%3Crect width=%22200%22 height=%22300%22 fill=%22%23191b24%22/%3E%3Ctext x=%22100%22 y=%22155%22 text-anchor=%22middle%22 fill=%22%23555%22 font-family=%22sans-serif%22 font-size=%2216%22%3ENo Poster%3C/text%3E%3C/svg%3E';"
+              class="movie-card-img w-full h-full object-cover transition-transform duration-300"
+            />
+            <!-- Top Badges: Audio + Year / Rating -->
+            <div class="absolute top-1.5 left-1.5 right-1.5 flex items-start justify-between gap-1 pointer-events-none">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-tight shadow ${badgeColor}">
+                ${escapeHtml(audio.code)}
+              </span>
+              <div class="flex flex-col items-end gap-1">
+                ${yearNum ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold shadow ${isNewYear ? 'bg-gold text-obsidian' : 'bg-black/75 text-gray-200 border border-white/10'}">${yearNum}</span>` : ''}
+                ${movie.rating ? `<span class="px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm border border-gold/30 text-gold text-[9px] font-bold">★ ${escapeHtml(movie.rating)}</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Bottom Badges -->
+            <div class="absolute bottom-0 left-0 right-0 p-1.5 bg-gradient-to-t from-black/90 via-black/45 to-transparent flex items-end justify-between gap-1 pointer-events-none">
+              ${movie.episode_current ? `<span class="text-[9px] font-bold text-white/95 bg-black/60 px-1.5 py-0.5 rounded truncate max-w-[70%]">${escapeHtml(movie.episode_current)}</span>` : '<span></span>'}
+              ${movie.quality ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-hdGreen text-white shrink-0">${escapeHtml(movie.quality)}</span>` : ''}
+            </div>
+
+            ${pct !== null ? `
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
+                <div class="h-full bg-gold" style="width:${pct}%"></div>
+              </div>
+            ` : ''}
+
+            <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <div class="w-11 h-11 rounded-full bg-gold text-obsidian flex items-center justify-center shadow-[0_0_24px_rgba(255,216,117,0.5)]">
+                <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-2 px-0.5">
+            <h3 class="text-xs sm:text-[13px] font-bold text-white group-hover:text-gold transition-colors line-clamp-1">${escapeHtml(movie.name)}</h3>
+            <p class="text-[11px] text-gray-400 mt-0.5 truncate">${escapeHtml(opts.subtitle || movie.origin_name || '')}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function skeletonGridHtml(count = 12) {
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+          ${Array.from({ length: count }).map(() => `
+            <div>
+              <div class="skeleton aspect-[2/3] rounded-lg"></div>
+              <div class="skeleton h-3.5 rounded mt-2 w-4/5"></div>
+              <div class="skeleton h-2.5 rounded mt-1.5 w-1/2"></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       5. NAVIGATION & ROUTING
+       ========================================================= */
+    function cleanupPlayer() {
+      stopHeroTimer();
+      clearSleepTimer();
+      clearAutoNextCountdown();
+      toggleCinemaMode(false);
+      if (state.hlsInstance) {
+        try { state.hlsInstance.destroy(); } catch {}
+        state.hlsInstance = null;
+      }
+      const video = document.getElementById('main-video-player');
+      if (video) {
+        saveVideoProgress(video);
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
+    }
+
+    function navigateTo(name, params = {}) {
+      cleanupPlayer();
+      state.route = { name, params };
+      updateActiveNav();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      if (name === 'home') renderHome(true);
+      else if (name === 'browse') {
+        renderBrowseShell();
+        fetchAndRenderBrowse(params.page || 1);
+      } else if (name === 'search') performSearch(params.keyword || '', 1);
+      else if (name === 'library') renderLibrary();
+      else if (name === 'watch') loadWatchPage(params.slug, params.source, params.epSlug);
+      else if (name === 'custom-watch') renderCustomWatch(params.url, params.title);
+    }
+
+    function openBrowseType(typeSlug, title) {
+      state.filters.type = typeSlug;
+      state.filters.title = title;
+      state.filters.page = 1;
+      navigateTo('browse', { page: 1 });
+    }
+
+    function openBrowseWithGenre(genreSlug, genreName) {
+      state.filters.type = 'phim-bo';
+      state.filters.genre = genreSlug;
+      state.filters.title = `Thể loại: ${genreName}`;
+      state.filters.page = 1;
+      navigateTo('browse', { page: 1 });
+    }
+
+    function openBrowseWithCountry(countrySlug, countryName) {
+      state.filters.type = 'phim-bo';
+      state.filters.country = countrySlug;
+      state.filters.title = `Quốc gia: ${countryName}`;
+      state.filters.page = 1;
+      navigateTo('browse', { page: 1 });
+    }
+
+    function openMovieWatch(slug, source = '', epSlug = '') {
+      navigateTo('watch', { slug, source, epSlug });
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      const kw = (document.getElementById('search-input')?.value || '').trim();
+      if (!kw) return;
+      navigateTo('search', { keyword: kw });
+    }
+
+    function clearSearchInput() {
+      const inp = document.getElementById('search-input');
+      if (inp) inp.value = '';
+      document.getElementById('search-clear-btn')?.classList.add('hidden');
+      if (state.route.name === 'search') navigateTo('home');
+    }
+
+    /* =========================================================
+       6. HOME VIEW (Newest Year + TM Priority)
+       ========================================================= */
+    function stopHeroTimer() {
+      if (state.heroTimer) {
+        clearInterval(state.heroTimer);
+        state.heroTimer = null;
+      }
+    }
+
+    function startHeroTimer() {
+      stopHeroTimer();
+      if (state.heroMovies.length <= 1) return;
+      state.heroTimer = setInterval(() => {
+        state.heroIndex = (state.heroIndex + 1) % state.heroMovies.length;
+        updateHeroSlide();
+      }, 7500);
+    }
+
+    function setHeroSlide(idx) {
+      state.heroIndex = idx;
+      updateHeroSlide();
+      startHeroTimer();
+    }
+
+    function updateHeroSlide() {
+      const m = state.heroMovies[state.heroIndex];
+      const box = document.getElementById('hero-banner');
+      if (!m || !box) return;
+      const audio = detectAudioType(m.lang);
+      box.innerHTML = `
+        <img
+          src="${escapeHtml(m.thumb_url || m.poster_url)}"
+          alt="${escapeHtml(m.name)}"
+          class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700"
+        />
+        <div class="absolute inset-0 hero-gradient-bottom"></div>
+        <div class="absolute inset-0 hero-gradient-left"></div>
+        <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 h-full flex flex-col justify-end pb-8 sm:pb-12">
+          <div class="max-w-2xl space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase ${audio.isDubbed ? 'bg-amber-500 text-obsidian' : 'bg-white/20 text-white'}">
+                ${escapeHtml(audio.label)}
+              </span>
+              ${m.year ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-gold text-obsidian">${escapeHtml(m.year)}</span>` : ''}
+              ${m.quality ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-hdGreen text-white">${escapeHtml(m.quality)}</span>` : ''}
+              ${m.rating ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/60 border border-gold/40 text-gold">★ ${escapeHtml(m.rating)}</span>` : ''}
+              ${m.episode_current ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-gray-200">${escapeHtml(m.episode_current)}</span>` : ''}
+            </div>
+            <h1 class="font-serif text-3xl sm:text-5xl font-black text-white leading-tight drop-shadow-xl">
+              ${escapeHtml(m.name)}
+            </h1>
+            <p class="text-sm sm:text-base text-gold/90 italic font-medium line-clamp-1">${escapeHtml(m.origin_name)}</p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-2">
+              <button type="button" onclick="openMovieWatch('${escapeHtml(m.slug)}', '${escapeHtml(m.source || '')}')" class="px-5 py-2.5 rounded-full bg-gold hover:bg-goldHover text-obsidian font-extrabold text-sm flex items-center gap-2 shadow-[0_0_24px_rgba(255,216,117,0.35)] transition-transform active:scale-95">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i> Xem ngay
+              </button>
+              <button type="button" onclick="toggleFavoriteFromObj('${escapeHtml(m.slug)}')" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-sm flex items-center gap-2 backdrop-blur-sm">
+                <i data-lucide="bookmark" class="w-4 h-4 ${isFavorite(m.slug) ? 'fill-gold text-gold' : ''}"></i>
+                <span>${isFavorite(m.slug) ? 'Đã lưu' : 'Xem sau'}</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 mt-6">
+            ${state.heroMovies.map((_, i) => `
+              <button type="button" onclick="setHeroSlide(${i})" aria-label="Slide ${i + 1}" class="h-1.5 rounded-full transition-all ${i === state.heroIndex ? 'w-8 bg-gold' : 'w-2 bg-white/30 hover:bg-white/60'}"></button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    let homeCache = null;
+
+    async function renderHome(forceFetch = false) {
+      const main = document.getElementById('app-main');
+      main.innerHTML = `
+        <div id="hero-banner" class="relative w-full h-[370px] sm:h-[450px] lg:h-[510px] bg-card overflow-hidden">
+          <div class="skeleton w-full h-full"></div>
+        </div>
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 mt-6 space-y-8" id="home-sections">
+          ${skeletonGridHtml(12)}
+        </div>
+      `;
+
+      try {
+        if (forceFetch || !homeCache) {
+          const [tmRes, latestRes, seriesRes, singleRes, animeRes, showRes] = await Promise.allSettled([
+            apiGetFilteredList({ type: 'phim-thuyet-minh', page: 1 }),
+            apiGetFilteredList({ type: 'phim-moi', page: 1 }),
+            apiGetFilteredList({ type: 'phim-bo', page: 1 }),
+            apiGetFilteredList({ type: 'phim-le', page: 1 }),
+            apiGetFilteredList({ type: 'hoat-hinh', page: 1 }),
+            apiGetFilteredList({ type: 'tv-shows', page: 1 }),
+          ]);
+
+          homeCache = {
+            tm: tmRes.status === 'fulfilled' ? tmRes.value.items : [],
+            latest: latestRes.status === 'fulfilled' ? latestRes.value.items : [],
+            series: seriesRes.status === 'fulfilled' ? seriesRes.value.items : [],
+            single: singleRes.status === 'fulfilled' ? singleRes.value.items : [],
+            anime: animeRes.status === 'fulfilled' ? animeRes.value.items : [],
+            shows: showRes.status === 'fulfilled' ? showRes.value.items : [],
+          };
+        }
+
+        const heroPool = sortMovies(
+          state.settings.prioritizeTM && homeCache.tm.length >= 3 ? homeCache.tm : (homeCache.latest.length ? homeCache.latest : homeCache.tm)
+        );
+        state.heroMovies = heroPool.slice(0, 6);
+        state.heroIndex = 0;
+
+        if (state.heroMovies.length > 0) {
+          updateHeroSlide();
+          startHeroTimer();
+        } else {
+          throw new Error('Không tải được danh sách phim từ API. Vui lòng kiểm tra kết nối mạng hoặc đổi nguồn API.');
+        }
+
+        const continueItems = state.history.slice(0, 6);
+        const sectionsEl = document.getElementById('home-sections');
+        if (!sectionsEl) return;
+
+        sectionsEl.innerHTML = `
+          <!-- Quick Type & Genre Filter Strip -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" onclick="openBrowseType('phim-thuyet-minh', 'Phim Thuyết Minh')" class="shrink-0 px-3.5 py-1.5 rounded-full bg-gold text-obsidian text-xs font-extrabold flex items-center gap-1.5">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i> Thuyết Minh
+            </button>
+            <button type="button" onclick="openBrowseType('phim-bo', 'Phim Bộ')" class="shrink-0 px-3.5 py-1.5 rounded-full bg-card border border-gold/30 text-gold text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="tv" class="w-3.5 h-3.5"></i> Phim Bộ
+            </button>
+            <button type="button" onclick="openBrowseType('phim-le', 'Phim Lẻ')" class="shrink-0 px-3.5 py-1.5 rounded-full bg-card border border-white/15 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="film" class="w-3.5 h-3.5"></i> Phim Lẻ
+            </button>
+            <button type="button" onclick="openBrowseType('hoat-hinh', 'Hoạt Hình')" class="shrink-0 px-3.5 py-1.5 rounded-full bg-card border border-white/15 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="smile" class="w-3.5 h-3.5"></i> Hoạt Hình
+            </button>
+            <button type="button" onclick="openBrowseType('tv-shows', 'TV Shows & Khác')" class="shrink-0 px-3.5 py-1.5 rounded-full bg-card border border-white/15 text-gray-200 text-xs font-bold">
+              TV Shows
+            </button>
+            <span class="h-5 w-px bg-white/15 shrink-0 mx-1"></span>
+            ${GENRES.slice(0, 7).map((g) => `
+              <button type="button" onclick="openBrowseWithGenre('${g.slug}', '${g.name}')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-gold/50 hover:text-gold text-gray-300 text-xs font-semibold transition-colors">
+                ${g.name}
+              </button>
+            `).join('')}
+            ${COUNTRIES.slice(0, 3).map((c) => `
+              <button type="button" onclick="openBrowseWithCountry('${c.slug}', '${c.name}')" class="shrink-0 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-gold/50 hover:text-gold text-gray-300 text-xs font-semibold transition-colors">
+                ${c.name}
+              </button>
+            `).join('')}
+          </div>
+
+          ${continueItems.length > 0 ? `
+            <section>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                  <i data-lucide="history" class="w-5 h-5 text-gold"></i> Tiếp tục xem
+                </h2>
+                <button type="button" onclick="state.libraryTab='continue';navigateTo('library')" class="text-xs font-semibold text-gold hover:underline">Xem tất cả →</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+                ${continueItems.map((h) => {
+                  const prog = state.progress[`${h.slug}::${h.epSlug}`];
+                  const pct = prog && prog.duration > 0 ? Math.round((prog.time / prog.duration) * 100) : 12;
+                  const label = prog && prog.time > 5 ? `${h.epName || ''} • ${formatTime(prog.time)}` : (h.epName || 'Đang xem');
+                  return movieCardHtml(h, { epSlug: h.epSlug, progressPct: pct, subtitle: label });
+                }).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          ${renderMovieRowSection('Phim Thuyết Minh Mới Nhất', 'mic', sortMovies(homeCache.tm).slice(0, 12), 'phim-thuyet-minh', 'Phim Thuyết Minh')}
+          ${renderMovieRowSection('Phim Bộ Năm Mới', 'tv', sortMovies(homeCache.series).slice(0, 12), 'phim-bo', 'Phim Bộ')}
+          ${renderMovieRowSection('Phim Lẻ Mới Cập Nhật', 'film', sortMovies(homeCache.single).slice(0, 12), 'phim-le', 'Phim Lẻ')}
+          ${renderMovieRowSection('Hoạt Hình & Anime Mới', 'smile', sortMovies(homeCache.anime).slice(0, 12), 'hoat-hinh', 'Hoạt Hình')}
+          ${renderMovieRowSection('TV Shows & Chương Trình Khác', 'radio', sortMovies(homeCache.shows).slice(0, 6), 'tv-shows', 'TV Shows & Khác')}
+        `;
+        refreshIcons();
+      } catch (err) {
+        main.innerHTML = `
+          <div class="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-300">
+              <i data-lucide="wifi-off" class="w-7 h-7"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white">Không kết nối được nguồn phim</h2>
+            <p class="text-sm text-gray-400 leading-relaxed">${escapeHtml(err.message)}</p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <button type="button" onclick="renderHome(true)" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm">Thử lại</button>
+              <button type="button" onclick="openSettingsModal()" class="px-5 py-2.5 rounded-xl bg-white/10 text-white font-semibold text-sm">Đổi nguồn API</button>
+              <button type="button" onclick="openCustomPlayerModal()" class="px-5 py-2.5 rounded-xl bg-white/10 text-white font-semibold text-sm">Phát link M3U8</button>
+            </div>
+          </div>
+        `;
+        refreshIcons();
+      }
+    }
+
+    function renderMovieRowSection(title, icon, items, typeSlug, typeTitle) {
+      if (!items || items.length === 0) return '';
+      return `
+        <section>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="${icon}" class="w-5 h-5 text-gold"></i> ${escapeHtml(title)}
+            </h2>
+            <button type="button" onclick="openBrowseType('${typeSlug}', '${escapeHtml(typeTitle)}')" class="text-xs font-semibold text-gold hover:underline shrink-0">Lọc thêm →</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+            ${items.map((m) => movieCardHtml(m)).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================
+       7. ADVANCED FILTER & BROWSE VIEW (Bộ, Lẻ, Hoạt Hình, Khác)
+       ========================================================= */
+    function countActiveFilters() {
+      const f = state.filters;
+      let c = 0;
+      if (f.genre !== 'all') c++;
+      if (f.country !== 'all') c++;
+      if (f.year !== 'all') c++;
+      if (f.lang !== 'all') c++;
+      if (f.quality !== 'all') c++;
+      return c;
+    }
+
+    function renderBrowseShell() {
+      const f = state.filters;
+      const activeCount = countActiveFilters();
+      const main = document.getElementById('app-main');
+
+      main.innerHTML = `
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-5 space-y-4">
+          <!-- Title & Summary -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h1 id="browse-heading" class="text-2xl font-extrabold text-white">${escapeHtml(f.title || 'Khám phá phim')}</h1>
+              <p id="browse-summary" class="text-xs text-gray-400 mt-0.5">Đang tải danh sách ưu tiên năm mới nhất...</p>
+            </div>
+            ${activeCount > 0 ? `
+              <button type="button" onclick="resetBrowseFilters()" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gold flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Đặt lại bộ lọc (${activeCount})
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Type Tabs (Phim Bộ / Phim Lẻ / Hoạt Hình / TV Shows / TM / LT) -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${MOVIE_TYPES.map((t) => {
+              const active = f.type === t.slug;
+              return `
+                <button type="button" onclick="setBrowseFilter('type', '${t.slug}', true)" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-gold text-obsidian border-gold shadow-[0_0_16px_rgba(255,216,117,0.22)]'
+                    : 'bg-card border-white/10 text-gray-200 hover:border-gold/40'
+                }">
+                  <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${t.name}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Multi-Attribute Filter Panel -->
+          <div class="p-3 sm:p-4 rounded-2xl bg-card border border-white/10 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Genre -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Thể loại</label>
+                <select onchange="setBrowseFilter('genre', this.value, true)" class="w-full h-9 px-2.5 rounded-xl bg-obsidian border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-gold">
+                  <option value="all" ${f.genre === 'all' ? 'selected' : ''}>Tất cả thể loại</option>
+                  ${GENRES.map((g) => `<option value="${g.slug}" ${f.genre === g.slug ? 'selected' : ''}>${g.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Country -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Quốc gia</label>
+                <select onchange="setBrowseFilter('country', this.value, true)" class="w-full h-9 px-2.5 rounded-xl bg-obsidian border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-gold">
+                  <option value="all" ${f.country === 'all' ? 'selected' : ''}>Tất cả quốc gia</option>
+                  ${COUNTRIES.map((c) => `<option value="${c.slug}" ${f.country === c.slug ? 'selected' : ''}>${c.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Year -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Năm phát hành</label>
+                <select onchange="setBrowseFilter('year', this.value, true)" class="w-full h-9 px-2.5 rounded-xl bg-obsidian border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-gold">
+                  ${YEAR_OPTIONS.map((y) => `<option value="${y.value}" ${f.year === y.value ? 'selected' : ''}>${y.label}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Sort -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Sắp xếp</label>
+                <select onchange="setBrowseFilter('sort', this.value, false)" class="w-full h-9 px-2.5 rounded-xl bg-obsidian border border-gold/30 text-xs font-bold text-gold focus:outline-none focus:border-gold">
+                  <option value="year-tm" ${f.sort === 'year-tm' ? 'selected' : ''}>Năm mới nhất + TM</option>
+                  <option value="year-desc" ${f.sort === 'year-desc' ? 'selected' : ''}>Năm mới nhất trước</option>
+                  <option value="tm-first" ${f.sort === 'tm-first' ? 'selected' : ''}>Thuyết minh trước</option>
+                  <option value="rating-desc" ${f.sort === 'rating-desc' ? 'selected' : ''}>Điểm đánh giá cao</option>
+                  <option value="name-asc" ${f.sort === 'name-asc' ? 'selected' : ''}>Tên A → Z</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Audio & Quality Quick Chips -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase text-gray-400 mr-1">Âm thanh:</span>
+                ${[
+                  { k: 'all', label: 'Tất cả' },
+                  { k: 'dubbed', label: 'TM + LT' },
+                  { k: 'tm', label: 'Thuyết minh' },
+                  { k: 'lt', label: 'Lồng tiếng' },
+                  { k: 'vs', label: 'Vietsub' },
+                ].map((a) => `
+                  <button type="button" onclick="setBrowseFilter('lang', '${a.k}', false)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${f.lang === a.k ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian border-white/10 text-gray-300 hover:border-gold/40'}">${a.label}</button>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase text-gray-400 mr-1">Chất lượng:</span>
+                ${[
+                  { k: 'all', label: 'Tất cả' },
+                  { k: '4k', label: '4K' },
+                  { k: 'fhd', label: 'FHD' },
+                  { k: 'hd', label: 'HD' },
+                ].map((q) => `
+                  <button type="button" onclick="setBrowseFilter('quality', '${q.k}', false)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${f.quality === q.k ? 'bg-hdGreen text-white border-hdGreen' : 'bg-obsidian border-white/10 text-gray-300 hover:border-white/30'}">${q.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div id="browse-grid">${skeletonGridHtml(18)}</div>
+          <div id="browse-pagination" class="flex items-center justify-center gap-2 pt-2"></div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function setBrowseFilter(key, value, refetch = false) {
+      state.filters[key] = value;
+      if (key === 'type') {
+        const found = MOVIE_TYPES.find((t) => t.slug === value);
+        state.filters.title = found ? found.name : 'Khám phá phim';
+      }
+      state.filters.page = 1;
+      updateActiveNav();
+      renderBrowseShell();
+      if (refetch) fetchAndRenderBrowse(1);
+      else renderBrowseGrid();
+    }
+
+    function resetBrowseFilters() {
+      state.filters.genre = 'all';
+      state.filters.country = 'all';
+      state.filters.year = 'all';
+      state.filters.lang = 'all';
+      state.filters.quality = 'all';
+      state.filters.sort = 'year-tm';
+      state.filters.page = 1;
+      renderBrowseShell();
+      fetchAndRenderBrowse(1);
+    }
+
+    async function fetchAndRenderBrowse(page = 1) {
+      state.filters.page = page;
+      const grid = document.getElementById('browse-grid');
+      if (grid) grid.innerHTML = skeletonGridHtml(18);
+      try {
+        const res = await apiGetFilteredList({
+          type: state.filters.type,
+          genre: state.filters.genre,
+          country: state.filters.country,
+          year: state.filters.year,
+          page,
+        });
+        state.filters.items = res.items;
+        state.filters.totalPages = res.totalPages || 1;
+        state.filters.page = res.currentPage || page;
+        renderBrowseGrid();
+      } catch (err) {
+        if (grid) grid.innerHTML = `<div class="py-16 text-center text-sm text-red-300">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderBrowseGrid() {
+      const grid = document.getElementById('browse-grid');
+      const pag = document.getElementById('browse-pagination');
+      const summary = document.getElementById('browse-summary');
+      if (!grid) return;
+
+      const filtered = applyCombinedFilters(state.filters.items, state.filters);
+      const tmCount = filtered.filter((m) => detectAudioType(m.lang).isDubbed).length;
+      if (summary) {
+        summary.textContent = `Hiển thị ${filtered.length} phim (${tmCount} có TM/LT) • Nguồn: ${API_CONFIG[state.settings.apiSource].name} • Trang ${state.filters.page}`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="py-16 text-center space-y-3 rounded-2xl bg-card/50 border border-white/5">
+            <p class="text-sm text-gray-400">Không có phim nào khớp tất cả bộ lọc trên trang này.</p>
+            <button type="button" onclick="resetBrowseFilters()" class="px-4 py-2 rounded-xl bg-gold text-obsidian text-xs font-bold">Đặt lại bộ lọc</button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">${filtered.map((m) => movieCardHtml(m)).join('')}</div>`;
+      }
+
+      if (pag) {
+        const p = state.filters.page;
+        const tp = Math.max(p, state.filters.totalPages);
+        pag.innerHTML = `
+          <button type="button" ${p <= 1 ? 'disabled' : ''} onclick="fetchAndRenderBrowse(${p - 1});window.scrollTo({top:0,behavior:'smooth'})" class="px-4 py-2 rounded-xl text-xs font-bold bg-card border border-white/10 disabled:opacity-40 hover:border-gold/50">← Trang trước</button>
+          <span class="px-4 py-2 text-xs font-bold text-gold">Trang ${p} / ${tp}</span>
+          <button type="button" ${p >= tp ? 'disabled' : ''} onclick="fetchAndRenderBrowse(${p + 1});window.scrollTo({top:0,behavior:'smooth'})" class="px-4 py-2 rounded-xl text-xs font-bold bg-card border border-white/10 disabled:opacity-40 hover:border-gold/50">Trang sau →</button>
+        `;
+      }
+      refreshIcons();
+    }
+
+    async function performSearch(keyword, page = 1) {
+      state.searchState = { ...state.searchState, keyword, page };
+      const inp = document.getElementById('search-input');
+      if (inp) inp.value = keyword;
+      document.getElementById('search-clear-btn')?.classList.toggle('hidden', !keyword);
+
+      const main = document.getElementById('app-main');
+      main.innerHTML = `
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h1 class="text-2xl font-extrabold text-white">Tìm kiếm: <span class="text-gold">"${escapeHtml(keyword)}"</span></h1>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${[
+                { k: 'all', label: 'Tất cả loại' },
+                { k: 'phim-bo', label: 'Phim bộ' },
+                { k: 'phim-le', label: 'Phim lẻ' },
+                { k: 'hoat-hinh', label: 'Hoạt hình' },
+              ].map((t) => `
+                <button type="button" onclick="state.searchState.typeFilter='${t.k}';renderSearchGrid()" class="px-2.5 py-1 rounded-full text-xs font-bold border ${state.searchState.typeFilter === t.k ? 'bg-white text-obsidian border-white' : 'bg-card border-white/10 text-gray-300'}">${t.label}</button>
+              `).join('')}
+              <button type="button" onclick="state.searchState.langFilter=state.searchState.langFilter==='dubbed'?'all':'dubbed';renderSearchGrid()" class="px-2.5 py-1 rounded-full text-xs font-bold border ${state.searchState.langFilter === 'dubbed' ? 'bg-gold text-obsidian border-gold' : 'bg-card border-gold/30 text-gold'}">Chỉ TM/LT</button>
+            </div>
+          </div>
+          <div id="search-grid">${skeletonGridHtml(12)}</div>
+        </div>
+      `;
+
+      const res = await apiSearch(keyword, page);
+      state.searchState.items = res.items;
+      renderSearchGrid();
+    }
+
+    function renderSearchGrid() {
+      const grid = document.getElementById('search-grid');
+      if (!grid) return;
+      const filtered = applyCombinedFilters(state.searchState.items, {
+        lang: state.searchState.langFilter,
+        typeFilter: state.searchState.typeFilter,
+        sort: state.searchState.sort,
+      });
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="py-16 text-center text-sm text-gray-400">Không tìm thấy phim phù hợp. Thử gõ tên gốc tiếng Anh hoặc đổi nguồn API trong Cài đặt.</div>`;
+        return;
+      }
+      grid.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">${filtered.map((m) => movieCardHtml(m)).join('')}</div>`;
+      refreshIcons();
+    }
+
+    /* =========================================================
+       8. ENHANCED WATCH & CINEMA EXPERIENCE
+       ========================================================= */
+    async function loadWatchPage(slug, preferredSource, epSlug) {
+      const main = document.getElementById('app-main');
+      main.innerHTML = `
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-5 space-y-4">
+          <div class="skeleton aspect-video w-full rounded-2xl"></div>
+          <div class="skeleton h-8 w-2/3 rounded-lg"></div>
+          <div class="skeleton h-28 w-full rounded-xl"></div>
+        </div>
+      `;
+
+      try {
+        const detail = await apiGetMovieDetail(slug, preferredSource);
+        state.currentMovie = detail;
+        state.currentEpisodes = detail.episodes || [];
+        state.currentServerIdx = pickBestServerIndex(state.currentEpisodes);
+        state.epSearchQuery = '';
+        state.relatedMovies = [];
+
+        const serverData = state.currentEpisodes[state.currentServerIdx]?.server_data || [];
+        let targetEpIdx = 0;
+        if (epSlug) {
+          const idx = serverData.findIndex((e) => e.slug === epSlug);
+          if (idx >= 0) targetEpIdx = idx;
+        } else {
+          const lastHist = state.history.find((h) => h.slug === detail.slug);
+          if (lastHist && lastHist.epSlug) {
+            const idx = serverData.findIndex((e) => e.slug === lastHist.epSlug);
+            if (idx >= 0) targetEpIdx = idx;
+          }
+        }
+        state.currentEpIdx = targetEpIdx;
+        state.epRangeIdx = Math.floor(targetEpIdx / 50);
+
+        renderWatchShell();
+        loadCurrentEpisodeStream();
+        loadRelatedMovies(detail);
+      } catch (err) {
+        main.innerHTML = `
+          <div class="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+            <h2 class="text-xl font-bold text-white">Không tải được thông tin phim</h2>
+            <p class="text-sm text-gray-400">${escapeHtml(err.message)}</p>
+            <button type="button" onclick="navigateTo('home')" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm">Quay về Trang chủ</button>
+          </div>
+        `;
+      }
+    }
+
+    async function loadRelatedMovies(detail) {
+      const box = document.getElementById('related-movies-section');
+      if (!box) return;
+      try {
+        const genreSlug = detail.category?.[0]?.slug || 'all';
+        const res = await apiGetFilteredList({ type: 'phim-bo', genre: genreSlug, page: 1 });
+        const list = sortMovies(res.items.filter((m) => m.slug !== detail.slug)).slice(0, 6);
+        state.relatedMovies = list;
+        if (list.length > 0 && document.getElementById('related-movies-section')) {
+          document.getElementById('related-movies-section').innerHTML = `
+            <div class="pt-4 border-t border-white/10 space-y-3">
+              <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-gold"></i> Phim cùng thể loại năm mới nhất
+              </h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+                ${list.map((m) => movieCardHtml(m)).join('')}
+              </div>
+            </div>
+          `;
+          refreshIcons();
+        }
+      } catch {}
+    }
+
+    function renderWatchShell() {
+      const m = state.currentMovie;
+      const sv = state.currentEpisodes[state.currentServerIdx];
+      const ep = sv?.server_data?.[state.currentEpIdx];
+      const main = document.getElementById('app-main');
+      const audio = detectAudioType(sv?.server_name || m.lang);
+
+      const allEps = sv?.server_data || [];
+      const chunkSize = 50;
+      const numChunks = Math.ceil(allEps.length / chunkSize);
+      const q = (state.epSearchQuery || '').trim().toLowerCase();
+      const visibleEps = q
+        ? allEps.map((it, idx) => ({ it, idx })).filter(({ it }) => formatEpName(it.name).toLowerCase().includes(q))
+        : allEps.slice(state.epRangeIdx * chunkSize, (state.epRangeIdx + 1) * chunkSize).map((it, i) => ({ it, idx: state.epRangeIdx * chunkSize + i }));
+
+      main.innerHTML = `
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-4 space-y-4">
+          <!-- Breadcrumb -->
+          <div class="flex items-center justify-between gap-2 text-xs text-gray-400">
+            <div class="flex items-center gap-2 truncate">
+              <button type="button" onclick="navigateTo('home')" class="hover:text-gold flex items-center gap-1 shrink-0"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Trang chủ</button>
+              <span>/</span>
+              <span class="text-white font-semibold truncate">${escapeHtml(m.name)}</span>
+              ${ep ? `<span class="text-gold shrink-0">• ${escapeHtml(formatEpName(ep.name))}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${m.year ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold text-obsidian">${escapeHtml(m.year)}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${audio.isDubbed ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/10 text-gray-300'}">${escapeHtml(audio.label)}</span>
+            </div>
+          </div>
+
+          <!-- Video Stage -->
+          <div id="player-stage" class="rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl">
+            <div id="player-viewport" class="relative w-full aspect-video bg-black flex items-center justify-center">
+              <div class="text-xs text-gray-400">Đang chuẩn bị luồng phát...</div>
+            </div>
+
+            <div id="autonext-banner" class="hidden absolute bottom-16 right-4 z-30 p-3 rounded-xl bg-obsidian/95 border border-gold/50 shadow-2xl flex items-center gap-3">
+              <div class="text-xs">
+                <div class="font-bold text-gold">Chuyển tập tiếp theo</div>
+                <div id="autonext-label" class="text-gray-300">Sau 5 giây...</div>
+              </div>
+              <button type="button" onclick="clearAutoNextCountdown()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Hủy</button>
+              <button type="button" onclick="playNextEpisode()" class="px-3 py-1 rounded-lg bg-gold text-obsidian text-xs font-bold">Xem ngay</button>
+            </div>
+          </div>
+
+          <!-- Cinema Control Toolbar -->
+          <div class="p-3 rounded-xl bg-card border border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="skipVideo(-10)" title="Tua lùi 10s (←)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> -10s
+              </button>
+              <button type="button" onclick="skipVideo(10)" title="Tua tới 10s (→)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> +10s
+              </button>
+              <button type="button" onclick="skipVideo(85)" title="Bỏ qua Intro +85s (I)" class="px-2.5 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/30 text-gold text-xs font-bold flex items-center gap-1">
+                <i data-lucide="fast-forward" class="w-3.5 h-3.5"></i> Intro +85s
+              </button>
+              <button type="button" onclick="playPrevEpisode()" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold">
+                <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="playNextEpisode()" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold flex items-center gap-1">
+                <span class="hidden sm:inline">Tập tiếp</span> <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <!-- Brightness Control -->
+              <div class="hidden sm:flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-obsidian border border-white/10" title="Độ sáng video">
+                <i data-lucide="sun" class="w-3.5 h-3.5 text-gold"></i>
+                <input id="brightness-slider" type="range" min="60" max="135" value="${state.settings.brightness || 100}" oninput="setVideoBrightness(this.value)" class="w-16 accent-[#ffd875]" />
+              </div>
+
+              <select id="speed-select" onchange="setPlaybackRate(this.value)" title="Tốc độ phát" class="h-8 px-2 rounded-lg bg-obsidian border border-white/15 text-xs font-bold text-white focus:outline-none focus:border-gold">
+                ${[0.75, 1, 1.25, 1.5, 2].map((r) => `<option value="${r}" ${Number(state.settings.playbackRate) === r ? 'selected' : ''}>${r}x</option>`).join('')}
+              </select>
+
+              <select id="sleep-select" onchange="setSleepTimer(this.value)" title="Hẹn giờ tắt" class="h-8 px-2 rounded-lg bg-obsidian border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-gold">
+                <option value="">Hẹn tắt</option>
+                <option value="15">15 phút</option>
+                <option value="30">30 phút</option>
+                <option value="45">45 phút</option>
+                <option value="60">60 phút</option>
+                <option value="episode">Hết tập</option>
+              </select>
+
+              <button type="button" id="player-mode-btn" onclick="togglePlayerMode()" class="h-8 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold flex items-center gap-1">
+                <i data-lucide="cpu" class="w-3.5 h-3.5 text-gold"></i>
+                <span>${state.playerMode === 'hls' ? 'HLS' : 'Embed'}</span>
+              </button>
+
+              <button type="button" onclick="togglePiP()" title="Hình trong hình (PiP)" class="h-8 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold">
+                <i data-lucide="picture-in-picture-2" class="w-3.5 h-3.5"></i>
+              </button>
+
+              <button type="button" onclick="toggleCinemaMode()" title="Tắt đèn / Chế độ rạp (C)" class="h-8 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="moon" class="w-3.5 h-3.5 text-gold"></i>
+                <span class="hidden sm:inline">Tắt đèn</span>
+              </button>
+
+              <button type="button" id="watch-fav-btn" onclick="toggleFavoriteFromObj('${escapeHtml(m.slug)}')" class="h-8 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isFavorite(m.slug) ? 'fill-gold text-gold' : ''}"></i>
+                <span class="hidden sm:inline">${isFavorite(m.slug) ? 'Đã lưu' : 'Lưu phim'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="sleep-status" class="hidden text-xs font-semibold text-gold flex items-center gap-1.5 px-1"></div>
+
+          <!-- Servers + Episodes + Info -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 space-y-4">
+              <!-- Servers -->
+              <div class="p-4 rounded-2xl bg-card border border-white/10 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="server" class="w-4 h-4 text-gold"></i> Chọn nguồn phát (Tự ưu tiên Thuyết Minh)
+                  </h3>
+                  <span class="text-[11px] text-gray-400">${API_CONFIG[m.source || 'kkphim']?.name || m.source}</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${state.currentEpisodes.map((server, idx) => {
+                    const sa = detectAudioType(server.server_name);
+                    const active = idx === state.currentServerIdx;
+                    return `
+                      <button type="button" onclick="selectServer(${idx})" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                        active
+                          ? 'bg-gold text-obsidian border-gold shadow-[0_0_15px_rgba(255,216,117,0.28)]'
+                          : sa.isDubbed
+                          ? 'bg-amber-500/10 text-amber-200 border-amber-500/40 hover:bg-amber-500/20'
+                          : 'bg-obsidian text-gray-300 border-white/10 hover:border-white/30'
+                      }">
+                        ${sa.isDubbed ? '<i data-lucide="mic" class="w-3.5 h-3.5"></i>' : ''}
+                        <span>${escapeHtml(server.server_name)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Episodes with Search & Range Pagination -->
+              <div class="p-4 rounded-2xl bg-card border border-white/10 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="list" class="w-4 h-4 text-gold"></i> Danh sách tập (${allEps.length})
+                  </h3>
+                  <div class="flex items-center gap-2">
+                    ${allEps.length > 12 ? `
+                      <input
+                        type="search"
+                        value="${escapeHtml(state.epSearchQuery)}"
+                        oninput="state.epSearchQuery=this.value;renderEpisodeGridOnly()"
+                        placeholder="Tìm tập..."
+                        class="h-7 w-28 px-2.5 rounded-lg bg-obsidian border border-white/15 text-xs text-white focus:outline-none focus:border-gold"
+                      />
+                    ` : ''}
+                    <label class="flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer">
+                      <input type="checkbox" ${state.settings.autoNext ? 'checked' : ''} onchange="updateSetting('autoNext', this.checked)" class="accent-[#ffd875]" />
+                      Tự chuyển tập
+                    </label>
+                  </div>
+                </div>
+
+                ${numChunks > 1 && !q ? `
+                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    ${Array.from({ length: numChunks }).map((_, ci) => {
+                      const s = ci * chunkSize + 1;
+                      const e = Math.min(allEps.length, (ci + 1) * chunkSize);
+                      return `<button type="button" onclick="state.epRangeIdx=${ci};renderEpisodeGridOnly()" class="ep-range-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${ci === state.epRangeIdx ? 'bg-gold/20 border-gold text-gold' : 'bg-obsidian border-white/10 text-gray-400 hover:text-white'}">${s} – ${e}</button>`;
+                    }).join('')}
+                  </div>
+                ` : ''}
+
+                <div id="episode-grid-box" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-72 overflow-y-auto pr-1">
+                  ${visibleEps.map(({ it, idx }) => {
+                    const active = idx === state.currentEpIdx;
+                    const watched = Boolean(state.progress[`${m.slug}::${it.slug}`]);
+                    return `
+                      <button type="button" onclick="selectEpisode(${idx})" class="px-2 py-2 rounded-lg text-xs font-bold border transition-all truncate ${
+                        active
+                          ? 'bg-gold text-obsidian border-gold shadow-lg'
+                          : watched
+                          ? 'bg-white/10 text-gold/90 border-gold/25 hover:border-gold'
+                          : 'bg-obsidian text-gray-300 border-white/10 hover:border-gold/50 hover:text-white'
+                      }">
+                        ${escapeHtml(formatEpName(it.name))}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Movie Info Card -->
+            <div class="p-4 rounded-2xl bg-card border border-white/10 space-y-4 h-fit">
+              <div class="flex gap-3">
+                <img src="${escapeHtml(m.poster_url)}" alt="${escapeHtml(m.name)}" class="w-24 aspect-[2/3] rounded-lg object-cover border border-white/10 shrink-0" />
+                <div class="space-y-1.5 min-w-0">
+                  <h2 class="text-base font-extrabold text-white leading-snug">${escapeHtml(m.name)}</h2>
+                  <p class="text-xs text-gold/90 italic truncate">${escapeHtml(m.origin_name)}</p>
+                  <div class="flex flex-wrap gap-1 pt-1">
+                    ${m.year ? `<span class="px-2 py-0.5 rounded bg-gold text-obsidian text-[10px] font-extrabold">${escapeHtml(m.year)}</span>` : ''}
+                    ${m.time ? `<span class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-semibold">${escapeHtml(m.time)}</span>` : ''}
+                    ${m.quality ? `<span class="px-2 py-0.5 rounded bg-hdGreen text-[10px] font-bold">${escapeHtml(m.quality)}</span>` : ''}
+                    ${m.rating ? `<span class="px-2 py-0.5 rounded bg-gold/20 text-gold text-[10px] font-bold">★ ${escapeHtml(m.rating)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              ${m.content ? `<p class="text-xs text-gray-300 leading-relaxed">${escapeHtml(m.content)}</p>` : ''}
+              ${m.category?.length ? `
+                <div class="text-xs flex flex-wrap gap-1 items-center">
+                  <span class="text-gray-400 font-semibold mr-1">Thể loại:</span>
+                  ${m.category.map((c) => `<button type="button" onclick="openBrowseWithGenre('${escapeHtml(c.slug)}', '${escapeHtml(c.name)}')" class="px-2 py-0.5 rounded bg-white/5 hover:bg-gold/20 hover:text-gold border border-white/10 text-[11px]">${escapeHtml(c.name)}</button>`).join('')}
+                </div>
+              ` : ''}
+              ${m.country?.length ? `
+                <div class="text-xs flex flex-wrap gap-1 items-center">
+                  <span class="text-gray-400 font-semibold mr-1">Quốc gia:</span>
+                  ${m.country.map((c) => `<button type="button" onclick="openBrowseWithCountry('${escapeHtml(c.slug)}', '${escapeHtml(c.name)}')" class="px-2 py-0.5 rounded bg-white/5 hover:bg-gold/20 hover:text-gold border border-white/10 text-[11px]">${escapeHtml(c.name)}</button>`).join('')}
+                </div>
+              ` : ''}
+              ${m.actor?.length ? `
+                <div class="text-xs">
+                  <span class="text-gray-400 font-semibold">Diễn viên: </span>
+                  <span class="text-gray-200">${m.actor.slice(0, 8).map((a) => escapeHtml(a)).join(', ')}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Related Movies -->
+          <div id="related-movies-section"></div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function renderEpisodeGridOnly() {
+      const m = state.currentMovie;
+      const sv = state.currentEpisodes[state.currentServerIdx];
+      const box = document.getElementById('episode-grid-box');
+      if (!m || !sv || !box) return;
+      const allEps = sv.server_data || [];
+      const chunkSize = 50;
+      const q = (state.epSearchQuery || '').trim().toLowerCase();
+      const visibleEps = q
+        ? allEps.map((it, idx) => ({ it, idx })).filter(({ it }) => formatEpName(it.name).toLowerCase().includes(q))
+        : allEps.slice(state.epRangeIdx * chunkSize, (state.epRangeIdx + 1) * chunkSize).map((it, i) => ({ it, idx: state.epRangeIdx * chunkSize + i }));
+
+      document.querySelectorAll('.ep-range-btn').forEach((btn, i) => {
+        btn.className = `ep-range-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${i === state.epRangeIdx ? 'bg-gold/20 border-gold text-gold' : 'bg-obsidian border-white/10 text-gray-400 hover:text-white'}`;
+      });
+
+      box.innerHTML = visibleEps.length === 0
+        ? `<div class="col-span-full text-center text-xs text-gray-400 py-4">Không tìm thấy tập phù hợp</div>`
+        : visibleEps.map(({ it, idx }) => {
+            const active = idx === state.currentEpIdx;
+            const watched = Boolean(state.progress[`${m.slug}::${it.slug}`]);
+            return `
+              <button type="button" onclick="selectEpisode(${idx})" class="px-2 py-2 rounded-lg text-xs font-bold border transition-all truncate ${
+                active
+                  ? 'bg-gold text-obsidian border-gold shadow-lg'
+                  : watched
+                  ? 'bg-white/10 text-gold/90 border-gold/25 hover:border-gold'
+                  : 'bg-obsidian text-gray-300 border-white/10 hover:border-gold/50 hover:text-white'
+              }">
+                ${escapeHtml(formatEpName(it.name))}
+              </button>
+            `;
+          }).join('');
+    }
+
+    function formatEpName(name = '') {
+      const t = String(name).trim();
+      if (/^\d+$/.test(t)) return `Tập ${t}`;
+      return t || 'Full';
+    }
+
+    function setVideoBrightness(val) {
+      const b = Number(val) || 100;
+      state.settings.brightness = b;
+      safeStorage.set(STORAGE_KEYS.settings, state.settings);
+      const vp = document.getElementById('main-video-player');
+      if (vp) vp.style.filter = `brightness(${b}%)`;
+    }
+
+    function loadCurrentEpisodeStream() {
+      const m = state.currentMovie;
+      const sv = state.currentEpisodes[state.currentServerIdx];
+      const ep = sv?.server_data?.[state.currentEpIdx];
+      const viewport = document.getElementById('player-viewport');
+      if (!viewport || !ep) return;
+
+      clearAutoNextCountdown();
+      if (state.hlsInstance) {
+        try { state.hlsInstance.destroy(); } catch {}
+        state.hlsInstance = null;
+      }
+
+      recordHistory(m, ep);
+
+      const hasHls = Boolean(ep.link_m3u8);
+      const hasEmbed = Boolean(ep.link_embed);
+      const useHls = state.settings.preferHls && state.playerMode === 'hls' && hasHls;
+
+      const modeBtn = document.getElementById('player-mode-btn');
+      if (modeBtn) modeBtn.innerHTML = `<i data-lucide="cpu" class="w-3.5 h-3.5 text-gold"></i><span>${useHls ? 'HLS' : 'Embed'}</span>`;
+
+      if (useHls) {
+        const saved = state.progress[`${m.slug}::${ep.slug}`];
+        state.pendingResumeTime = state.settings.autoResume && saved && saved.time > 8 ? saved.time : null;
+        mountHlsVideo(viewport, ep.link_m3u8, m.thumb_url || m.poster_url, true);
+      } else if (hasEmbed) {
+        viewport.innerHTML = `
+          <iframe
+            src="${escapeHtml(ep.link_embed)}"
+            title="${escapeHtml(m.name)}"
+            class="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowfullscreen
+          ></iframe>
+        `;
+      } else {
+        viewport.innerHTML = `<div class="p-6 text-center text-sm text-gray-400">Tập này chưa có nguồn phát khả dụng. Hãy thử chọn server khác.</div>`;
+      }
+      refreshIcons();
+    }
+
+    function mountHlsVideo(viewport, streamUrl, posterUrl, trackProgress = false) {
+      viewport.innerHTML = `
+        <video
+          id="main-video-player"
+          class="w-full h-full bg-black"
+          controls
+          playsinline
+          autoplay
+          style="filter: brightness(${state.settings.brightness || 100}%)"
+          poster="${escapeHtml(posterUrl || '')}"
+        ></video>
+      `;
+      const video = document.getElementById('main-video-player');
+      if (!video) return;
+
+      video.playbackRate = Number(state.settings.playbackRate) || 1;
+      video.addEventListener('loadedmetadata', () => {
+        if (state.pendingResumeTime && video.duration && state.pendingResumeTime < video.duration - 15) {
+          video.currentTime = state.pendingResumeTime;
+          showToast(`Tiếp tục xem từ ${formatTime(state.pendingResumeTime)}`, 'success');
+        }
+        state.pendingResumeTime = null;
+      }, { once: true });
+
+      if (trackProgress) {
+        video.addEventListener('timeupdate', () => {
+          const now = Date.now();
+          if (now - state.lastProgressSave > 4000) {
+            state.lastProgressSave = now;
+            saveVideoProgress(video);
+          }
+        });
+        video.addEventListener('pause', () => saveVideoProgress(video));
+        video.addEventListener('ended', handleEpisodeEnded);
+      }
+
+      if (window.Hls && Hls.isSupported() && /\.m3u8/i.test(streamUrl)) {
+        const hls = new Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 30, backBufferLength: 30 });
+        hls.loadSource(streamUrl);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+            else {
+              hls.destroy();
+              const sv = state.currentEpisodes[state.currentServerIdx];
+              const ep = sv?.server_data?.[state.currentEpIdx];
+              if (ep && ep.link_embed) {
+                showToast('Luồng HLS lỗi, tự động chuyển sang Embed...', 'info');
+                state.playerMode = 'embed';
+                loadCurrentEpisodeStream();
+              } else {
+                showToast('Không phát được luồng video này. Thử đổi server khác.', 'error');
+              }
+            }
+          }
+        });
+        state.hlsInstance = hls;
+      } else {
+        video.src = streamUrl;
+      }
+    }
+
+    function renderCustomWatch(url, title) {
+      const main = document.getElementById('app-main');
+      main.innerHTML = `
+        <div class="max-w-[1280px] mx-auto px-3 sm:px-6 pt-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="navigateTo('home')" class="text-xs text-gray-300 hover:text-gold flex items-center gap-1">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại
+            </button>
+            <h1 class="text-sm font-bold text-white truncate max-w-md">${escapeHtml(title || 'Phát link cá nhân')}</h1>
+          </div>
+          <div id="player-stage" class="rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl">
+            <div id="player-viewport" class="relative w-full aspect-video bg-black"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-card border border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="skipVideo(-10)" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold">-10s</button>
+              <button type="button" onclick="skipVideo(10)" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold">+10s</button>
+              <button type="button" onclick="skipVideo(85)" class="px-3 py-1.5 rounded-lg bg-gold/15 border border-gold/30 text-gold text-xs font-bold">+85s</button>
+            </div>
+            <button type="button" onclick="toggleCinemaMode()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="moon" class="w-3.5 h-3.5 text-gold"></i> Tắt đèn
+            </button>
+          </div>
+        </div>
+      `;
+      const viewport = document.getElementById('player-viewport');
+      if (/\.(m3u8|mp4|webm|ogg)(\?|$)/i.test(url)) mountHlsVideo(viewport, url, '', false);
+      else viewport.innerHTML = `<iframe src="${escapeHtml(url)}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      refreshIcons();
+    }
+
+    function playCustomLink(e) {
+      e.preventDefault();
+      const url = (document.getElementById('custom-url-input')?.value || '').trim();
+      const title = (document.getElementById('custom-title-input')?.value || '').trim();
+      if (!url) return;
+      closeModal('custom-player-modal');
+      navigateTo('custom-watch', { url, title });
+    }
+
+    function selectServer(idx) {
+      state.currentServerIdx = idx;
+      const sv = state.currentEpisodes[idx];
+      if (state.currentEpIdx >= (sv?.server_data?.length || 0)) state.currentEpIdx = 0;
+      state.epRangeIdx = Math.floor(state.currentEpIdx / 50);
+      renderWatchShell();
+      loadCurrentEpisodeStream();
+      showToast(`Đang phát server: ${sv?.server_name}`, 'info');
+    }
+
+    function selectEpisode(idx) {
+      state.currentEpIdx = idx;
+      state.epRangeIdx = Math.floor(idx / 50);
+      renderWatchShell();
+      loadCurrentEpisodeStream();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function playPrevEpisode() {
+      if (state.currentEpIdx > 0) selectEpisode(state.currentEpIdx - 1);
+      else showToast('Đang ở tập đầu tiên', 'info');
+    }
+
+    function playNextEpisode() {
+      clearAutoNextCountdown();
+      const sv = state.currentEpisodes[state.currentServerIdx];
+      if (sv && state.currentEpIdx + 1 < sv.server_data.length) selectEpisode(state.currentEpIdx + 1);
+      else showToast('Đã tới tập cuối cùng', 'info');
+    }
+
+    function handleEpisodeEnded() {
+      if (state.sleepTimerMode === 'episode') {
+        clearSleepTimer();
+        showToast('Đã hết tập — Hẹn giờ tắt đã kích hoạt', 'info');
+        return;
+      }
+      const sv = state.currentEpisodes[state.currentServerIdx];
+      if (state.settings.autoNext && sv && state.currentEpIdx + 1 < sv.server_data.length) {
+        let secs = 5;
+        const banner = document.getElementById('autonext-banner');
+        const label = document.getElementById('autonext-label');
+        if (banner && label) {
+          banner.classList.remove('hidden');
+          label.textContent = `Sau ${secs} giây...`;
+        }
+        clearAutoNextCountdown();
+        state.autoNextCountdownId = setInterval(() => {
+          secs -= 1;
+          if (label) label.textContent = `Sau ${secs} giây...`;
+          if (secs <= 0) playNextEpisode();
+        }, 1000);
+      }
+    }
+
+    function clearAutoNextCountdown() {
+      if (state.autoNextCountdownId) {
+        clearInterval(state.autoNextCountdownId);
+        state.autoNextCountdownId = null;
+      }
+      document.getElementById('autonext-banner')?.classList.add('hidden');
+    }
+
+    function skipVideo(delta) {
+      const video = document.getElementById('main-video-player');
+      if (!video) return;
+      video.currentTime = Math.max(0, Math.min(video.duration || Infinity, video.currentTime + delta));
+      showToast(`${delta > 0 ? '+' : ''}${delta} giây`, 'info');
+    }
+
+    function setPlaybackRate(rate) {
+      const r = Number(rate) || 1;
+      state.settings.playbackRate = r;
+      safeStorage.set(STORAGE_KEYS.settings, state.settings);
+      const video = document.getElementById('main-video-player');
+      if (video) video.playbackRate = r;
+      showToast(`Tốc độ phát: ${r}x`, 'info');
+    }
+
+    function togglePlayerMode() {
+      state.playerMode = state.playerMode === 'hls' ? 'embed' : 'hls';
+      loadCurrentEpisodeStream();
+      showToast(`Chế độ phát: ${state.playerMode.toUpperCase()}`, 'info');
+    }
+
+    function toggleCinemaMode(force) {
+      const on = typeof force === 'boolean' ? force : !document.body.classList.contains('cinema-mode');
+      document.body.classList.toggle('cinema-mode', on);
+    }
+
+    async function togglePiP() {
+      const video = document.getElementById('main-video-player');
+      if (!video) return;
+      try {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else await video.requestPictureInPicture();
+      } catch {
+        showToast('Trình duyệt không hỗ trợ PiP cho luồng này', 'info');
+      }
+    }
+
+    function setSleepTimer(val) {
+      clearSleepTimer();
+      const status = document.getElementById('sleep-status');
+      if (!val) return;
+      state.sleepTimerMode = val;
+      if (val === 'episode') {
+        if (status) {
+          status.textContent = '⏱ Sẽ dừng khi hết tập hiện tại';
+          status.classList.remove('hidden');
+        }
+        showToast('Hẹn giờ tắt: khi hết tập', 'success');
+        return;
+      }
+      const mins = Number(val);
+      state.sleepEndsAt = Date.now() + mins * 60 * 1000;
+      const tick = () => {
+        const left = state.sleepEndsAt - Date.now();
+        if (left <= 0) {
+          const video = document.getElementById('main-video-player');
+          if (video) video.pause();
+          clearSleepTimer();
+          showToast('Đã tự động dừng phát theo hẹn giờ', 'success');
+        } else if (status) {
+          status.textContent = `⏱ Hẹn giờ tắt còn ${formatTime(left / 1000)}`;
+          status.classList.remove('hidden');
+        }
+      };
+      tick();
+      state.sleepTickId = setInterval(tick, 1000);
+      showToast(`Hẹn giờ tắt sau ${mins} phút`, 'success');
+    }
+
+    function clearSleepTimer() {
+      if (state.sleepTickId) {
+        clearInterval(state.sleepTickId);
+        state.sleepTickId = null;
+      }
+      state.sleepTimerMode = null;
+      state.sleepEndsAt = null;
+      document.getElementById('sleep-status')?.classList.add('hidden');
+      const sel = document.getElementById('sleep-select');
+      if (sel) sel.value = '';
+    }
+
+    /* =========================================================
+       9. HISTORY, FAVORITES & BACKUP
+       ========================================================= */
+    function saveVideoProgress(video) {
+      const m = state.currentMovie;
+      const sv = state.currentEpisodes[state.currentServerIdx];
+      const ep = sv?.server_data?.[state.currentEpIdx];
+      if (!m || !ep || !video || !Number.isFinite(video.currentTime)) return;
+      state.progress[`${m.slug}::${ep.slug}`] = {
+        time: Math.floor(video.currentTime),
+        duration: Math.floor(video.duration || 0),
+        updatedAt: Date.now(),
+      };
+      safeStorage.set(STORAGE_KEYS.progress, state.progress);
+    }
+
+    function recordHistory(movie, ep) {
+      const entry = {
+        id: movie.id,
+        slug: movie.slug,
+        name: movie.name,
+        origin_name: movie.origin_name,
+        poster_url: movie.poster_url,
+        thumb_url: movie.thumb_url,
+        year: movie.year,
+        quality: movie.quality,
+        lang: movie.lang,
+        source: movie.source,
+        epSlug: ep.slug,
+        epName: formatEpName(ep.name),
+        updatedAt: Date.now(),
+      };
+      state.history = [entry, ...state.history.filter((h) => h.slug !== movie.slug)].slice(0, 60);
+      safeStorage.set(STORAGE_KEYS.history, state.history);
+    }
+
+    function isFavorite(slug) {
+      return state.favorites.some((f) => f.slug === slug);
+    }
+
+    function toggleFavoriteFromObj(slug) {
+      let movie = null;
+      if (state.currentMovie && state.currentMovie.slug === slug) movie = state.currentMovie;
+      else movie = [...state.heroMovies, ...(homeCache?.tm || []), ...(homeCache?.series || []), ...(homeCache?.single || []), ...(homeCache?.anime || []), ...state.history, ...state.favorites].find((m) => m && m.slug === slug);
+      if (!movie) return;
+
+      if (isFavorite(slug)) {
+        state.favorites = state.favorites.filter((f) => f.slug !== slug);
+        showToast('Đã xóa khỏi Tủ phim WPhim', 'info');
+      } else {
+        state.favorites = [{
+          id: movie.id,
+          slug: movie.slug,
+          name: movie.name,
+          origin_name: movie.origin_name,
+          poster_url: movie.poster_url,
+          thumb_url: movie.thumb_url,
+          year: movie.year,
+          quality: movie.quality,
+          lang: movie.lang,
+          source: movie.source,
+          episode_current: movie.episode_current || '',
+        }, ...state.favorites];
+        showToast('Đã lưu vào Tủ phim yêu thích', 'success');
+      }
+      safeStorage.set(STORAGE_KEYS.favorites, state.favorites);
+      if (state.route.name === 'home' && state.heroMovies.length) updateHeroSlide();
+      if (state.route.name === 'watch') {
+        const favBtn = document.getElementById('watch-fav-btn');
+        if (favBtn) {
+          favBtn.innerHTML = `<i data-lucide="bookmark" class="w-3.5 h-3.5 ${isFavorite(slug) ? 'fill-gold text-gold' : ''}"></i><span class="hidden sm:inline">${isFavorite(slug) ? 'Đã lưu' : 'Lưu phim'}</span>`;
+          refreshIcons();
+        }
+      }
+      if (state.route.name === 'library') renderLibrary();
+    }
+
+    function removeHistoryItem(slug) {
+      state.history = state.history.filter((h) => h.slug !== slug);
+      safeStorage.set(STORAGE_KEYS.history, state.history);
+      renderLibrary();
+      showToast('Đã xóa khỏi lịch sử', 'info');
+    }
+
+    function renderLibrary() {
+      const main = document.getElementById('app-main');
+      const tab = state.libraryTab;
+      const list = tab === 'favorites' ? state.favorites : state.history;
+
+      main.innerHTML = `
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h1 class="text-2xl font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="bookmark" class="w-6 h-6 text-gold"></i> Tủ phim WPhim
+            </h1>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="state.libraryTab='continue';renderLibrary()" class="px-4 py-2 rounded-xl text-xs font-bold border ${tab !== 'favorites' ? 'bg-gold text-obsidian border-gold' : 'bg-card border-white/10 text-gray-300'}">Lịch sử xem (${state.history.length})</button>
+              <button type="button" onclick="state.libraryTab='favorites';renderLibrary()" class="px-4 py-2 rounded-xl text-xs font-bold border ${tab === 'favorites' ? 'bg-gold text-obsidian border-gold' : 'bg-card border-white/10 text-gray-300'}">Đã lưu (${state.favorites.length})</button>
+            </div>
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="py-20 text-center space-y-3 rounded-2xl bg-card/60 border border-white/5">
+              <p class="text-sm text-gray-400">${tab === 'favorites' ? 'Bạn chưa lưu bộ phim nào vào tủ phim.' : 'Bạn chưa xem bộ phim nào.'}</p>
+              <button type="button" onclick="openBrowseType('phim-thuyet-minh', 'Phim Thuyết Minh')" class="px-5 py-2 rounded-xl bg-gold text-obsidian text-xs font-bold">Khám phá phim Thuyết Minh</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+              ${list.map((m) => {
+                const prog = tab !== 'favorites' ? state.progress[`${m.slug}::${m.epSlug}`] : null;
+                const pct = prog && prog.duration > 0 ? Math.round((prog.time / prog.duration) * 100) : null;
+                return `
+                  <div class="relative">
+                    ${movieCardHtml(m, { epSlug: m.epSlug || '', progressPct: pct, subtitle: m.epName || m.origin_name })}
+                    <button type="button" onclick="event.stopPropagation();${tab === 'favorites' ? `toggleFavoriteFromObj('${escapeHtml(m.slug)}')` : `removeHistoryItem('${escapeHtml(m.slug)}')`}" title="Xóa" class="absolute top-1.5 right-1.5 z-20 w-6 h-6 rounded-full bg-black/75 hover:bg-red-500 text-white flex items-center justify-center border border-white/15">
+                      <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function exportUserData() {
+      const payload = {
+        app: 'WPhim',
+        exportedAt: new Date().toISOString(),
+        settings: state.settings,
+        history: state.history,
+        favorites: state.favorites,
+        progress: state.progress,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wphim-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải xuống file sao lưu WPhim JSON', 'success');
+    }
+
+    function importUserData(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          if (Array.isArray(data.history)) state.history = data.history;
+          if (Array.isArray(data.favorites)) state.favorites = data.favorites;
+          if (data.progress && typeof data.progress === 'object') state.progress = data.progress;
+          safeStorage.set(STORAGE_KEYS.settings, state.settings);
+          safeStorage.set(STORAGE_KEYS.history, state.history);
+          safeStorage.set(STORAGE_KEYS.favorites, state.favorites);
+          safeStorage.set(STORAGE_KEYS.progress, state.progress);
+          updateTmPriorityBtn();
+          closeModal('settings-modal');
+          showToast('Đã khôi phục dữ liệu cá nhân WPhim!', 'success');
+          navigateTo(state.route.name, state.route.params);
+        } catch {
+          showToast('File JSON không hợp lệ', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmClearAllData() {
+      state.history = [];
+      state.favorites = [];
+      state.progress = {};
+      safeStorage.set(STORAGE_KEYS.history, []);
+      safeStorage.set(STORAGE_KEYS.favorites, []);
+      safeStorage.set(STORAGE_KEYS.progress, {});
+      closeModal('settings-modal');
+      showToast('Đã xóa toàn bộ lịch sử & tủ phim', 'info');
+      navigateTo(state.route.name, state.route.params);
+    }
+
+    /* =========================================================
+       10. KEYBOARD SHORTCUTS, SCROLL BUTTON & INIT
+       ========================================================= */
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (state.route.name !== 'watch' && state.route.name !== 'custom-watch') return;
+
+      const video = document.getElementById('main-video-player');
+      const k = e.key.toLowerCase();
+      if (k === 'c') toggleCinemaMode();
+      else if (k === 'n' && state.route.name === 'watch') playNextEpisode();
+      else if (k === 'i') skipVideo(85);
+      else if (video) {
+        if (k === ' ' || k === 'k') { e.preventDefault(); video.paused ? video.play() : video.pause(); }
+        else if (k === 'arrowleft') { e.preventDefault(); skipVideo(-10); }
+        else if (k === 'arrowright') { e.preventDefault(); skipVideo(10); }
+        else if (k === 'm') video.muted = !video.muted;
+        else if (k === 'f') {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else video.requestFullscreen?.();
+        }
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (!btn) return;
+      if (window.scrollY > 450) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('search-input')?.addEventListener('input', (e) => {
+      document.getElementById('search-clear-btn')?.classList.toggle('hidden', !e.target.value.trim());
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      updateTmPriorityBtn();
+      navigateTo('home');
+    });
+  </script>
+</body>
+</html>
