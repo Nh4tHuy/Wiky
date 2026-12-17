@@ -330,6 +330,13 @@
           <h4 class="text-xs font-bold uppercase tracking-wider text-gold">Tối ưu trải nghiệm xem</h4>
           <label class="flex items-center justify-between gap-4 cursor-pointer">
             <div>
+              <div class="text-sm font-semibold text-white">Gộp song song cả 3 nguồn API</div>
+              <div class="text-xs text-gray-400">Gọi đồng thời KKPhim + NguonC + OPhim để tự chọn bản nét &amp; Thuyết minh tốt nhất</div>
+            </div>
+            <input id="opt-aggregate-all" type="checkbox" onchange="updateSetting('aggregateAllSources', this.checked)" class="w-5 h-5 accent-[#ffd875] rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
               <div class="text-sm font-semibold text-white">Ưu tiên phim năm mới nhất lên trước</div>
               <div class="text-xs text-gray-400">Luôn đưa phim phát hành mới nhất (2026, 2025...) lên đầu danh sách</div>
             </div>
@@ -443,6 +450,7 @@
 
     const DEFAULT_SETTINGS = {
       apiSource: 'kkphim',
+      aggregateAllSources: true,
       newestFirst: true,
       prioritizeTM: true,
       autoNext: true,
@@ -474,6 +482,8 @@
       sleepTickId: null,
       autoNextCountdownId: null,
       deferredInstallPrompt: null,
+      lastSourceStats: null,
+      bestServerReason: '',
       filters: {
         type: 'phim-thuyet-minh', // phim-moi | phim-thuyet-minh | phim-long-tieng | phim-bo | phim-le | hoat-hinh | tv-shows
         genre: 'all',
@@ -651,6 +661,94 @@
       return { rank: 0, code: 'HD', label: text || 'Vietsub', isDubbed: false };
     }
 
+    function detectQualityScore(qualityText = '') {
+      const q = String(qualityText || '').toLowerCase();
+      if (q.includes('4k') || q.includes('2160') || q.includes('uhd')) return 5;
+      if (q.includes('fhd') || q.includes('1080') || q.includes('full hd') || q.includes('bluray')) return 4;
+      if (q.includes('hd') || q.includes('720')) return 3;
+      if (q.includes('sd') || q.includes('480')) return 2;
+      if (q.includes('cam') || q.includes('ts') || q.includes('trailer')) return 1;
+      return 0;
+    }
+
+    function normalizeDedupeKey(item) {
+      const baseTitle = String(item.origin_name || item.name || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '')
+        .trim();
+      const y = parseYearNum(item.year);
+      if (baseTitle && y) return `${baseTitle}_${y}`;
+      return String(item.slug || item.id || Math.random()).toLowerCase();
+    }
+
+    function computeQualityAudioScore(item) {
+      const audioRank = detectAudioType(item.lang).rank;
+      const qScore = detectQualityScore(item.quality);
+      const rScore = parseFloat(item.rating) || 0;
+      return (state.settings.prioritizeTM ? audioRank * 100 : 0) + qScore * 15 + (rScore > 0 ? 5 : 0);
+    }
+
+    function mergeMultiSourceMovies(resultArrays) {
+      const map = new Map();
+      const sourceStats = { kkphim: 0, nguonc: 0, ophim: 0 };
+
+      for (const entry of resultArrays) {
+        if (!entry || !Array.isArray(entry.items)) continue;
+        sourceStats[entry.source] = (sourceStats[entry.source] || 0) + entry.items.length;
+
+        for (const item of entry.items) {
+          const key = normalizeDedupeKey(item);
+          if (!map.has(key)) {
+            map.set(key, {
+              ...item,
+              availableSources: [entry.source],
+            });
+          } else {
+            const existing = map.get(key);
+            if (!existing.availableSources.includes(entry.source)) {
+              existing.availableSources.push(entry.source);
+            }
+            const exAudio = detectAudioType(existing.lang);
+            const itAudio = detectAudioType(item.lang);
+            const exQ = detectQualityScore(existing.quality);
+            const itQ = detectQualityScore(item.quality);
+
+            // Pick better overall metadata entry
+            const best = computeQualityAudioScore(item) > computeQualityAudioScore(existing)
+              ? { ...item }
+              : { ...existing };
+
+            // Always keep highest quality label found across sources
+            if (itQ > exQ) best.quality = item.quality;
+            else if (exQ >= itQ) best.quality = existing.quality;
+
+            // Always keep dubbed/Thuyet Minh audio label if ANY source has it
+            if (itAudio.rank > exAudio.rank) best.lang = item.lang;
+            else best.lang = existing.lang;
+
+            // Keep richest metadata fields
+            if (!best.rating && (existing.rating || item.rating)) best.rating = existing.rating || item.rating;
+            if (!best.year && (existing.year || item.year)) best.year = existing.year || item.year;
+            if (!best.poster_url && (existing.poster_url || item.poster_url)) best.poster_url = existing.poster_url || item.poster_url;
+            if (!best.thumb_url && (existing.thumb_url || item.thumb_url)) best.thumb_url = existing.thumb_url || item.thumb_url;
+            if (!best.episode_current && (existing.episode_current || item.episode_current)) best.episode_current = existing.episode_current || item.episode_current;
+            if ((!best.category || !best.category.length) && (existing.category?.length || item.category?.length)) {
+              best.category = existing.category?.length ? existing.category : item.category;
+            }
+            if ((!best.country || !best.country.length) && (existing.country?.length || item.country?.length)) {
+              best.country = existing.country?.length ? existing.country : item.country;
+            }
+            best.availableSources = existing.availableSources;
+            map.set(key, best);
+          }
+        }
+      }
+
+      return { items: Array.from(map.values()), sourceStats };
+    }
+
     function normalizeMovieTypeSlug(rawType = '') {
       const t = String(rawType).toLowerCase();
       if (t.includes('series') || t.includes('phim-bo') || t.includes('bộ')) return 'phim-bo';
@@ -672,25 +770,31 @@
         const yb = parseYearNum(b.year);
         const ra = detectAudioType(a.lang).rank;
         const rb = detectAudioType(b.lang).rank;
+        const qa = detectQualityScore(a.quality);
+        const qb = detectQualityScore(b.quality);
         const scoreA = parseFloat(a.rating) || 0;
         const scoreB = parseFloat(b.rating) || 0;
 
         if (sortMode === 'year-tm') {
           if (yb !== ya) return yb - ya;
           if (rb !== ra) return rb - ra;
+          if (qb !== qa) return qb - qa;
           return scoreB - scoreA;
         }
         if (sortMode === 'year-desc') {
           if (yb !== ya) return yb - ya;
+          if (qb !== qa) return qb - qa;
           return scoreB - scoreA;
         }
         if (sortMode === 'tm-first') {
           if (rb !== ra) return rb - ra;
+          if (qb !== qa) return qb - qa;
           if (yb !== ya) return yb - ya;
           return scoreB - scoreA;
         }
         if (sortMode === 'rating-desc') {
           if (scoreB !== scoreA) return scoreB - scoreA;
+          if (qb !== qa) return qb - qa;
           return yb - ya;
         }
         if (sortMode === 'name-asc') {
@@ -832,61 +936,90 @@
       }
     }
 
-    async function apiGetFilteredList({ type = 'phim-thuyet-minh', genre = 'all', country = 'all', year = 'all', page = 1 } = {}) {
-      const order = [state.settings.apiSource, 'kkphim', 'nguonc', 'ophim'].filter((v, i, a) => a.indexOf(v) === i);
+    async function fetchListFromSingleSource(src, { type = 'phim-thuyet-minh', genre = 'all', country = 'all', year = 'all', page = 1 }) {
       const sortQuery = 'sort_field=year&sort_type=desc';
       const exactYear = /^\d{4}$/.test(String(year)) ? `&year=${year}` : '';
       const catParam = genre !== 'all' ? `&category=${genre}` : '';
       const ctryParam = country !== 'all' ? `&country=${country}` : '';
 
-      for (const src of order) {
-        try {
-          if (src === 'nguonc') {
-            let path = `/api/films/phim-moi-cap-nhat?page=${page}`;
-            if (genre !== 'all') path = `/api/films/the-loai/${genre}?page=${page}`;
-            else if (country !== 'all') path = `/api/films/quoc-gia/${country}?page=${page}`;
-            else if (['phim-bo', 'phim-le', 'hoat-hinh', 'tv-shows'].includes(type)) path = `/api/films/danh-sach/${type}?page=${page}`;
-            else if (type === 'phim-thuyet-minh') path = `/api/films/danh-sach/phim-bo?page=${page}`;
-            else if (type === 'phim-long-tieng') path = `/api/films/danh-sach/phim-le?page=${page}`;
-            const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}${path}`);
-            const parsed = normalizeNguoncList(json);
-            if (parsed.items.length > 0) return { ...parsed, source: src };
-          } else {
-            const base = API_CONFIG[src].base;
-            let path = '';
-            if (type === 'phim-moi' && genre === 'all' && country === 'all' && !exactYear) {
-              path = `/danh-sach/phim-moi-cap-nhat?page=${page}`;
-            } else if (['phim-thuyet-minh', 'phim-long-tieng', 'phim-bo', 'phim-le', 'hoat-hinh', 'tv-shows'].includes(type)) {
-              path = `/v1/api/danh-sach/${type}?page=${page}&limit=24&${sortQuery}${catParam}${ctryParam}${exactYear}`;
-            } else if (genre !== 'all') {
-              path = `/v1/api/the-loai/${genre}?page=${page}&limit=24&${sortQuery}${ctryParam}${exactYear}`;
-            } else if (country !== 'all') {
-              path = `/v1/api/quoc-gia/${country}?page=${page}&limit=24&${sortQuery}${catParam}${exactYear}`;
-            } else {
-              path = `/v1/api/danh-sach/phim-bo?page=${page}&limit=24&${sortQuery}${exactYear}`;
+      if (src === 'nguonc') {
+        let path = `/api/films/phim-moi-cap-nhat?page=${page}`;
+        if (genre !== 'all') path = `/api/films/the-loai/${genre}?page=${page}`;
+        else if (country !== 'all') path = `/api/films/quoc-gia/${country}?page=${page}`;
+        else if (['phim-bo', 'phim-le', 'hoat-hinh', 'tv-shows'].includes(type)) path = `/api/films/danh-sach/${type}?page=${page}`;
+        else if (type === 'phim-thuyet-minh') path = `/api/films/danh-sach/phim-bo?page=${page}`;
+        else if (type === 'phim-long-tieng') path = `/api/films/danh-sach/phim-le?page=${page}`;
+        const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}${path}`);
+        const parsed = normalizeNguoncList(json);
+        return { ...parsed, source: src };
+      }
+
+      const base = API_CONFIG[src].base;
+      let path = '';
+      if (type === 'phim-moi' && genre === 'all' && country === 'all' && !exactYear) {
+        path = `/danh-sach/phim-moi-cap-nhat?page=${page}`;
+      } else if (['phim-thuyet-minh', 'phim-long-tieng', 'phim-bo', 'phim-le', 'hoat-hinh', 'tv-shows'].includes(type)) {
+        path = `/v1/api/danh-sach/${type}?page=${page}&limit=24&${sortQuery}${catParam}${ctryParam}${exactYear}`;
+      } else if (genre !== 'all') {
+        path = `/v1/api/the-loai/${genre}?page=${page}&limit=24&${sortQuery}${ctryParam}${exactYear}`;
+      } else if (country !== 'all') {
+        path = `/v1/api/quoc-gia/${country}?page=${page}&limit=24&${sortQuery}${catParam}${exactYear}`;
+      } else {
+        path = `/v1/api/danh-sach/phim-bo?page=${page}&limit=24&${sortQuery}${exactYear}`;
+      }
+      const json = await fetchJsonWithTimeout(`${base}${path}`);
+      const parsed = normalizeKkOrOphimList(json, src);
+      return { ...parsed, source: src };
+    }
+
+    async function apiGetFilteredList({ type = 'phim-thuyet-minh', genre = 'all', country = 'all', year = 'all', page = 1 } = {}) {
+      const aggregate = state.settings.aggregateAllSources !== false;
+
+      if (aggregate) {
+        const sources = ['kkphim', 'nguonc', 'ophim'];
+        const settled = await Promise.allSettled(
+          sources.map((src) => fetchListFromSingleSource(src, { type, genre, country, year, page }))
+        );
+        const okResults = settled
+          .filter((r) => r.status === 'fulfilled' && r.value.items.length > 0)
+          .map((r) => r.value);
+
+        if (okResults.length > 0) {
+          const merged = mergeMultiSourceMovies(okResults);
+          const maxTotalPages = Math.max(...okResults.map((r) => r.totalPages || 1));
+          state.lastSourceStats = merged.sourceStats;
+          return {
+            items: merged.items,
+            currentPage: page,
+            totalPages: maxTotalPages,
+            source: 'multi',
+            sourceStats: merged.sourceStats,
+          };
+        }
+      } else {
+        const order = [state.settings.apiSource, 'kkphim', 'nguonc', 'ophim'].filter((v, i, a) => a.indexOf(v) === i);
+        for (const src of order) {
+          try {
+            const parsed = await fetchListFromSingleSource(src, { type, genre, country, year, page });
+            if (parsed.items.length > 0) {
+              state.lastSourceStats = { [src]: parsed.items.length };
+              return parsed;
             }
-            const json = await fetchJsonWithTimeout(`${base}${path}`);
-            const parsed = normalizeKkOrOphimList(json, src);
-            if (parsed.items.length > 0) return { ...parsed, source: src };
-          }
-        } catch {
-          // Try next fallback source
+          } catch {}
         }
       }
 
       // Fallback pool for Thuyết Minh / Lồng Tiếng
       if (type === 'phim-thuyet-minh' || type === 'phim-long-tieng') {
         try {
-          const [p1, p2, p3] = await Promise.all([
-            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/phim-bo?page=${page}&limit=24&${sortQuery}`),
-            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/phim-le?page=${page}&limit=24&${sortQuery}`),
-            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=24&${sortQuery}`),
+          const settled = await Promise.allSettled([
+            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/phim-bo?page=${page}&limit=24&sort_field=year&sort_type=desc`),
+            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/phim-le?page=${page}&limit=24&sort_field=year&sort_type=desc`),
+            fetchJsonWithTimeout(`${API_CONFIG.kkphim.base}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=24&sort_field=year&sort_type=desc`),
           ]);
-          const combined = [
-            ...normalizeKkOrOphimList(p1, 'kkphim').items,
-            ...normalizeKkOrOphimList(p2, 'kkphim').items,
-            ...normalizeKkOrOphimList(p3, 'kkphim').items,
-          ];
+          const combined = settled
+            .filter((r) => r.status === 'fulfilled')
+            .flatMap((r) => normalizeKkOrOphimList(r.value, 'kkphim').items);
           const unique = Array.from(new Map(combined.map((m) => [m.slug, m])).values());
           const matched = filterByLangMode(unique, type === 'phim-thuyet-minh' ? 'tm' : 'lt');
           return {
@@ -894,36 +1027,174 @@
             currentPage: page,
             totalPages: Math.max(page + 1, 5),
             source: 'kkphim',
+            sourceStats: { kkphim: unique.length },
           };
         } catch {}
       }
 
-      throw new Error('Không thể kết nối tới nguồn phim. Vui lòng kiểm tra mạng hoặc đổi nguồn API trong Cài đặt.');
+      throw new Error('Không thể kết nối tới cả 3 nguồn phim (KKPhim, NguonC, OPhim). Vui lòng kiểm tra kết nối mạng.');
     }
 
     async function apiSearch(keyword, page = 1) {
       const q = encodeURIComponent(keyword.trim());
-      const order = [state.settings.apiSource, 'kkphim', 'nguonc', 'ophim'].filter((v, i, a) => a.indexOf(v) === i);
+      const aggregate = state.settings.aggregateAllSources !== false;
 
-      for (const src of order) {
-        try {
-          if (src === 'nguonc') {
-            const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}/api/films/search?keyword=${q}&page=${page}`);
-            const parsed = normalizeNguoncList(json);
-            if (parsed.items.length > 0) return { ...parsed, source: src };
-          } else {
-            const json = await fetchJsonWithTimeout(`${API_CONFIG[src].base}/v1/api/tim-kiem?keyword=${q}&page=${page}&limit=24&sort_field=year&sort_type=desc`);
-            const parsed = normalizeKkOrOphimList(json, src);
-            if (parsed.items.length > 0) return { ...parsed, source: src };
-          }
-        } catch {}
+      const searchOne = async (src) => {
+        if (src === 'nguonc') {
+          const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}/api/films/search?keyword=${q}&page=${page}`);
+          return { ...normalizeNguoncList(json), source: src };
+        }
+        const json = await fetchJsonWithTimeout(`${API_CONFIG[src].base}/v1/api/tim-kiem?keyword=${q}&page=${page}&limit=24&sort_field=year&sort_type=desc`);
+        return { ...normalizeKkOrOphimList(json, src), source: src };
+      };
+
+      if (aggregate) {
+        const settled = await Promise.allSettled(['kkphim', 'nguonc', 'ophim'].map(searchOne));
+        const okResults = settled
+          .filter((r) => r.status === 'fulfilled' && r.value.items.length > 0)
+          .map((r) => r.value);
+        if (okResults.length > 0) {
+          const merged = mergeMultiSourceMovies(okResults);
+          return {
+            items: merged.items,
+            currentPage: page,
+            totalPages: Math.max(...okResults.map((r) => r.totalPages || 1)),
+            source: 'multi',
+            sourceStats: merged.sourceStats,
+          };
+        }
+      } else {
+        const order = [state.settings.apiSource, 'kkphim', 'nguonc', 'ophim'].filter((v, i, a) => a.indexOf(v) === i);
+        for (const src of order) {
+          try {
+            const parsed = await searchOne(src);
+            if (parsed.items.length > 0) return parsed;
+          } catch {}
+        }
       }
-      return { items: [], currentPage: 1, totalPages: 1, source: state.settings.apiSource };
+      return { items: [], currentPage: 1, totalPages: 1, source: state.settings.apiSource, sourceStats: {} };
+    }
+
+    async function fetchDetailFromSingleSource(src, slug) {
+      if (src === 'nguonc') {
+        const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}/api/film/${encodeURIComponent(slug)}`);
+        const m = json?.movie;
+        if (!m) throw new Error('Not found');
+        return {
+          id: m.id || m.slug,
+          slug: m.slug,
+          name: m.name,
+          origin_name: m.original_name || m.name,
+          content: stripHtml(m.description || ''),
+          poster_url: formatImg(m.thumb_url || m.poster_url, ''),
+          thumb_url: formatImg(m.poster_url || m.thumb_url, ''),
+          year: parseYearNum(m.category?.['3']?.list?.[0]?.name || m.year) || '',
+          quality: m.quality || 'HD',
+          lang: m.language || 'Vietsub',
+          time: m.time || '',
+          episode_current: m.current_episode || '',
+          episode_total: m.total_episodes || '',
+          actor: m.casts ? m.casts.split(',').map((x) => x.trim()).filter(Boolean) : [],
+          director: m.director ? m.director.split(',').map((x) => x.trim()).filter(Boolean) : [],
+          category: Object.values(m.category || {}).flatMap((g) => (g.name === 'Thể loại' ? g.list || [] : [])),
+          country: Object.values(m.category || {}).flatMap((g) => (g.name === 'Quốc gia' ? g.list || [] : [])),
+          rating: '',
+          source: 'nguonc',
+          episodes: (m.episodes || []).map((sv) => ({
+            server_name: `[NguonC] ${sv.server_name || 'Server'}`,
+            raw_server_name: sv.server_name || 'Server',
+            sourceKey: 'nguonc',
+            quality: m.quality || 'HD',
+            server_data: (sv.items || []).map((ep) => ({
+              name: ep.name,
+              slug: ep.slug || ep.name,
+              link_m3u8: ep.m3u8 || '',
+              link_embed: ep.embed || '',
+            })),
+          })),
+        };
+      }
+
+      const base = API_CONFIG[src].base;
+      const json = await fetchJsonWithTimeout(`${base}/phim/${encodeURIComponent(slug)}`);
+      const m = json?.movie;
+      if (!m) throw new Error('Not found');
+      const label = API_CONFIG[src].name;
+      return {
+        id: m._id || m.slug,
+        slug: m.slug,
+        name: m.name,
+        origin_name: m.origin_name || m.name,
+        content: stripHtml(m.content || ''),
+        poster_url: formatImg(m.poster_url || m.thumb_url, API_CONFIG[src].img),
+        thumb_url: formatImg(m.thumb_url || m.poster_url, API_CONFIG[src].img),
+        year: parseYearNum(m.year) || '',
+        quality: m.quality || 'HD',
+        lang: m.lang || 'Vietsub',
+        time: m.time || '',
+        episode_current: m.episode_current || '',
+        episode_total: m.episode_total || '',
+        actor: Array.isArray(m.actor) ? m.actor : [],
+        director: Array.isArray(m.director) ? m.director : [],
+        category: Array.isArray(m.category) ? m.category : [],
+        country: Array.isArray(m.country) ? m.country : [],
+        rating: m.tmdb?.vote_average ? Number(m.tmdb.vote_average).toFixed(1) : (m.imdb?.vote_average ? Number(m.imdb.vote_average).toFixed(1) : ''),
+        source: src,
+        episodes: (json.episodes || []).map((sv) => ({
+          server_name: `[${label}] ${sv.server_name || 'Server'}`,
+          raw_server_name: sv.server_name || 'Server',
+          sourceKey: src,
+          quality: m.quality || 'HD',
+          server_data: (sv.server_data || []).map((ep) => ({
+            name: ep.name,
+            slug: ep.slug || ep.name,
+            link_m3u8: ep.link_m3u8 || '',
+            link_embed: ep.link_embed || '',
+          })),
+        })),
+      };
     }
 
     async function apiGetMovieDetail(slug, preferredSource) {
-      const cacheKey = `${preferredSource || state.settings.apiSource}:${slug}`;
+      const aggregate = state.settings.aggregateAllSources !== false;
+      const cacheKey = `${aggregate ? 'multi' : (preferredSource || state.settings.apiSource)}:${slug}`;
       if (state.detailCache.has(cacheKey)) return state.detailCache.get(cacheKey);
+
+      if (aggregate) {
+        const sources = ['kkphim', 'nguonc', 'ophim'];
+        const settled = await Promise.allSettled(sources.map((src) => fetchDetailFromSingleSource(src, slug)));
+        const okDetails = settled.filter((r) => r.status === 'fulfilled' && r.value).map((r) => r.value);
+
+        if (okDetails.length > 0) {
+          // Pick richest primary metadata
+          okDetails.sort((a, b) => computeQualityAudioScore(b) - computeQualityAudioScore(a));
+          const primary = { ...okDetails[0] };
+          const allEpisodes = [];
+          const foundSources = [];
+
+          for (const d of okDetails) {
+            if (!foundSources.includes(d.source)) foundSources.push(d.source);
+            if (!primary.content && d.content) primary.content = d.content;
+            if (!primary.rating && d.rating) primary.rating = d.rating;
+            if ((!primary.actor || !primary.actor.length) && d.actor?.length) primary.actor = d.actor;
+            if ((!primary.category || !primary.category.length) && d.category?.length) primary.category = d.category;
+            if ((!primary.country || !primary.country.length) && d.country?.length) primary.country = d.country;
+            if (detectQualityScore(d.quality) > detectQualityScore(primary.quality)) primary.quality = d.quality;
+            if (detectAudioType(d.lang).rank > detectAudioType(primary.lang).rank) primary.lang = d.lang;
+            for (const sv of (d.episodes || [])) {
+              if (sv.server_data && sv.server_data.length > 0) allEpisodes.push(sv);
+            }
+          }
+
+          // Sort servers: best Thuyết Minh + highest quality + has m3u8 first
+          allEpisodes.sort((a, b) => scoreServer(b) - scoreServer(a));
+
+          primary.episodes = allEpisodes;
+          primary.availableSources = foundSources;
+          state.detailCache.set(cacheKey, primary);
+          return primary;
+        }
+      }
 
       const order = [preferredSource, state.settings.apiSource, 'kkphim', 'nguonc', 'ophim']
         .filter(Boolean)
@@ -931,83 +1202,21 @@
 
       for (const src of order) {
         try {
-          if (src === 'nguonc') {
-            const json = await fetchJsonWithTimeout(`${API_CONFIG.nguonc.base}/api/film/${encodeURIComponent(slug)}`);
-            const m = json?.movie;
-            if (!m) continue;
-            const detail = {
-              id: m.id || m.slug,
-              slug: m.slug,
-              name: m.name,
-              origin_name: m.original_name || m.name,
-              content: stripHtml(m.description || ''),
-              poster_url: formatImg(m.thumb_url || m.poster_url, ''),
-              thumb_url: formatImg(m.poster_url || m.thumb_url, ''),
-              year: parseYearNum(m.category?.['3']?.list?.[0]?.name || m.year) || '',
-              quality: m.quality || 'HD',
-              lang: m.language || 'Vietsub',
-              time: m.time || '',
-              episode_current: m.current_episode || '',
-              episode_total: m.total_episodes || '',
-              actor: m.casts ? m.casts.split(',').map((s) => s.trim()).filter(Boolean) : [],
-              director: m.director ? m.director.split(',').map((s) => s.trim()).filter(Boolean) : [],
-              category: Object.values(m.category || {}).flatMap((g) => (g.name === 'Thể loại' ? g.list || [] : [])),
-              country: Object.values(m.category || {}).flatMap((g) => (g.name === 'Quốc gia' ? g.list || [] : [])),
-              rating: '',
-              source: 'nguonc',
-              episodes: (m.episodes || []).map((sv) => ({
-                server_name: sv.server_name || 'Server',
-                server_data: (sv.items || []).map((ep) => ({
-                  name: ep.name,
-                  slug: ep.slug || ep.name,
-                  link_m3u8: ep.m3u8 || '',
-                  link_embed: ep.embed || '',
-                })),
-              })),
-            };
-            state.detailCache.set(cacheKey, detail);
-            return detail;
-          } else {
-            const base = API_CONFIG[src].base;
-            const json = await fetchJsonWithTimeout(`${base}/phim/${encodeURIComponent(slug)}`);
-            const m = json?.movie;
-            if (!m) continue;
-            const detail = {
-              id: m._id || m.slug,
-              slug: m.slug,
-              name: m.name,
-              origin_name: m.origin_name || m.name,
-              content: stripHtml(m.content || ''),
-              poster_url: formatImg(m.poster_url || m.thumb_url, API_CONFIG[src].img),
-              thumb_url: formatImg(m.thumb_url || m.poster_url, API_CONFIG[src].img),
-              year: parseYearNum(m.year) || '',
-              quality: m.quality || 'HD',
-              lang: m.lang || 'Vietsub',
-              time: m.time || '',
-              episode_current: m.episode_current || '',
-              episode_total: m.episode_total || '',
-              actor: Array.isArray(m.actor) ? m.actor : [],
-              director: Array.isArray(m.director) ? m.director : [],
-              category: Array.isArray(m.category) ? m.category : [],
-              country: Array.isArray(m.country) ? m.country : [],
-              rating: m.tmdb?.vote_average ? Number(m.tmdb.vote_average).toFixed(1) : (m.imdb?.vote_average ? Number(m.imdb.vote_average).toFixed(1) : ''),
-              source: src,
-              episodes: (json.episodes || []).map((sv) => ({
-                server_name: sv.server_name || 'Server',
-                server_data: (sv.server_data || []).map((ep) => ({
-                  name: ep.name,
-                  slug: ep.slug || ep.name,
-                  link_m3u8: ep.link_m3u8 || '',
-                  link_embed: ep.link_embed || '',
-                })),
-              })),
-            };
-            state.detailCache.set(cacheKey, detail);
-            return detail;
-          }
+          const detail = await fetchDetailFromSingleSource(src, slug);
+          detail.availableSources = [src];
+          state.detailCache.set(cacheKey, detail);
+          return detail;
         } catch {}
       }
-      throw new Error('Không tìm thấy chi tiết phim từ các nguồn hiện tại.');
+      throw new Error('Không tìm thấy chi tiết phim từ cả 3 nguồn hiện tại.');
+    }
+
+    function scoreServer(sv) {
+      const audioRank = detectAudioType(sv.raw_server_name || sv.server_name || '').rank;
+      const qScore = detectQualityScore(sv.quality || '');
+      const hasM3u8 = (sv.server_data || []).some((e) => Boolean(e.link_m3u8)) ? 1 : 0;
+      const epCount = Math.min((sv.server_data || []).length, 200);
+      return (state.settings.prioritizeTM ? audioRank * 1000 : 0) + qScore * 120 + hasM3u8 * 60 + epCount * 0.2;
     }
 
     function stripHtml(html) {
@@ -1037,16 +1246,21 @@
 
     function pickBestServerIndex(episodes = []) {
       if (!Array.isArray(episodes) || episodes.length === 0) return 0;
-      if (!state.settings.prioritizeTM) return 0;
       let bestIdx = 0;
-      let bestRank = -1;
+      let bestScore = -1;
       episodes.forEach((sv, idx) => {
-        const rank = detectAudioType(sv.server_name || '').rank;
-        if (rank > bestRank) {
-          bestRank = rank;
+        const sc = scoreServer(sv);
+        if (sc > bestScore) {
+          bestScore = sc;
           bestIdx = idx;
         }
       });
+      const chosen = episodes[bestIdx];
+      if (chosen) {
+        const audio = detectAudioType(chosen.raw_server_name || chosen.server_name || '');
+        const hasM3u8 = (chosen.server_data || []).some((e) => Boolean(e.link_m3u8));
+        state.bestServerReason = `${audio.label} • ${chosen.quality || 'HD'}${hasM3u8 ? ' • HLS' : ''}`;
+      }
       return bestIdx;
     }
 
@@ -1100,6 +1314,8 @@
     }
 
     function openSettingsModal() {
+      const aggEl = document.getElementById('opt-aggregate-all');
+      if (aggEl) aggEl.checked = state.settings.aggregateAllSources !== false;
       document.getElementById('opt-newest-first').checked = Boolean(state.settings.newestFirst);
       document.getElementById('opt-tm-priority').checked = Boolean(state.settings.prioritizeTM);
       document.getElementById('opt-autonext').checked = Boolean(state.settings.autoNext);
@@ -1140,6 +1356,11 @@
       safeStorage.set(STORAGE_KEYS.settings, state.settings);
       if (key === 'prioritizeTM') updateTmPriorityBtn();
       if (key === 'newestFirst' && state.route.name === 'home') renderHome(false);
+      if (key === 'aggregateAllSources') {
+        state.detailCache.clear();
+        if (state.route.name === 'home') renderHome(true);
+        else if (state.route.name === 'browse') fetchAndRenderBrowse(1);
+      }
       showToast('Đã lưu cài đặt WPhim', 'success');
     }
 
@@ -1236,7 +1457,10 @@
 
           <div class="mt-2 px-0.5">
             <h3 class="text-xs sm:text-[13px] font-bold text-white group-hover:text-gold transition-colors line-clamp-1">${escapeHtml(movie.name)}</h3>
-            <p class="text-[11px] text-gray-400 mt-0.5 truncate">${escapeHtml(opts.subtitle || movie.origin_name || '')}</p>
+            <div class="flex items-center justify-between gap-1 mt-0.5">
+              <p class="text-[11px] text-gray-400 truncate">${escapeHtml(opts.subtitle || movie.origin_name || '')}</p>
+              ${movie.availableSources && movie.availableSources.length > 1 ? `<span class="shrink-0 text-[9px] font-bold text-gold/80 bg-gold/10 px-1 rounded">${movie.availableSources.length} nguồn</span>` : ''}
+            </div>
           </div>
         </div>
       `;
@@ -1735,7 +1959,11 @@
       const filtered = applyCombinedFilters(state.filters.items, state.filters);
       const tmCount = filtered.filter((m) => detectAudioType(m.lang).isDubbed).length;
       if (summary) {
-        summary.textContent = `Hiển thị ${filtered.length} phim (${tmCount} có TM/LT) • Nguồn: ${API_CONFIG[state.settings.apiSource].name} • Trang ${state.filters.page}`;
+        const st = state.lastSourceStats || {};
+        const srcText = state.settings.aggregateAllSources !== false
+          ? `Gộp 3 nguồn (KKPhim: ${st.kkphim || 0} • NguonC: ${st.nguonc || 0} • OPhim: ${st.ophim || 0})`
+          : `Nguồn: ${API_CONFIG[state.settings.apiSource].name}`;
+        summary.textContent = `Hiển thị ${filtered.length} phim (${tmCount} có TM/LT) • ${srcText} • Trang ${state.filters.page}`;
       }
 
       if (filtered.length === 0) {
@@ -1999,10 +2227,12 @@
               <!-- Servers -->
               <div class="p-4 rounded-2xl bg-card border border-white/10 space-y-3">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                    <i data-lucide="server" class="w-4 h-4 text-gold"></i> Chọn nguồn phát (Tự ưu tiên Thuyết Minh)
+                  <h3 class="text-sm font-extrabold text-white flex items-center gap-2 flex-wrap">
+                    <i data-lucide="server" class="w-4 h-4 text-gold"></i>
+                    <span>Server gộp từ ${m.availableSources?.length || 1} nguồn</span>
+                    ${state.bestServerReason ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold/15 border border-gold/35 text-gold">Tự chọn: ${escapeHtml(state.bestServerReason)}</span>` : ''}
                   </h3>
-                  <span class="text-[11px] text-gray-400">${API_CONFIG[m.source || 'kkphim']?.name || m.source}</span>
+                  <span class="text-[11px] text-gray-400 shrink-0">${state.currentEpisodes.length} server</span>
                 </div>
                 <div class="flex flex-wrap gap-2">
                   ${state.currentEpisodes.map((server, idx) => {
