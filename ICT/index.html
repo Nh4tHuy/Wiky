@@ -2359,7 +2359,34 @@
               </div>
               <p class="leading-relaxed text-slate-700 text-[10.5px]">${parsed.summary || ''}</p>
               <div class="text-[9.5px] text-slate-500">Đồng thuận: <strong>${ctx.onchain.consensus5}</strong> · Tay to: <strong>${ctx.onchain.whale}</strong> · POC: <strong class="num">${ctx.onchain.poc ?? '--'}</strong></div>
-              <div class="p-2 rounded-2xl bg-amber-500/10 text-amber-800 text-[10px]">Lưu ý: ${parsed.risk_note || 'Tuân thủ SL & quản trị vốn'}</div>`;
+              <div class="p-2 rounded-2xl bg-amber-500/10 text-amber-800 text-[10px]">Lưu ý: ${parsed.risk_note || 'Tuân thủ SL & quản trị vốn'}</div>
+              <button id="copy-ai-to-ict-btn" type="button" class="pressable w-full py-2 rounded-full text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center justify-center gap-1.5">
+                <i data-lucide="arrow-left-circle" class="w-3.5 h-3.5"></i>
+                <span>Chép nhanh sang ICT Trading</span>
+              </button>`;
+            const copyBtn = document.getElementById('copy-ai-to-ict-btn');
+            if (copyBtn) {
+              copyBtn.addEventListener('click', () => {
+                const cleanVal = v => {
+                  const s = String(v ?? '').replace(/,/g, '').replace(/[^0-9.\-]/g, '').trim();
+                  return (s && !Number.isNaN(Number(s))) ? s : '';
+                };
+                const eVal = cleanVal(lvlEntry), sVal = cleanVal(lvlSl), t1Val = cleanVal(lvlTp1), t2Val = cleanVal(lvlTp2);
+                manualOrderDirty = true;
+                if (eVal) document.getElementById('inp-entry').value = eVal;
+                if (sVal) document.getElementById('inp-sl').value = sVal;
+                if (t1Val) document.getElementById('inp-tp1').value = t1Val;
+                if (t2Val) document.getElementById('inp-tp2').value = t2Val;
+                const copyTxt = `${sym} (${parsed.action}) | E: ${eVal || '--'} | SL: ${sVal || '--'} | TP1: ${t1Val || '--'} | TP2: ${t2Val || '--'}`;
+                try { navigator.clipboard?.writeText(copyTxt); } catch (_) {}
+                const sigTab = document.querySelector('[data-rtab="signal"]');
+                if (sigTab) sigTab.click();
+                const entEl = document.getElementById('inp-entry');
+                if (entEl) setTimeout(() => entEl.focus(), 60);
+                showToast('Đã chép mức giá AI sang ICT Trading!', 'success');
+              });
+            }
+            if (window.lucide) lucide.createIcons();
           }
           return { ...parsed, model: `${model} (Key#${ki + 1})`, tokens: usage };
         } catch (err) {
