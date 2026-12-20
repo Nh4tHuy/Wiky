@@ -541,17 +541,18 @@
 
             <div id="rtab-gemini" class="hidden space-y-2.5">
               <div class="p-3 rounded-2xl bg-emerald-500/[0.08] border border-emerald-500/20 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>Gemini Smart Router</span>
-                  <span id="ai-selected-model-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#111111] text-white">AUTO</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>Gemini Auto (Tiết kiệm Token)</span>
+                  <span id="ai-selected-model-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#111111] text-white whitespace-nowrap">3.x/2.x Flash</span>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button id="run-ai-quick-btn" class="pressable py-2 rounded-full text-[11px] font-semibold bg-[#111111] text-white">Quét Flash</button>
-                  <button id="run-ai-deep-btn" class="pressable py-2 rounded-full text-[11px] font-semibold bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50">Phân tích Pro</button>
-                </div>
+                <button id="run-ai-analyze-btn" type="button" class="pressable w-full py-2.5 rounded-full text-[11.5px] font-bold bg-[#111111] hover:bg-slate-800 text-white shadow-sm flex items-center justify-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  <span>AI Phân tích</span>
+                </button>
+                <div class="text-[9.5px] text-slate-500 leading-snug">Tự động ưu tiên mô hình 3.x / 2.x nhẹ, tổng hợp Nhịp Thị trường, Đa khung, SMC &amp; Dấu chân Tay to.</div>
               </div>
-              <div id="ai-output-box" class="p-3 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70 text-[11px] space-y-2 min-h-[180px]">
-                <div class="text-slate-500">Nhấn nút để Gemini đọc cấu trúc ICT đa khung và xuất nhận định.</div>
+              <div id="ai-output-box" class="p-3 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70 text-[11px] space-y-2 min-h-[190px]">
+                <div class="text-slate-500">Nhấn <strong>AI Phân tích</strong> để Gemini tổng hợp toàn bộ chỉ báo, đề xuất vùng vào lệnh và đưa ra nhận định.</div>
               </div>
             </div>
 
@@ -890,7 +891,7 @@
   const HARDCODED_INTEGRATIONS = {
     TG_BOT_TOKEN: "9135630120:AAFKDcOmywv8qizNhUT8ZIgm8qWrIOkv-eI",    // Ví dụ: "7123456789:AAH..."
     TG_CHAT_ID: "-1005967911442",      // Ví dụ: "123456789" hoặc "-100..."
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxyGMTJo8scz3NCDDJ3Ym8mSo2GDvpBfol3AGsk7CSIFPLj5qFfyD-O593dsD5unGcL/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxdsg88nOZPnJdmPBiTdr-YIx7xuyb-wDAbP0VYue4p9gyhTm8GywJx7l8CqvBnii9M/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
   };
 
   const STORE_KEY = 'aurevo_ict_finance_v8';
@@ -949,6 +950,7 @@
   };
 
   let state = JSON.parse(JSON.stringify(defaultState));
+  let manualOrderDirty = false;
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
@@ -961,6 +963,10 @@
         mtf: { ...defaultState.mtf, ...(p.mtf || {}) },
         config: { ...defaultState.config, ...(p.config || {}) }
       };
+      ['minScore', 'minRR', 'newsBufferMin', 'balance', 'riskPct', 'maxSameDirPositions', 'maxSameDirRiskPct', 'maxTotalOpenRiskPct', 'maxDaily', 'feeRoundTripPct', 'beTriggerR', 'beOffsetPct', 'partialTpR', 'tpShiftHours', 'timeStopHours', 'approvalMinutes'].forEach(k => {
+        const n = Number(state.config[k]);
+        if (!Number.isNaN(n)) state.config[k] = n;
+      });
       if (!Array.isArray(state.config.geminiKeys) || !state.config.geminiKeys.length) state.config.geminiKeys = [''];
     }
   } catch (_) {}
@@ -2187,8 +2193,13 @@
   }
 
   const discoveredModelsCache = new Map();
-  const PREFERRED_DEEP_MODELS = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.1-pro-preview', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
-  const PREFERRED_FAST_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-4-neon'];
+  // Ưu tiên mô hình Gemini 3.x / 2.x nhẹ (Flash / Lite) để tiết kiệm tối đa token
+  const PREFERRED_LIGHT_MODELS = [
+    'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview',
+    'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'
+  ];
+  const PREFERRED_DEEP_MODELS = PREFERRED_LIGHT_MODELS;
+  const PREFERRED_FAST_MODELS = PREFERRED_LIGHT_MODELS;
 
   async function discoverGeminiModelsForKey(apiKey) {
     if (discoveredModelsCache.has(apiKey)) return discoveredModelsCache.get(apiKey);
@@ -2199,26 +2210,92 @@
       const ids = (j.models || [])
         .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
         .map(m => String(m.name || '').replace(/^models\//, ''))
-        .filter(id => /^gemini-(3\.[5-9]|[4-9]|3\.1-pro|3-flash)/.test(id) && !/(tts|live|image|transcribe|audio|robotics|computer-use)/i.test(id));
-      if (ids.length) discoveredModelsCache.set(apiKey, ids);
-      return ids.length ? ids : null;
+        .filter(id => /^gemini-(2\.|3\.)/.test(id) && !/(tts|live|image|transcribe|audio|robotics|computer-use|thinking|exp|pro-preview)/i.test(id));
+      const flashFirst = ids.filter(id => /flash|lite/i.test(id));
+      const rest = ids.filter(id => !/flash|lite/i.test(id));
+      const finalList = [...flashFirst, ...rest];
+      if (finalList.length) discoveredModelsCache.set(apiKey, finalList);
+      return finalList.length ? finalList : null;
     } catch (_) {
       return null;
     }
   }
 
-  function buildModelCandidates(availableIds, forcePro, score) {
+  function buildModelCandidates(availableIds, _forcePro, _score) {
     if (state.config.geminiRouter && state.config.geminiRouter !== 'AUTO') {
-      return Array.from(new Set([state.config.geminiRouter, ...(availableIds || []), ...PREFERRED_DEEP_MODELS]));
+      return Array.from(new Set([state.config.geminiRouter, ...PREFERRED_LIGHT_MODELS, ...(availableIds || [])]));
     }
-    const basePref = (forcePro || score >= 80) ? PREFERRED_DEEP_MODELS : PREFERRED_FAST_MODELS;
-    if (!availableIds || !availableIds.length) return basePref;
-    const ordered = basePref.filter(m => availableIds.includes(m));
-    const extras = availableIds.filter(m => !ordered.includes(m));
-    return [...ordered, ...extras];
+    if (!availableIds || !availableIds.length) return PREFERRED_LIGHT_MODELS;
+    const ordered = PREFERRED_LIGHT_MODELS.filter(m => availableIds.includes(m));
+    const extrasFlash = availableIds.filter(m => !ordered.includes(m) && /flash|lite/i.test(m) && /^gemini-(2\.|3\.)/.test(m));
+    return ordered.length || extrasFlash.length ? [...ordered, ...extrasFlash] : availableIds.slice(0, 4);
   }
 
-  async function callGeminiSmart(forcePro = false, symOverride = null, ictOverride = null, candlesOverride = null, mtfOverride = null) {
+  function buildAiMarketContext(sym, candles, ict, mtf) {
+    const pulse = calcMarketPulseMetrics(candles);
+    const oc = computePocAndWhaleZones(candles);
+    const smc = computeSmcOverlayData(candles);
+    const cvdArr = calcEstimatedCVD(candles);
+    const cvdNow = cvdArr[cvdArr.length - 1]?.value || 0;
+    const cvdPrev = cvdArr[Math.max(0, cvdArr.length - 11)]?.value || 0;
+    const cvdSlope = cvdNow - cvdPrev;
+    const lastPx = pulse ? pulse.price : cC(candles[candles.length - 1]);
+    let peakPx = lastPx;
+    candles.forEach(c => { peakPx = Math.max(peakPx, cH(c)); });
+    const ddPct = peakPx > 0 ? +(((lastPx - peakPx) / peakPx) * 100).toFixed(2) : 0;
+    const fearScore = pulse ? Math.max(5, Math.min(95, Math.round((pulse.rsi * 0.65) + ((ddPct + 12) * 2.1) + (cvdSlope >= 0 ? 10 : -8)))) : 50;
+    const lastWz = oc.whaleZones[oc.whaleZones.length - 1];
+    const whaleState = lastWz ? `${lastWz.type} (RVOL x${lastWz.rvol.toFixed(1)})` : (cvdSlope >= 0 ? 'Thiên GOM' : 'Thiên XẢ');
+    const lastBr = smc.breaks[smc.breaks.length - 1];
+    const bullMode = pulse ? ((pulse.bos || '').includes('Tăng') || (pulse.bos || '').includes('BULL')) : true;
+    const agreeList = [
+      pulse ? (pulse.bos.includes('Tăng') ? true : pulse.bos.includes('Giảm') ? false : null) : null,
+      lastBr ? lastBr.dir === 1 : null,
+      cvdSlope >= 0,
+      whaleState.includes('GOM'),
+      fearScore >= 50
+    ];
+    let agreeCount = 0;
+    agreeList.forEach(x => { if (x === bullMode) agreeCount++; });
+
+    const mtfDetail = {};
+    ['4h', '1h', '15m', '1d'].forEach(tf => {
+      const m = state.mtfMetrics?.[tf];
+      mtfDetail[tf] = m ? `${mtf[tf] || '--'} (${m.emaCross}, RSI:${m.rsi}, ADX:${m.adx}, RVOL:${m.rvol}x)` : (mtf[tf] || '--');
+    });
+
+    const pocDiff = oc.poc ? +(((lastPx - oc.poc) / oc.poc) * 100).toFixed(2) : 0;
+    const avwapDiff = oc.avwap ? +(((lastPx - oc.avwap) / oc.avwap) * 100).toFixed(2) : 0;
+    return {
+      sym, tf: state.timeframe, style: state.tradeStyle || 'Intraday', price: +lastPx.toFixed(4),
+      pulse: pulse ? {
+        mom: `${pulse.mom}/4`, bos: pulse.bos, emaCross: pulse.emaCross,
+        vwap: +pulse.vwap.toFixed(4), rvol: +pulse.rvol.toFixed(2),
+        ema34: +pulse.ema34.toFixed(4), ema200: +pulse.ema200.toFixed(4),
+        rsi: pulse.rsi, adx: pulse.adx, pdi: pulse.pdi, mdi: pulse.mdi,
+        atr: +pulse.atr.toFixed(4), eff: pulse.effRatio
+      } : null,
+      mtf: mtfDetail,
+      onchain: {
+        poc: oc.poc ? +oc.poc.toFixed(4) : null, pocDiffPct: pocDiff,
+        avwap: oc.avwap ? +oc.avwap.toFixed(4) : null, avwapDiffPct: avwapDiff,
+        cvd10: Math.round(cvdSlope), fearGreedProxy: fearScore, ddFromPeakPct: ddPct,
+        whale: whaleState, consensus5: `${agreeCount}/5 ${bullMode ? 'Tăng' : 'Giảm'}`
+      },
+      smc: {
+        lastBreak: lastBr ? `${lastBr.type} ${lastBr.dir === 1 ? 'Tăng' : 'Giảm'} @ ${+lastBr.price.toFixed(4)}` : 'Chưa rõ',
+        obs: smc.obs.length, fvgs: smc.fvgs.length,
+        eqs: smc.eqs.slice(-2).map(e => `${e.label}@${+e.price.toFixed(4)}`).join(', ') || 'Không'
+      },
+      setup: ict ? {
+        side: ict.candidateSide || ict.side, qualified: !!ict.qualified, score: ict.score,
+        kz: ict.kz?.name || '--', pdPct: +((ict.pdPct || 50).toFixed(1)),
+        entry: +ict.entry.toFixed(4), sl: +ict.sl.toFixed(4), tp1: +ict.tp1.toFixed(4), tp2: +ict.tp2.toFixed(4), rr: +ict.rr.toFixed(2)
+      } : null
+    };
+  }
+
+  async function callGeminiSmart(_forcePro = false, symOverride = null, ictOverride = null, candlesOverride = null, mtfOverride = null) {
     const keys = getValidGeminiKeys();
     if (!keys.length) {
       if (!symOverride) { showToast('Chưa có Gemini API Key trong Cấu hình', 'error'); switchView('settings'); }
@@ -2228,31 +2305,28 @@
     const ict = ictOverride || state.ictSetup;
     const candles = candlesOverride || state.candles;
     const mtf = mtfOverride || state.mtf;
-    if (!ict || !candles.length) return null;
+    if (!candles || !candles.length) {
+      if (!symOverride) showToast('Đang tải dữ liệu nến, thử lại sau vài giây...', 'info');
+      return null;
+    }
 
-    const compact = candles.slice(-13, -1).map(c => [+c.open.toFixed(4), +c.high.toFixed(4), +c.low.toFixed(4), +c.close.toFixed(4)]);
     const news = getNewsGuardStatus();
-    const pulse = calcMarketPulseMetrics(candles);
-    const prompt = `Chuyên gia ICT/SMC Enkoi Multi-Pass. Phong cách=${state.tradeStyle || 'Intraday'} Mã=${sym} TF=${state.timeframe} 15M=${mtf['15m']} 1H=${mtf['1h']} 4H=${mtf['4h']} 1D=${mtf['1d']} Tin=${news.desc}. Pulse=${JSON.stringify(pulse ? { mom: pulse.mom + '/4', bos: pulse.bos, rvol: pulse.rvol, adx: pulse.adx, pdi: pulse.pdi, mdi: pulse.mdi, rsi: pulse.rsi, ema34: +pulse.ema34.toFixed(2), vwap: +pulse.vwap.toFixed(2), eff: pulse.effRatio } : {})}. Setup=${JSON.stringify({ side: ict.candidateSide || ict.side, qualified: !!ict.qualified, score: ict.score, kz: ict.kz.name, pdPct: +ict.pdPct.toFixed(1), entry: +ict.entry.toFixed(4), sl: +ict.sl.toFixed(4), tp1: +ict.tp1.toFixed(4), tp2: +ict.tp2.toFixed(4), rr: +ict.rr.toFixed(2) })}. OHLC12=${JSON.stringify(compact)}. Chỉ trả về JSON thuần: {"action":"LONG|SHORT|WAIT","confidence":0-100,"summary":"<=35 từ tiếng Việt","risk_note":"<=15 từ"}.`;
+    const ctx = buildAiMarketContext(sym, candles, ict, mtf);
+    const prompt = `Bạn là chuyên gia giao dịch ICT/SMC/Orderflow. Phân tích ngắn gọn, thực chiến dựa trên TOÀN BỘ dữ liệu widget sau: ${JSON.stringify(ctx)}. Tin USD=${news.desc}. Hãy chỉ rõ nên LONG, SHORT hay WAIT, đề xuất mức giá vào lệnh (entry, sl, tp1, tp2) cụ thể dựa trên SMC/OB/POC/AVWAP/Setup, và nêu nhận định ngắn gọn súc tích. Trả về JSON thuần duy nhất: {"action":"LONG|SHORT|WAIT","confidence":0-100,"entry":"giá","sl":"giá","tp1":"giá","tp2":"giá","summary":"nhận định <=55 từ tiếng Việt nêu rõ Nhịp TT, Đa khung, SMC/Tay to","risk_note":"<=18 từ tiếng Việt"}.`;
 
     const outBox = document.getElementById('ai-output-box');
-    if (!symOverride) outBox.innerHTML = `<div class="text-emerald-600 font-semibold">Đang chọn mô hình Gemini 3.5+/4.x tối ưu...</div>`;
+    const badgeEl = document.getElementById('ai-selected-model-badge');
+    if (!symOverride && outBox) outBox.innerHTML = `<div class="text-emerald-600 font-semibold">Đang chọn mô hình Gemini 3.x/2.x nhẹ tối ưu...</div>`;
 
     let lastErr = '';
     for (let ki = 0; ki < keys.length; ki++) {
       const apiKey = keys[ki];
       const availableIds = await discoverGeminiModelsForKey(apiKey);
-      const models = buildModelCandidates(availableIds, forcePro, ict.score);
-      if (!symOverride && models.length) outBox.innerHTML = `<div class="text-emerald-600 font-semibold">Đang phân tích (${models[0]})...</div>`;
+      const models = buildModelCandidates(availableIds, false, ict?.score || 70);
+      if (!symOverride && outBox && models.length) outBox.innerHTML = `<div class="text-emerald-600 font-semibold">Đang phân tích bằng ${models[0]}...</div>`;
       for (const model of models) {
         try {
-          const isHighTier = /(pro|carbon|neon|argon|4-)/i.test(model);
-          const genCfg = {
-            responseMimeType: 'application/json',
-            maxOutputTokens: isHighTier ? 4096 : (forcePro ? 2048 : 1024),
-            temperature: 0.1
-          };
-
+          const genCfg = { responseMimeType: 'application/json', maxOutputTokens: 700, temperature: 0.15 };
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: genCfg })
@@ -2264,31 +2338,28 @@
           }
           const data = await res.json();
           const parsed = parseGeminiJsonOutput(data);
-          const usage = data?.usageMetadata?.totalTokenCount || 200;
-          let pass2Note = '';
-          if (forcePro && !symOverride && (parsed.action === 'LONG' || parsed.action === 'SHORT')) {
-            try {
-              const p2Prompt = `Kiểm định Pass 2 (SL_FIRST V8): ${parsed.action} ${sym} Regime=${ict.regime || 'A'} SL=${ict.slPct || 2.5}% Zone30d=${ict.zone30d || 50}% Funding=${ict.fundingRate || 0}% NetRR=${(ict.rr - (ict.feeR || 0)).toFixed(2)}. Trả lời 3 câu hỏi: (1) SHORT đuổi đáy 30d (<15%) hay funding âm (<-0.03%)? (2) LONG đuổi đỉnh 30d (>85%) hay funding dương (>+0.05%)? (3) NetRR sau phí 0.10% đủ tốt? Trả JSON: {"pass2_ok":bool,"audit":"<=25 từ tiếng Việt"}.`;
-              const r2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: p2Prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 512, temperature: 0.1 } })
-              });
-              if (r2.ok) {
-                const j2 = parseGeminiJsonOutput(await r2.json());
-                pass2Note = `<div class="p-2 rounded-2xl ${j2.pass2_ok ? 'bg-emerald-500/10 text-emerald-800' : 'bg-rose-500/10 text-rose-800'} text-[10px]"><b>Pass 2 (SL_FIRST):</b> ${j2.audit || ''}</div>`;
-              }
-            } catch (_) {}
-          }
-          if (!symOverride) {
-            document.getElementById('ai-selected-model-badge').textContent = `${model} · ${forcePro ? 'Multi-Pass' : 'Quick'}`;
+          const usage = data?.usageMetadata?.totalTokenCount || 0;
+          if (!symOverride && outBox) {
+            if (badgeEl) badgeEl.textContent = `${model}`;
+            const actCls = parsed.action === 'LONG' ? 'text-emerald-600 bg-emerald-500/10 border-emerald-200' : parsed.action === 'SHORT' ? 'text-rose-600 bg-rose-500/10 border-rose-200' : 'text-amber-700 bg-amber-500/10 border-amber-200';
+            const lvlEntry = parsed.entry || (ict ? formatPx(ict.entry) : '--');
+            const lvlSl = parsed.sl || (ict ? formatPx(ict.sl) : '--');
+            const lvlTp1 = parsed.tp1 || (ict ? formatPx(ict.tp1) : '--');
+            const lvlTp2 = parsed.tp2 || (ict ? formatPx(ict.tp2) : '--');
             outBox.innerHTML = `
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs ${parsed.action === 'LONG' ? 'text-emerald-600' : parsed.action === 'SHORT' ? 'text-rose-600' : 'text-amber-600'}">Đề xuất (${state.tradeStyle}): ${parsed.action} (${parsed.confidence ?? '--'}%)</span>
-                <span class="text-[9px] px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${usage} tok · Key#${ki + 1}</span>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="font-bold text-[11px] px-2 py-0.5 rounded-full border ${actCls}">Đề xuất: ${parsed.action} (${parsed.confidence ?? '--'}%)</span>
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${usage ? usage + ' tok · ' : ''}Key#${ki + 1}</span>
               </div>
-              <p class="leading-relaxed text-slate-700">${parsed.summary || ''}</p>
-              ${pass2Note}
-              <div class="p-2.5 rounded-2xl bg-amber-500/10 text-amber-800 text-[10px]">Lưu ý: ${parsed.risk_note || 'Tuân thủ SL & quản trị vốn'}</div>`;
+              <div class="grid grid-cols-2 gap-1.5 text-[10px] num">
+                <div class="px-2 py-1 rounded-xl bg-white border border-slate-200/80"><span class="text-slate-400">Entry:</span> <strong class="text-slate-900">${lvlEntry}</strong></div>
+                <div class="px-2 py-1 rounded-xl bg-white border border-slate-200/80"><span class="text-slate-400">SL:</span> <strong class="text-rose-600">${lvlSl}</strong></div>
+                <div class="px-2 py-1 rounded-xl bg-white border border-slate-200/80"><span class="text-slate-400">TP1:</span> <strong class="text-emerald-600">${lvlTp1}</strong></div>
+                <div class="px-2 py-1 rounded-xl bg-white border border-slate-200/80"><span class="text-slate-400">TP2:</span> <strong class="text-emerald-700">${lvlTp2}</strong></div>
+              </div>
+              <p class="leading-relaxed text-slate-700 text-[10.5px]">${parsed.summary || ''}</p>
+              <div class="text-[9.5px] text-slate-500">Đồng thuận: <strong>${ctx.onchain.consensus5}</strong> · Tay to: <strong>${ctx.onchain.whale}</strong> · POC: <strong class="num">${ctx.onchain.poc ?? '--'}</strong></div>
+              <div class="p-2 rounded-2xl bg-amber-500/10 text-amber-800 text-[10px]">Lưu ý: ${parsed.risk_note || 'Tuân thủ SL & quản trị vốn'}</div>`;
           }
           return { ...parsed, model: `${model} (Key#${ki + 1})`, tokens: usage };
         } catch (err) {
@@ -2296,7 +2367,7 @@
         }
       }
     }
-    if (!symOverride) outBox.innerHTML = `<div class="text-rose-600 space-y-1"><div class="font-bold">Không thể phân tích AI</div><div class="text-[10px]">${lastErr || 'Kiểm tra lại API Key hoặc hạn mức.'}</div></div>`;
+    if (!symOverride && outBox) outBox.innerHTML = `<div class="text-rose-600 space-y-1"><div class="font-bold">Không thể phân tích AI</div><div class="text-[10px]">${lastErr || 'Kiểm tra lại API Key hoặc hạn mức.'}</div></div>`;
     return null;
   }
 
@@ -2473,6 +2544,7 @@
     document.getElementById('kpi-change').textContent = '--';
     document.getElementById('hero-price').textContent = '--';
     document.getElementById('hero-change').textContent = '--';
+    manualOrderDirty = false;
     document.getElementById('inp-entry').value = '';
     document.getElementById('inp-sl').value = '';
     document.getElementById('inp-tp1').value = '';
@@ -2685,16 +2757,16 @@
       document.getElementById('sig-risk-pct').textContent = `${state.config.riskPct}%`;
       document.getElementById('sig-risk-usd').textContent = `${(state.config.balance * state.config.riskPct / 100).toFixed(2)} USDT`;
 
-      if (ict.qualified && ict.side !== 'WAIT') {
-        document.getElementById('inp-entry').value = formatPx(ict.entry);
-        document.getElementById('inp-sl').value = formatPx(ict.sl);
-        document.getElementById('inp-tp1').value = formatPx(ict.tp1);
-        document.getElementById('inp-tp2').value = formatPx(ict.tp2);
-      } else {
-        document.getElementById('inp-entry').value = '';
-        document.getElementById('inp-sl').value = '';
-        document.getElementById('inp-tp1').value = '';
-        document.getElementById('inp-tp2').value = '';
+      const orderIds = ['inp-entry', 'inp-sl', 'inp-tp1', 'inp-tp2'];
+      const isEditingOrder = orderIds.includes(document.activeElement?.id);
+      if (!manualOrderDirty && !isEditingOrder) {
+        if (ict.qualified && ict.side !== 'WAIT') {
+          const pDec = getPricePrecision(ict.entry).precision;
+          document.getElementById('inp-entry').value = Number(ict.entry).toFixed(pDec);
+          document.getElementById('inp-sl').value = Number(ict.sl).toFixed(pDec);
+          document.getElementById('inp-tp1').value = Number(ict.tp1).toFixed(pDec);
+          document.getElementById('inp-tp2').value = Number(ict.tp2).toFixed(pDec);
+        }
       }
 
       const badge = document.getElementById('checklist-badge');
@@ -2895,7 +2967,7 @@
     const lPill = document.getElementById('cap-long-pill'), sPill = document.getElementById('cap-short-pill'), tPill = document.getElementById('cap-total-pill');
     if (lPill) lPill.textContent = `LONG: ${longOpen.length} (${longRisk.toFixed(1)}%)`;
     if (sPill) sPill.textContent = `SHORT: ${shortOpen.length} (${shortRisk.toFixed(1)}%)`;
-    if (tPill) tPill.textContent = `Tổng: ${(longRisk + shortRisk).toFixed(1)}% / ${(state.config.maxTotalOpenRiskPct || 3.0).toFixed(1)}%`;
+    if (tPill) tPill.textContent = `Tổng: ${(longRisk + shortRisk).toFixed(1)}% / ${(Number(state.config.maxTotalOpenRiskPct) || 3.0).toFixed(1)}%`;
 
     const closed = state.signals.filter(s => s.status !== 'OPEN' && s.status !== 'WAITING' && s.status !== 'PENDING_APPROVAL');
     const wins = closed.filter(s => Number(s.net_pnl_usd ?? s.pnl) > 0), losses = closed.filter(s => Number(s.net_pnl_usd ?? s.pnl) < 0);
@@ -3174,13 +3246,18 @@
         });
       }
     });
-    document.getElementById('run-ai-quick-btn').addEventListener('click', () => callGeminiSmart(false));
-    document.getElementById('run-ai-deep-btn').addEventListener('click', () => callGeminiSmart(true));
+    document.getElementById('run-ai-analyze-btn').addEventListener('click', () => callGeminiSmart(false));
+
+    ['inp-entry', 'inp-sl', 'inp-tp1', 'inp-tp2'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => { manualOrderDirty = true; });
+    });
 
     document.getElementById('send-tg-manual-btn').addEventListener('click', async () => {
-      const e = +document.getElementById('inp-entry').value, sl = +document.getElementById('inp-sl').value, tp1 = +document.getElementById('inp-tp1').value, tp2 = +document.getElementById('inp-tp2').value;
-      if (!e || !sl) return showToast('Vui lòng nhập Entry và SL', 'error');
-      const side = tp2 >= e ? 'LONG' : 'SHORT';
+      const parseNum = id => Number(String(document.getElementById(id).value || '').replace(/,/g, '.').trim());
+      const e = parseNum('inp-entry'), sl = parseNum('inp-sl'), tp1 = parseNum('inp-tp1'), tp2 = parseNum('inp-tp2');
+      if (!e || !sl || Number.isNaN(e) || Number.isNaN(sl)) return showToast('Vui lòng nhập Entry và SL hợp lệ', 'error');
+      const side = (tp2 ? tp2 >= e : e >= sl) ? 'LONG' : 'SHORT';
       const rr = sl !== e ? +(Math.abs(tp2 - e) / Math.abs(e - sl)).toFixed(2) : 2.0;
       await dispatchTelegramSignal({
         id: Date.now(), time: new Date().toLocaleString('vi-VN'), symbol: state.symbol, tf: state.timeframe,
@@ -3256,8 +3333,12 @@
         }
         if (j.settings && typeof j.settings === 'object') {
           const st = j.settings;
-          const mapKeys = ['scanMode', 'entryMode', 'minScore', 'minRR', 'newsBufferMin', 'htfConfirm', 'newsFilter', 'kzOnly', 'enableFundingFilter', 'balance', 'riskPct', 'maxSameDirPositions', 'maxSameDirRiskPct', 'maxTotalOpenRiskPct', 'maxDaily', 'feeRoundTripPct', 'beTriggerR', 'beOffsetPct', 'partialTpR', 'tpShiftHours', 'timeStopHours', 'approvalMinutes', 'geminiRouter'];
-          mapKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') state.config[k] = st[k]; });
+          const numCfgKeys = ['minScore', 'minRR', 'newsBufferMin', 'balance', 'riskPct', 'maxSameDirPositions', 'maxSameDirRiskPct', 'maxTotalOpenRiskPct', 'maxDaily', 'feeRoundTripPct', 'beTriggerR', 'beOffsetPct', 'partialTpR', 'tpShiftHours', 'timeStopHours', 'approvalMinutes'];
+          const boolCfgKeys = ['htfConfirm', 'newsFilter', 'kzOnly', 'enableFundingFilter'];
+          const strCfgKeys = ['scanMode', 'entryMode', 'geminiRouter'];
+          numCfgKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') { const n = Number(st[k]); if (!Number.isNaN(n)) state.config[k] = n; } });
+          boolCfgKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') state.config[k] = (st[k] === true || String(st[k]).toLowerCase() === 'true'); });
+          strCfgKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') state.config[k] = String(st[k]).trim(); });
           if (st.timeframe) state.config.asTimeframe = st.timeframe;
           state.config.minScore = Math.max(70, Number(state.config.minScore) || 70);
           applyConfigToInputs();
