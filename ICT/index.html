@@ -67,9 +67,17 @@
       touch-action: manipulation;
       max-width: 100%;
       overflow-x: clip;
-      font-size: 12px;
+      font-size: 11.5px;
+      line-height: 1.45;
     }
-    @media (min-width: 1024px) { body { padding-bottom: 0; } }
+    @media (min-width: 640px) { body { font-size: 12px; } }
+    @media (min-width: 1024px) { body { padding-bottom: 0; font-size: 12.5px; } }
+    .tv-legend-mini { font-size: 9px; line-height: 1.3; }
+    @media (min-width: 640px) { .tv-legend-mini { font-size: 9.5px; } }
+    .onchain-pill { font-size: 9px; padding: 2px 7px; border-radius: 9999px; font-weight: 700; white-space: nowrap; }
+    .chart-height-box { height: clamp(270px, 44vh, 430px); }
+    @media (min-width: 1024px) { .chart-height-box { height: clamp(340px, 50vh, 490px); } }
+    .ind-scroll { max-height: min(65vh, 420px); overflow-y: auto; }
 
     /* Top Minimal Emerald Loading Bar (WikyLive style) */
     #topLoadingBar {
@@ -211,6 +219,7 @@
             <option value="5000" selected>5 giây</option>
             <option value="15000">15 giây</option>
             <option value="60000">60 giây</option>
+            <option value="300000">5 phút</option>
           </select>
         </div>
       </div>
@@ -351,29 +360,55 @@
                   <button id="ind-dropdown-btn" type="button" class="pressable flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-[11px] font-bold text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0">
                     <i data-lucide="sliders" class="w-3.5 h-3.5 text-emerald-600"></i>
                     <span>Chỉ báo</span>
-                    <span id="ind-active-count" class="px-1.5 py-0.2 rounded-full bg-[#111111] text-white text-[9px]">4</span>
+                    <span id="ind-active-count" class="px-1.5 py-0.2 rounded-full bg-[#111111] text-white text-[9px]">0</span>
                     <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
                   </button>
-                  <div id="ind-dropdown-menu" class="hidden absolute left-0 mt-1.5 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl z-40 p-2 space-y-1">
+                  <div id="ind-dropdown-menu" class="hidden absolute left-0 mt-1.5 w-64 max-w-[82vw] ind-scroll scroll-slim rounded-2xl bg-white border border-slate-200 shadow-xl z-40 p-2 space-y-1">
                     <div class="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">Chỉ báo ICT</div>
                     <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
+                      <span>SMC (BOS/CHoCH/OB/FVG/EQH)</span>
+                      <input type="checkbox" data-ind-chk="smc" class="accent-sky-600 w-3.5 h-3.5" />
+                    </label>
+                    <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
                       <span>FVG / IFVG</span>
-                      <input type="checkbox" data-ind-chk="fvg" class="accent-emerald-600 w-3.5 h-3.5" checked />
+                      <input type="checkbox" data-ind-chk="fvg" class="accent-emerald-600 w-3.5 h-3.5" />
                     </label>
                     <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
                       <span>Sweep / MSS</span>
-                      <input type="checkbox" data-ind-chk="sweep" class="accent-emerald-600 w-3.5 h-3.5" checked />
+                      <input type="checkbox" data-ind-chk="sweep" class="accent-emerald-600 w-3.5 h-3.5" />
                     </label>
                     <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
                       <span>PDH / PDL / Midnight Open</span>
-                      <input type="checkbox" data-ind-chk="pdh" class="accent-emerald-600 w-3.5 h-3.5" checked />
+                      <input type="checkbox" data-ind-chk="pdh" class="accent-emerald-600 w-3.5 h-3.5" />
                     </label>
                     <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
                       <span>Entry / SL / TP1 / TP2</span>
-                      <input type="checkbox" data-ind-chk="signal" class="accent-emerald-600 w-3.5 h-3.5" checked />
+                      <input type="checkbox" data-ind-chk="signal" class="accent-emerald-600 w-3.5 h-3.5" />
+                    </label>
+                    <div class="border-t border-slate-100 my-1"></div>
+                    <div class="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">Dòng tiền &amp; Wyckoff</div>
+                    <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
+                      <span>POC · AVWAP · Tay to GOM/XẢ</span>
+                      <input type="checkbox" data-ind-chk="poc" class="accent-amber-500 w-3.5 h-3.5" />
+                    </label>
+                    <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
+                      <span>Cấu trúc Wyckoff (SC/BC/Spring)</span>
+                      <input type="checkbox" data-ind-chk="wyckoff" class="accent-teal-600 w-3.5 h-3.5" />
+                    </label>
+                    <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
+                      <span>CVD (Dòng lệnh mua - bán)</span>
+                      <input type="checkbox" data-ind-chk="cvd" class="accent-sky-500 w-3.5 h-3.5" />
                     </label>
                     <div class="border-t border-slate-100 my-1"></div>
                     <div class="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">Chỉ báo Tiêu chuẩn</div>
+                    <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
+                      <span>EMA 34 &amp; EMA 200</span>
+                      <input type="checkbox" data-ind-chk="ema34" class="accent-emerald-600 w-3.5 h-3.5" />
+                    </label>
+                    <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
+                      <span>Khối lượng (Volume)</span>
+                      <input type="checkbox" data-ind-chk="vol" class="accent-emerald-600 w-3.5 h-3.5" />
+                    </label>
                     <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
                       <span>MA (EMA 20 / 50)</span>
                       <input type="checkbox" data-ind-chk="ma" class="accent-emerald-600 w-3.5 h-3.5" />
@@ -405,6 +440,7 @@
 
             <div class="flex flex-wrap items-center justify-between text-[10px] text-slate-500 num px-1 gap-1">
               <div class="flex flex-wrap items-center gap-2">
+                <span id="bos-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[9.5px]">Cấu trúc: Đang quét...</span>
                 <span id="ohlc-readout">O -- · H -- · L -- · C --</span>
                 <span id="ind-readout" class="font-semibold text-slate-600"></span>
               </div>
@@ -413,7 +449,7 @@
 
             <div class="flex gap-1.5 min-w-0 items-stretch">
               <!-- Drawing Toolbar -->
-              <div class="flex flex-col gap-0.5 p-1 rounded-2xl bg-slate-900/[0.03] border border-slate-200/80 shrink-0 overflow-y-auto scroll-slim max-h-[clamp(290px,46vh,440px)]">
+              <div class="flex flex-col gap-0.5 p-1 rounded-2xl bg-slate-900/[0.03] border border-slate-200/80 shrink-0 overflow-y-auto scroll-slim max-h-[clamp(270px,44vh,490px)]">
                 <button data-tool="cursor" class="tool-btn active p-1.5 rounded-xl" title="Con trỏ"><i data-lucide="mouse-pointer" class="w-3.5 h-3.5"></i></button>
                 <button data-tool="trend" class="tool-btn p-1.5 rounded-xl hover:bg-black/5" title="Đường xu hướng"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i></button>
                 <button data-tool="hline" class="tool-btn p-1.5 rounded-xl hover:bg-black/5" title="Đường ngang"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
@@ -429,13 +465,17 @@
 
               <!-- Main Candlestick + Optional RSI Sub-chart -->
               <div class="flex-1 flex flex-col gap-1.5 min-w-0">
-                <div class="relative h-[clamp(290px,46vh,440px)] rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
+                <div class="relative chart-height-box rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
                   <div id="tv-chart" class="w-full h-full"></div>
                   <canvas id="draw-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
                 </div>
-                <div id="rsi-chart-wrap" class="hidden relative h-[110px] rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
-                  <div class="absolute top-1 left-2.5 z-10 text-[10px] font-bold text-indigo-600 pointer-events-none">RSI (14) <span id="rsi-live-val" class="num">--</span></div>
+                <div id="rsi-chart-wrap" class="hidden relative h-[100px] sm:h-[112px] rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
+                  <div class="absolute top-1 left-2 z-10 text-[9px] font-bold text-indigo-600 pointer-events-none">RSI (14) <span id="rsi-live-val" class="num">--</span></div>
                   <div id="rsi-chart" class="w-full h-full"></div>
+                </div>
+                <div id="cvd-chart-wrap" class="hidden relative h-[100px] sm:h-[112px] rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
+                  <div class="absolute top-1 left-2 z-10 text-[9px] font-bold text-sky-600 pointer-events-none">CVD · Dòng lệnh ước tính <span id="cvd-live-val" class="num">--</span></div>
+                  <div id="cvd-chart" class="w-full h-full"></div>
                 </div>
               </div>
             </div>
@@ -450,6 +490,12 @@
             </div>
 
             <div id="rtab-signal" class="space-y-2.5">
+              <!-- Trading Style: Scalping | Intraday | Swing (Enkoi Labs) -->
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/[0.04] text-[10px] font-bold">
+                <button data-style="Scalping" class="style-btn py-1.5 rounded-xl text-slate-600 hover:bg-white/60 transition">Scalping</button>
+                <button data-style="Intraday" class="style-btn pill-active py-1.5 rounded-xl transition">Intraday</button>
+                <button data-style="Swing" class="style-btn py-1.5 rounded-xl text-slate-600 hover:bg-white/60 transition">Swing</button>
+              </div>
               <!-- MTF Matrix: 15M · 1H · 4H · 1D -->
               <div class="grid grid-cols-4 gap-1.5 text-center text-[10px]" id="mtf-matrix"></div>
               <div id="invalidation-box" class="px-3 py-2 rounded-2xl bg-slate-900/[0.03] border border-slate-200/70 text-[10px] text-slate-600">
@@ -457,7 +503,7 @@
               </div>
               <div class="p-3 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold text-slate-900">Điều kiện vào lệnh:</span>
+                  <span class="text-[11px] font-bold text-slate-900">Điều kiện vào lệnh chuẩn</span>
                   <span id="checklist-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600">CHỜ TÍN HIỆU</span>
                 </div>
                 <div id="ict-checklist-rows" class="space-y-1 text-[10px]"></div>
@@ -514,6 +560,43 @@
             </div>
           </div>
         </section>
+
+        <!-- Nhịp Thị trường & Đồng thuận Đa khung (Enkoi Labs Style) -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-2.5">
+          <div class="xl:col-span-7 app-card rounded-3xl p-3 sm:p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5"><i data-lucide="activity" class="w-4 h-4 text-emerald-600"></i>Nhịp Thị trường</span>
+                <span id="pulse-rvol-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 text-[9.5px] font-bold">Thanh khoản đột biến</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="pulse-momentum-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-bold">Động lượng: --</span>
+                <span id="pulse-tf-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9.5px] font-semibold">Khung 15M</span>
+              </div>
+            </div>
+            <div id="market-pulse-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]"></div>
+          </div>
+
+          <div class="xl:col-span-5 app-card rounded-3xl p-3 sm:p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4 text-sky-600"></i>Đồng thuận Cấu trúc Đa khung</span>
+              <span class="text-[9.5px] font-semibold text-slate-400">H4 · H1 · M15 · 1D</span>
+            </div>
+            <div id="mtf-consensus-rows" class="space-y-2"></div>
+          </div>
+
+          <div class="xl:col-span-12 app-card rounded-3xl p-3 sm:p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5"><i data-lucide="radar" class="w-4 h-4 text-amber-500"></i>Dấu chân Tay to, Orderflow &amp; Mức Đồng Thuận</span>
+                <span id="onchain-whale-badge" class="onchain-pill bg-slate-100 text-slate-600">Đang phân tích</span>
+              </div>
+              <span id="onchain-consensus-badge" class="onchain-pill bg-emerald-500/15 text-emerald-700">Đồng thuận: --/5</span>
+            </div>
+            <div id="onchain-metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[10.5px]"></div>
+            <div id="onchain-checklist" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[9.5px]"></div>
+          </div>
+        </section>
       </main>
 
       <!-- ==================== VIEW 2: THỊ TRƯỜNG ==================== -->
@@ -557,7 +640,7 @@
       <main id="view-dashboard" class="hidden space-y-3 flex-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">Dashboard Tổng Hợp</h2>
+            <h2 class="text-sm font-bold">Dashboard Tổng Hợp Lệnh Telegram &amp; Cải Tiến Phương Pháp</h2>
             
           </div>
           <button id="sync-gsheet-btn" class="pressable flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#111111] text-white">
@@ -565,12 +648,26 @@
           </button>
         </div>
 
+        <!-- V8 Pending Approval Banner (APPROVE_15M) -->
+        <div id="pending-approval-banner" class="hidden app-card rounded-3xl p-3 border border-amber-400/60 bg-amber-50/90 space-y-2"></div>
+
+        <!-- V8 Portfolio Risk & Correlation Bar -->
+        <div id="portfolio-cap-bar" class="app-card rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-bold text-slate-700">Rủi ro đang mở (Correlation Cap):</span>
+            <span id="cap-long-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 font-bold">LONG: 0 (0.0%)</span>
+            <span id="cap-short-pill" class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 font-bold">SHORT: 0 (0.0%)</span>
+            <span id="cap-total-pill" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">Tổng: 0.0% / 3.0%</span>
+          </div>
+          <span id="dash-net-r-badge" class="font-bold text-slate-800 num">Net R (sau phí): 0.00R</span>
+        </div>
+
         <section class="grid grid-cols-2 lg:grid-cols-6 gap-2.5">
-          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TỔNG LỆNH</div><div id="dash-total-trades" class="text-lg font-extrabold num mt-0.5">0</div></div>
+          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TỔNG LỆNH TG</div><div id="dash-total-trades" class="text-lg font-extrabold num mt-0.5">0</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">WIN RATE</div><div id="dash-winrate" class="text-lg font-extrabold num mt-0.5 text-emerald-600">0%</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PNL ĐÃ CHỐT</div><div id="dash-pnl" class="text-lg font-extrabold num mt-0.5">$0.00</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PNL ĐANG MỞ</div><div id="dash-floating-pnl" class="text-lg font-extrabold num mt-0.5 text-sky-600">$0.00</div></div>
-          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PROFIT</div><div id="dash-pf" class="text-lg font-extrabold num mt-0.5">0.00</div></div>
+          <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">PROFIT FACTOR</div><div id="dash-pf" class="text-lg font-extrabold num mt-0.5">0.00</div></div>
           <div class="app-card rounded-3xl p-3.5"><div class="text-[10px] font-semibold text-slate-500">TOKEN TIẾT KIỆM</div><div id="dash-tokens-saved" class="text-lg font-extrabold num mt-0.5 text-emerald-600">0</div></div>
         </section>
 
@@ -580,23 +677,25 @@
             <div class="relative h-56"><canvas id="equity-chart"></canvas></div>
           </div>
           <div class="lg:col-span-5 app-card rounded-3xl p-3.5 flex flex-col">
-            <div class="text-[11px] font-bold mb-2">Nhật ký</div>
+            <div class="text-[11px] font-bold mb-2">Nhật ký Quét &amp; Bộ lọc Tin Đỏ / Token</div>
             <div id="bot-log-list" class="space-y-1 text-[10px] overflow-y-auto max-h-56 scroll-slim flex-1"></div>
           </div>
         </section>
 
         <section class="app-card rounded-3xl p-3.5">
-          <div class="text-[11px] font-bold mb-2">Lịch sử lệnh</div>
+          <div class="text-[11px] font-bold mb-2">Lịch sử lệnh Telegram</div>
           <div class="overflow-x-auto">
             <table class="w-full text-[11px] text-left whitespace-nowrap">
               <thead class="text-[10px] text-slate-500 border-b border-slate-200">
                 <tr>
                   <th class="py-1.5 pr-2">Thời gian</th>
-                  <th class="py-1.5 pr-2">Loại</th>
+                  <th class="py-1.5 pr-2">Mã / Loại</th>
                   <th class="py-1.5 pr-2">Chiều</th>
                   <th class="py-1.5 pr-2">Entry / SL / TP1 / TP2</th>
+                  <th class="py-1.5 pr-2">Regime / V8</th>
+                  <th class="py-1.5 pr-2">MFE / Net R</th>
                   <th class="py-1.5 pr-2">Điểm / AI</th>
-                  <th class="py-1.5 pr-2">Kết quả</th>
+                  <th class="py-1.5 pr-2">Trạng thái</th>
                   <th class="py-1.5 text-right">Cập nhật</th>
                 </tr>
               </thead>
@@ -669,7 +768,7 @@
             <div class="grid grid-cols-2 gap-2 text-[11px]">
               <div>
                 <label class="text-[10px] font-semibold text-slate-500">Vốn tham chiếu</label>
-                <input id="cfg-balance" type="number" value="10000" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+                <input id="cfg-balance" type="number" value="100" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
               </div>
               <div>
                 <label class="text-[10px] font-semibold text-slate-500">% Rủi ro / Lệnh</label>
@@ -680,8 +779,8 @@
                 <input id="cfg-max-daily" type="number" value="10" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
               </div>
               <div>
-                <label class="text-[10px] font-semibold text-slate-500">Điểm ICT tối thiểu (&gt;40)</label>
-                <input id="cfg-min-score" type="number" min="40" max="99" value="40" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+                <label class="text-[10px] font-semibold text-slate-500">Điểm ICT tối thiểu (&gt;70)</label>
+                <input id="cfg-min-score" type="number" min="70" max="99" value="70" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
               </div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-[11px]">
@@ -703,26 +802,56 @@
               </div>
             </div>
             <div>
-              <label class="text-[10px] font-semibold text-slate-500">Lịch tự động quét</label>
+              <label class="text-[10px] font-semibold text-slate-500">Lịch tự động quét (Web &amp; Apps Script)</label>
               <select id="cfg-scan-mode" class="w-full mt-0.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 font-semibold text-[11px]">
-                <option value="ICT_KILLZONE">Khung giờ chuẩn ICT</option>
-                <option value="EVERY_15M">Tự động quét mỗi 15 phút</option>
+                <option value="EVERY_5M" selected>Tự động quét mỗi 5 phút (24/7 - Thỏa hết ĐK mới gọi AI)</option>
+                <option value="ICT_KILLZONE">Khung giờ chuẩn ICT (Killzone NY/London - Tối ưu tỷ lệ)</option>
+                <option value="HTF_4H_1D">Theo đóng nến 4H / 1D (07:01, 11:01, 15:01, 19:01, 23:01, 03:01 VN)</option>
               </select>
-              <p class="text-[9.5px] text-slate-500 mt-1">Killzone: London (02–05h NY), NY AM (08:30–11h NY), NY PM (13:30–16h NY).</p>
+              <p class="text-[9.5px] text-slate-500 mt-1">Giám sát SL/TP/BE/MFE/Time-Stop luôn chạy mỗi 5 phút 24/7.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] pt-1">
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">Chế độ vào lệnh</label>
+                <select id="cfg-entry-mode" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold">
+                  <option value="AUTO">AUTO (Mở ngay)</option>
+                  <option value="APPROVE_15M">APPROVE_15M (Hỏi tôi 15p)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">Auto BE (+R)</label>
+                <input id="cfg-be-trigger" type="number" step="0.1" value="1.2" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">Phí vòng lệnh (%)</label>
+                <input id="cfg-fee-pct" type="number" step="0.01" value="0.10" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">TP Shift (giờ)</label>
+                <input id="cfg-tp-shift-h" type="number" value="48" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">Time-Stop (giờ)</label>
+                <input id="cfg-time-stop-h" type="number" value="168" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500">Cap cùng chiều</label>
+                <input id="cfg-max-same-dir" type="number" value="2" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+              </div>
             </div>
             <div class="pt-1 border-t border-slate-200/70 space-y-1.5 text-[11px]">
-              <div class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Cấu hình Apps Script &amp; Telegram</div>
+              <div class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Cấu hình Apps Script &amp; Telegram (Lưu Sheet ICT_Config)</div>
               <div>
-                <label class="text-[10px] font-semibold text-slate-500">Apps Script</label>
+                <label class="text-[10px] font-semibold text-slate-500">Apps Script Web App URL</label>
                 <input id="cfg-apps-script-url" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="text-[10px] font-semibold text-slate-500">Bot Token</label>
+                  <label class="text-[10px] font-semibold text-slate-500">Telegram Bot Token</label>
                   <input id="cfg-tg-token" type="password" placeholder="BotFather Token" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
                 </div>
                 <div>
-                  <label class="text-[10px] font-semibold text-slate-500">Chat ID</label>
+                  <label class="text-[10px] font-semibold text-slate-500">Telegram Chat ID</label>
                   <input id="cfg-tg-chat-id" type="text" placeholder="-100..." class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px]" />
                 </div>
               </div>
@@ -732,10 +861,11 @@
               <label class="flex items-center gap-2 cursor-pointer"><input id="cfg-news-filter" type="checkbox" checked class="accent-emerald-600 w-3.5 h-3.5" /><span>Chặn sát Tin Đỏ (±30 phút)</span></label>
               <label class="flex items-center gap-2 cursor-pointer"><input id="cfg-kz-only" type="checkbox" class="accent-emerald-600 w-3.5 h-3.5" /><span>Chỉ báo lệnh trong Killzone NY</span></label>
               <label class="flex items-center gap-2 cursor-pointer"><input id="cfg-no-stack" type="checkbox" checked class="accent-emerald-600 w-3.5 h-3.5" /><span>Không chồng lệnh cùng mã</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="cfg-funding-filter" type="checkbox" checked class="accent-emerald-600 w-3.5 h-3.5" /><span>Lọc Funding Rate V8 (chống Squeeze)</span></label>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button id="save-settings-btn" class="pressable w-full py-2.5 rounded-full bg-[#111111] text-white text-[11px] font-bold hover:bg-slate-800 transition">Lưu cấu hình</button>
-              <button id="sync-watchlist-sheet-btn" type="button" class="pressable w-full py-2.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">Đồng bộ Coin</button>
+              <button id="sync-watchlist-sheet-btn" type="button" class="pressable w-full py-2.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">Đồng bộ Coin Quan tâm</button>
             </div>
           </div>
         </div>
@@ -760,17 +890,18 @@
   const HARDCODED_INTEGRATIONS = {
     TG_BOT_TOKEN: "9135630120:AAFKDcOmywv8qizNhUT8ZIgm8qWrIOkv-eI",    // Ví dụ: "7123456789:AAH..."
     TG_CHAT_ID: "-1005967911442",      // Ví dụ: "123456789" hoặc "-100..."
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzh0u_pzEMBNWm2D5d4IbX4xUAy7eupVZTDuQvQ-jvgsIzpnxSuvbFc31bncUV8NyCC/exec"
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyVjf8k6gZv-NmUv6swXVHhJnFzas_jdAVgRj2ZN8AQo4_LI9C-etWWHQL4wQ8AT2yN/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
   };
 
   const STORE_KEY = 'aurevo_ict_finance_v8';
   const defaultState = {
     symbol: 'BTCUSDT',
     timeframe: '15m',
+    tradeStyle: 'Intraday',
     watchlist: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XAUUSDT'],
     marketTickers: [],
     marketFilter: 'watched',
-    indicators: { fvg: true, sweep: true, pdh: true, signal: true, ma: false, boll: false, rsi: false, vwap: false },
+    indicators: { smc: false, poc: false, wyckoff: false, cvd: false, fvg: false, sweep: false, pdh: false, signal: false, ema34: false, vol: false, ma: false, boll: false, rsi: false, vwap: false },
     activeTool: 'cursor',
     drawings: [],
     candles: [],
@@ -787,17 +918,29 @@
     config: {
       geminiKeys: [''],
       geminiRouter: 'AUTO',
-      balance: 50,
-      riskPct: 0.5,
-      maxDaily: 5,
-      minScore: 40,
+      balance: 100,
+      riskPct: 1.0,
+      maxDaily: 10,
+      minScore: 70,
       htfConfirm: true,
       newsFilter: true,
       kzOnly: false,
       noStack: true,
-      scanMode: 'ICT_KILLZONE',
+      enableFundingFilter: true,
+      scanMode: 'EVERY_5M',
+      entryMode: 'AUTO',
+      beTriggerR: 1.2,
+      beOffsetPct: 0.0012,
+      partialTpR: 1.5,
+      feeRoundTripPct: 0.0010,
+      tpShiftHours: 48,
+      timeStopHours: 168,
+      approvalMinutes: 15,
+      maxSameDirPositions: 2,
+      maxSameDirRiskPct: 2.0,
+      maxTotalOpenRiskPct: 3.0,
       asTimeframe: '15m',
-      minRR: 1.0,
+      minRR: 2.0,
       newsBufferMin: 30,
       appsScriptUrl: HARDCODED_INTEGRATIONS.APPS_SCRIPT_URL,
       tgBotToken: HARDCODED_INTEGRATIONS.TG_BOT_TOKEN,
@@ -813,7 +956,8 @@
       state = {
         ...defaultState,
         ...p,
-        indicators: { ...defaultState.indicators, ...(p.indicators || {}) },
+        indicators: p.indDefaultOffV1 ? { ...defaultState.indicators, ...(p.indicators || {}) } : { ...defaultState.indicators },
+        indDefaultOffV1: true,
         mtf: { ...defaultState.mtf, ...(p.mtf || {}) },
         config: { ...defaultState.config, ...(p.config || {}) }
       };
@@ -980,7 +1124,7 @@
       if (Math.abs(diffMin) <= 30) return { blocked: true, label: 'SÁT TIN ĐỎ', desc: `${ev.title} (${Math.round(diffMin)}p)` };
       if (diffMin > 0 && diffMin <= 720 && (!nextHigh || diffMin < nextHigh.diffMin)) nextHigh = { title: ev.title, diffMin };
     }
-    return { blocked: false, label: 'AN TOÀN', desc: nextHigh ? `${nextHigh.title} (${Math.round(nextHigh.diffMin)}p)` : 'Không sát tin đỏ' };
+    return { blocked: false, label: 'AN TOÀN', desc: nextHigh ? `${nextHigh.title} (${Math.round(nextHigh.diffMin)}p)` : 'Không sát tin đỏ USD' };
   }
 
   function renderNewsUI() {
@@ -1071,9 +1215,132 @@
     return out;
   }
 
+  function calcADX(candles, period = 14) {
+    if (!candles || candles.length < period * 2 + 2) return { adx: 0, pdi: 0, mdi: 0 };
+    const tr = [], pdm = [], mdm = [];
+    for (let i = 1; i < candles.length; i++) {
+      const c = candles[i], p = candles[i - 1];
+      tr.push(Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close)));
+      const up = c.high - p.high, dn = p.low - c.low;
+      pdm.push(up > dn && up > 0 ? up : 0);
+      mdm.push(dn > up && dn > 0 ? dn : 0);
+    }
+    let sTR = 0, sP = 0, sM = 0;
+    for (let i = 0; i < period; i++) { sTR += tr[i]; sP += pdm[i]; sM += mdm[i]; }
+    const dxArr = [];
+    let lastPdi = 0, lastMdi = 0;
+    for (let i = period; i < tr.length; i++) {
+      sTR = sTR - sTR / period + tr[i];
+      sP = sP - sP / period + pdm[i];
+      sM = sM - sM / period + mdm[i];
+      const pdi = sTR > 0 ? (100 * sP) / sTR : 0;
+      const mdi = sTR > 0 ? (100 * sM) / sTR : 0;
+      lastPdi = pdi; lastMdi = mdi;
+      const sum = pdi + mdi;
+      dxArr.push(sum > 0 ? (100 * Math.abs(pdi - mdi)) / sum : 0);
+    }
+    if (!dxArr.length) return { adx: 0, pdi: 0, mdi: 0 };
+    let adx = dxArr.slice(0, period).reduce((a, b) => a + b, 0) / Math.min(period, dxArr.length);
+    for (let i = period; i < dxArr.length; i++) adx = (adx * (period - 1) + dxArr[i]) / period;
+    return { adx: +adx.toFixed(1), pdi: +lastPdi.toFixed(1), mdi: +lastMdi.toFixed(1) };
+  }
+
+  function calcMarketPulseMetrics(candles) {
+    if (!candles || candles.length < 30) return null;
+    const last = candles[candles.length - 1];
+    const ema20 = calcEMA(candles, 20), ema34 = calcEMA(candles, 34), ema50 = calcEMA(candles, 50), ema200 = calcEMA(candles, Math.min(200, candles.length));
+    const vwapArr = calcVWAP(candles), rsiArr = calcRSI(candles, 14);
+    const adxObj = calcADX(candles, 14);
+
+    const e20 = ema20[ema20.length - 1].value;
+    const e34 = ema34[ema34.length - 1].value;
+    const e50 = ema50[ema50.length - 1].value;
+    const e200 = ema200[ema200.length - 1].value;
+    const vwap = vwapArr[vwapArr.length - 1].value;
+    const rsi = rsiArr.length ? rsiArr[rsiArr.length - 1].value : 50;
+
+    const vols = candles.slice(-21, -1).map(c => c.volume || 0);
+    const sma20Vol = vols.length ? vols.reduce((a, b) => a + b, 0) / vols.length : 1;
+    const curVol = last.volume || 0;
+    const rvol = sma20Vol > 0 ? curVol / sma20Vol : 1;
+
+    // Efficiency Ratio (14)
+    const n14 = candles.slice(-15);
+    let pathLen = 0;
+    for (let i = 1; i < n14.length; i++) pathLen += Math.abs(n14[i].close - n14[i - 1].close);
+    const effRatio = pathLen > 0 ? Math.abs(n14[n14.length - 1].close - n14[0].close) / pathLen : 0;
+
+    // ATR 14
+    let trSum = 0;
+    for (let i = candles.length - 14; i < candles.length; i++) {
+      trSum += Math.max(candles[i].high - candles[i].low, Math.abs(candles[i].high - candles[i - 1].close), Math.abs(candles[i].low - candles[i - 1].close));
+    }
+    const atr = trSum / 14;
+
+    // Momentum Score (-4 to +4)
+    let mom = 0;
+    mom += last.close >= e34 ? 1 : -1;
+    mom += last.close >= vwap ? 1 : -1;
+    mom += rsi >= 50 ? 1 : -1;
+    mom += adxObj.pdi >= adxObj.mdi ? 1 : -1;
+
+    // BOS detection
+    const prevSwings = candles.slice(-25, -2);
+    const prevHigh = Math.max(...prevSwings.map(c => c.high));
+    const prevLow = Math.min(...prevSwings.map(c => c.low));
+    const bos = last.close > prevHigh ? 'Bullish BOS' : (last.close < prevLow ? 'Bearish BOS' : 'Tích lũy Cân bằng');
+
+    return {
+      price: last.close, ema20: e20, ema34: e34, ema50: e50, ema200: e200,
+      vwap, rsi: +rsi.toFixed(1), adx: adxObj.adx, pdi: adxObj.pdi, mdi: adxObj.mdi,
+      atr, effRatio: +effRatio.toFixed(2), curVol, sma20Vol, rvol: +rvol.toFixed(2),
+      mom, bos, emaCross: e20 >= e50 ? 'EMA 20 > EMA 50' : 'EMA 20 < EMA 50'
+    };
+  }
+
   function calcVWAP(candles) {
     let pv = 0, v = 0;
     return candles.map(c => { const tp = (c.high + c.low + c.close) / 3, vol = c.volume || 1; pv += tp * vol; v += vol; return { time: c.time, value: pv / v }; });
+  }
+
+  const fundingCache = {};
+  async function fetchFundingRate(sym) {
+    const clean = normalizeSymbol(sym);
+    const now = Date.now();
+    if (fundingCache[clean] && now - fundingCache[clean].ts < 120000) return fundingCache[clean].rate;
+    try {
+      const r = await fetch(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${encodeURIComponent(clean)}`);
+      if (r.ok) {
+        const j = await r.json();
+        const rate = Number(j.lastFundingRate);
+        if (Number.isFinite(rate)) { fundingCache[clean] = { rate, ts: now }; return rate; }
+      }
+    } catch (_) {}
+    try {
+      const r2 = await fetch(`https://www.okx.com/api/v5/public/funding-rate?instId=${encodeURIComponent(toOkxInstId(clean))}`);
+      if (r2.ok) {
+        const j2 = await r2.json();
+        const rate2 = Number(j2?.data?.[0]?.fundingRate);
+        if (Number.isFinite(rate2)) { fundingCache[clean] = { rate: rate2, ts: now }; return rate2; }
+      }
+    } catch (_) {}
+    return 0;
+  }
+
+  function calcZone30d(d1Candles, price) {
+    if (!d1Candles || d1Candles.length < 10) return { pct: 50, label: 'MIDDLE_THIRD' };
+    const d30 = d1Candles.slice(-30);
+    const hi = Math.max(...d30.map(c => c.high)), lo = Math.min(...d30.map(c => c.low));
+    const pct = ((price - lo) / Math.max(hi - lo, 1e-8)) * 100;
+    const label = pct < 33 ? 'LOWER_THIRD' : pct > 67 ? 'UPPER_THIRD' : 'MIDDLE_THIRD';
+    return { pct: +pct.toFixed(1), label };
+  }
+
+  function calcCandleClosePos(c) {
+    if (!c) return { pct: 50, label: 'Giữa thân nến' };
+    const pct = ((c.close - c.low) / Math.max(c.high - c.low, 1e-8)) * 100;
+    const label = pct >= 70 ? 'Gần đỉnh nến' : pct <= 30 ? 'Gần đáy nến' : 'Giữa thân nến';
+    return { pct: +pct.toFixed(1), label };
   }
 
   function runIct2022Engine(candles, mtfOverride = null) {
@@ -1117,7 +1384,7 @@
 
     const htfAligned = s => !state.config.htfConfirm || (s === 'LONG' ? (mtf['4h'] === 'TĂNG' && mtf['1h'] === 'TĂNG') : (mtf['4h'] === 'GIẢM' && mtf['1h'] === 'GIẢM'));
     const newsGuard = getNewsGuardStatus();
-    const minScoreThreshold = Math.max(40, Number(state.config.minScore) || 40);
+    const minScoreThreshold = Math.max(70, Number(state.config.minScore) || 70);
 
     let side = 'WAIT', candidateSide = 'WAIT', entry = last.close, sl = last.close, tp1 = last.close, tp2 = last.close, rr = 0, score = 0;
     let checks = { htf: false, sweep: false, mss: false, fvg: false, pd: false, rr: false, news: !newsGuard.blocked };
@@ -1171,15 +1438,57 @@
       if (qualified) side = 'SHORT';
     }
 
+    // V8 Quantitative Enrichment & 2-Regime Volatility SL/TP
+    const d1Src = state.d1Candles || null;
+    const z30 = calcZone30d(d1Src, last.close);
+    const cPos = calcCandleClosePos(last);
+    const fundingRate = Number(state.currentFundingRate || 0);
+    const slIctPct = entry > 0 ? Math.abs(entry - sl) / entry : 0.025;
+    const slAtrPct = entry > 0 ? (atr * 1.8) / entry : 0.025;
+    const isScalp = state.tradeStyle === 'Scalping' || state.timeframe === '5m';
+    const slPct = isScalp
+      ? Math.min(0.035, Math.max(0.008, Math.max(slIctPct, slAtrPct)))
+      : Math.min(0.15, Math.max(0.025, Math.max(slIctPct, slAtrPct)));
+    const regime = slPct > 0.05 ? 'B' : 'A';
+    const feePct = Number(state.config.feeRoundTripPct) || 0.0010;
+    const feeR = slPct > 0 ? +(feePct / slPct).toFixed(3) : 0;
+
+    if (qualified) {
+      const dir = side === 'LONG' ? 1 : -1;
+      const slDist = entry * slPct;
+      sl = entry - dir * slDist;
+      const tp1Mult = regime === 'B' ? 1.0 : 1.5;
+      const tp2Mult = regime === 'B' ? 1.0 : Math.max(2.0, Number(state.config.minRR) || 2.0);
+      tp1 = entry + dir * slDist * tp1Mult;
+      tp2 = entry + dir * slDist * tp2Mult;
+      rr = tp2Mult;
+      const zonePenalty = ((side === 'LONG' && z30.pct > 85) || (side === 'SHORT' && z30.pct < 15));
+      const fundingWarn = state.config.enableFundingFilter && ((side === 'SHORT' && fundingRate <= -0.0003) || (side === 'LONG' && fundingRate >= 0.0005));
+      if (zonePenalty) { score -= 15; }
+      if (fundingWarn) { score -= 15; }
+      checks.zone30d = !zonePenalty;
+      checks.funding = !fundingWarn;
+      checks.candlePos = side === 'LONG' ? cPos.pct >= 60 : cPos.pct <= 40;
+      if (zonePenalty || fundingWarn || score <= minScoreThreshold) {
+        qualified = false;
+        side = 'WAIT';
+      }
+    }
+
     const livePx = candles[candles.length - 1].close;
     const ordType = !qualified ? '--' : ((side === 'LONG' && livePx <= entry) || (side === 'SHORT' && livePx >= entry) ? 'MARKET' : 'LIMIT');
     const invalidation = mtf['1h'] === 'TĂNG' ? `H1 giữ TĂNG khi chưa đóng dưới ${lastSwL.price.toFixed(2)}` : `H1 giữ GIẢM khi chưa đóng trên ${lastSwH.price.toFixed(2)}`;
-    return { side, candidateSide, qualified, ordType, entry, sl, tp1, tp2, rr, score, minScoreThreshold, pdh, pdl, eq, pdPct, midnightOpen, atr, kz, checks, fvgs: fvgs.slice(-5), invalidation, candleTs: last.time };
+    return {
+      side, candidateSide, qualified, ordType, entry, sl, tp1, tp2, rr, score, minScoreThreshold,
+      pdh, pdl, eq, pdPct, midnightOpen, atr, kz, checks, fvgs: fvgs.slice(-5), invalidation, candleTs: last.time,
+      regime, slPct: +(slPct * 100).toFixed(2), feeR, zone30d: z30.pct, zone30dLabel: z30.label,
+      candlePos: cPos.pct, candlePosLabel: cPos.label, fundingRate: +(fundingRate * 100).toFixed(4)
+    };
   }
 
   // ===================== CHART, STANDARD INDICATORS & AUTO-ZOOM =====================
-  let chart = null, candleSeries = null, vwapSeries = null;
-  let ema20Series = null, ema50Series = null;
+  let chart = null, candleSeries = null, vwapSeries = null, volumeSeries = null;
+  let ema20Series = null, ema34Series = null, ema50Series = null, ema200Series = null;
   let bollUpperSeries = null, bollMidSeries = null, bollLowerSeries = null;
   let rsiChart = null, rsiSeries = null;
   let priceLines = [], isSyncingRange = false;
@@ -1200,9 +1509,13 @@
       timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 6, fixLeftEdge: false, fixRightEdge: false }
     });
     candleSeries = chart.addCandlestickSeries({ upColor: '#10B981', downColor: '#EF4444', borderVisible: false, wickUpColor: '#10B981', wickDownColor: '#EF4444' });
-    vwapSeries = chart.addLineSeries({ color: '#8B5CF6', lineWidth: 1.5, visible: state.indicators.vwap, priceLineVisible: false });
-    ema20Series = chart.addLineSeries({ color: '#0EA5E9', lineWidth: 1.5, visible: state.indicators.ma, priceLineVisible: false });
-    ema50Series = chart.addLineSeries({ color: '#F59E0B', lineWidth: 1.5, visible: state.indicators.ma, priceLineVisible: false });
+    volumeSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', visible: state.indicators.vol });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
+    vwapSeries = chart.addLineSeries({ color: '#8B5CF6', lineWidth: 1.5, lineStyle: 2, visible: state.indicators.vwap, priceLineVisible: false });
+    ema34Series = chart.addLineSeries({ color: '#F59E0B', lineWidth: 1.8, visible: state.indicators.ema34, priceLineVisible: false });
+    ema200Series = chart.addLineSeries({ color: '#64748B', lineWidth: 1.4, visible: state.indicators.ema34, priceLineVisible: false });
+    ema20Series = chart.addLineSeries({ color: '#0EA5E9', lineWidth: 1.4, visible: state.indicators.ma, priceLineVisible: false });
+    ema50Series = chart.addLineSeries({ color: '#EC4899', lineWidth: 1.4, visible: state.indicators.ma, priceLineVisible: false });
     bollUpperSeries = chart.addLineSeries({ color: '#6366F1', lineWidth: 1, lineStyle: 2, visible: state.indicators.boll, priceLineVisible: false });
     bollMidSeries = chart.addLineSeries({ color: '#6366F1', lineWidth: 1, visible: state.indicators.boll, priceLineVisible: false });
     bollLowerSeries = chart.addLineSeries({ color: '#6366F1', lineWidth: 1, lineStyle: 2, visible: state.indicators.boll, priceLineVisible: false });
@@ -1216,7 +1529,7 @@
       rightPriceScale: { scaleMargins: { top: 0.12, bottom: 0.12 } }
     });
     rsiSeries = rsiChart.addLineSeries({ color: '#6366F1', lineWidth: 1.5, priceLineVisible: false });
-    rsiSeries.createPriceLine({ price: 40, color: 'rgba(239,68,68,0.45)', lineWidth: 1, lineStyle: 2 });
+    rsiSeries.createPriceLine({ price: 70, color: 'rgba(239,68,68,0.45)', lineWidth: 1, lineStyle: 2 });
     rsiSeries.createPriceLine({ price: 30, color: 'rgba(16,185,129,0.45)', lineWidth: 1, lineStyle: 2 });
 
     chart.subscribeCrosshairMove(p => {
@@ -1224,15 +1537,45 @@
       if (b) document.getElementById('ohlc-readout').textContent = `O ${formatPx(b.open)} · H ${formatPx(b.high)} · L ${formatPx(b.low)} · C ${formatPx(b.close)}`;
     });
 
+    const cvdWrapEl = document.getElementById('cvd-chart');
+    if (cvdWrapEl && window.LightweightCharts) {
+      cvdChart = LightweightCharts.createChart(cvdWrapEl, {
+        autoSize: true,
+        layout: { background: { color: '#FFFFFF' }, textColor: '#64748B', fontFamily: 'Be Vietnam Pro', fontSize: 9 },
+        grid: { vertLines: { color: 'rgba(15,23,42,0.03)' }, horzLines: { color: 'rgba(15,23,42,0.04)' } },
+        timeScale: { borderColor: 'rgba(15,23,42,0.08)', timeVisible: true, secondsVisible: false },
+        rightPriceScale: { scaleMargins: { top: 0.14, bottom: 0.12 } }
+      });
+      cvdSeries = cvdChart.addAreaSeries({
+        lineColor: '#0284C7', lineWidth: 1.5,
+        topColor: 'rgba(14,165,233,0.28)', bottomColor: 'rgba(14,165,233,0.02)',
+        priceLineVisible: false
+      });
+    }
+    try {
+      chart.applyOptions({ layout: { fontSize: window.innerWidth < 640 ? 9 : 10 } });
+      if (rsiChart) rsiChart.applyOptions({ layout: { fontSize: 9 } });
+    } catch (_) {}
+
     chart.timeScale().subscribeVisibleLogicalRangeChange(range => {
       redrawOverlay();
-      if (rsiChart && range && !isSyncingRange) {
+      if (range && !isSyncingRange) {
         isSyncingRange = true;
-        try { rsiChart.timeScale().setVisibleLogicalRange(range); } catch (_) {}
+        try {
+          if (rsiChart) rsiChart.timeScale().setVisibleLogicalRange(range);
+          if (cvdChart) cvdChart.timeScale().setVisibleLogicalRange(range);
+        } catch (_) {}
         isSyncingRange = false;
       }
     });
-    window.addEventListener('resize', redrawOverlay);
+    if (window.ResizeObserver) {
+      const tvEl = document.getElementById('tv-chart');
+      if (tvEl) new ResizeObserver(() => { requestAnimationFrame(redrawOverlay); }).observe(tvEl);
+    }
+    window.addEventListener('resize', () => {
+      try { chart.applyOptions({ layout: { fontSize: window.innerWidth < 640 ? 9 : 10 } }); } catch (_) {}
+      requestAnimationFrame(redrawOverlay);
+    });
   }
 
   function autoZoomToRecentCandles() {
@@ -1302,11 +1645,19 @@
     const pf = getPricePrecision(lastClose);
     candleSeries.applyOptions({ priceFormat: { type: 'price', precision: pf.precision, minMove: pf.minMove } });
     candleSeries.setData(state.candles);
+    volumeSeries.setData(state.candles.map(c => ({ time: c.time, value: c.volume || 0, color: c.close >= c.open ? 'rgba(16,185,129,0.45)' : 'rgba(239,68,68,0.45)' })));
+    volumeSeries.applyOptions({ visible: state.indicators.vol });
     vwapSeries.setData(calcVWAP(state.candles));
     vwapSeries.applyOptions({ visible: state.indicators.vwap });
 
     const ema20 = calcEMA(state.candles, 20);
+    const ema34 = calcEMA(state.candles, 34);
     const ema50 = calcEMA(state.candles, 50);
+    const ema200 = calcEMA(state.candles, Math.min(200, state.candles.length));
+    ema34Series.setData(ema34);
+    ema200Series.setData(ema200);
+    ema34Series.applyOptions({ visible: state.indicators.ema34 });
+    ema200Series.applyOptions({ visible: state.indicators.ema34 });
     ema20Series.setData(ema20);
     ema50Series.setData(ema50);
     ema20Series.applyOptions({ visible: state.indicators.ma });
@@ -1325,6 +1676,18 @@
     if (rsiWrap && rsiSeries) {
       rsiWrap.classList.toggle('hidden', !state.indicators.rsi);
       rsiSeries.setData(rsiData);
+    }
+    const cvdWrap = document.getElementById('cvd-chart-wrap');
+    if (cvdWrap && cvdSeries) {
+      const cvdData = calcEstimatedCVD(state.candles);
+      cvdWrap.classList.toggle('hidden', !state.indicators.cvd);
+      cvdSeries.setData(cvdData);
+      const lastCvd = cvdData[cvdData.length - 1]?.value || 0;
+      const cvdEl = document.getElementById('cvd-live-val');
+      if (cvdEl) {
+        const fmt = Math.abs(lastCvd) >= 1e6 ? (lastCvd / 1e6).toFixed(2) + 'M' : Math.abs(lastCvd) >= 1e3 ? (lastCvd / 1e3).toFixed(1) + 'K' : lastCvd.toFixed(0);
+        cvdEl.textContent = (lastCvd >= 0 ? '+' : '') + fmt;
+      }
     }
     updateIndicatorReadout(ema20, ema50, rsiData);
 
@@ -1362,22 +1725,404 @@
     redrawOverlay();
   }
 
+
+  // ===================== ON-CHAIN / ORDERFLOW / WYCKOFF / SMC OVERLAY ENGINE =====================
+  function cO(c) { return c.open !== undefined ? c.open : c.o; }
+  function cH(c) { return c.high !== undefined ? c.high : c.h; }
+  function cL(c) { return c.low !== undefined ? c.low : c.l; }
+  function cC(c) { return c.close !== undefined ? c.close : c.c; }
+  function cV(c) { return Number(c.volume !== undefined ? c.volume : (c.v || 0)); }
+
+  function calcEstimatedCVD(candles) {
+    let cum = 0;
+    return (candles || []).map(c => {
+      const h = cH(c), l = cL(c), cl = cC(c), o = cO(c), v = cV(c);
+      const rng = Math.max(1e-9, h - l);
+      const buyRatio = Math.max(0, Math.min(1, ((cl - l) / rng) * 0.7 + (cl >= o ? 0.25 : 0.05)));
+      const delta = v * (buyRatio * 2 - 1);
+      cum += delta;
+      return { time: c.time, value: cum };
+    });
+  }
+
+  function computePocAndWhaleZones(candles) {
+    const out = { poc: null, avwap: null, avwapPts: [], whaleZones: [] };
+    if (!candles || candles.length < 15) return out;
+    const n = candles.length;
+    const slice = candles.slice(Math.max(0, n - 120));
+    let minP = Infinity, maxP = -Infinity;
+    slice.forEach(c => { minP = Math.min(minP, cL(c)); maxP = Math.max(maxP, cH(c)); });
+    if (!(maxP > minP)) return out;
+
+    // 1. Volume Profile POC (28 price bins)
+    const bins = 28;
+    const step = (maxP - minP) / bins;
+    const volBins = new Array(bins).fill(0);
+    slice.forEach(c => {
+      const tp = (cH(c) + cL(c) + cC(c)) / 3;
+      const b = Math.max(0, Math.min(bins - 1, Math.floor((tp - minP) / step)));
+      volBins[b] += cV(c);
+    });
+    let bestBin = 0;
+    for (let i = 1; i < bins; i++) if (volBins[i] > volBins[bestBin]) bestBin = i;
+    out.poc = minP + (bestBin + 0.5) * step;
+
+    // 2. Anchored VWAP from lowest low of recent window
+    let anchorIdx = 0;
+    for (let i = 1; i < slice.length; i++) if (cL(slice[i]) < cL(slice[anchorIdx])) anchorIdx = i;
+    let pv = 0, vv = 0;
+    for (let i = anchorIdx; i < slice.length; i++) {
+      const c = slice[i];
+      const tp = (cH(c) + cL(c) + cC(c)) / 3;
+      const v = Math.max(1e-6, cV(c));
+      pv += tp * v; vv += v;
+      out.avwapPts.push({ time: c.time, price: pv / vv });
+    }
+    out.avwap = out.avwapPts.length ? out.avwapPts[out.avwapPts.length - 1].price : null;
+
+    // 3. Whale GOM / XẢ absorption zones (high relative volume + wick/close placement)
+    const vols = slice.map(cV);
+    const avgVol = vols.reduce((a, b) => a + b, 0) / Math.max(1, vols.length);
+    for (let i = 3; i < slice.length - 1; i++) {
+      const c = slice[i];
+      const v = cV(c);
+      if (avgVol <= 0 || v < avgVol * 1.75) continue;
+      const h = cH(c), l = cL(c), cl = cC(c), o = cO(c);
+      const rng = Math.max(1e-9, h - l);
+      const lowerWick = (Math.min(o, cl) - l) / rng;
+      const upperWick = (h - Math.max(o, cl)) / rng;
+      const endT = slice[Math.min(slice.length - 1, i + 12)].time;
+      if (lowerWick >= 0.40 || (cl > o && cl >= l + rng * 0.6)) {
+        out.whaleZones.push({ type: 'GOM', dir: 1, t1: c.time, t2: endT, top: Math.max(o, cl), bot: l, rvol: v / avgVol });
+      } else if (upperWick >= 0.40 || (cl < o && cl <= l + rng * 0.4)) {
+        out.whaleZones.push({ type: 'XẢ', dir: -1, t1: c.time, t2: endT, top: h, bot: Math.min(o, cl), rvol: v / avgVol });
+      }
+    }
+    out.whaleZones = out.whaleZones.slice(-3);
+    return out;
+  }
+
+  function computeWyckoffEvents(candles) {
+    const events = [];
+    if (!candles || candles.length < 25) return events;
+    const n = candles.length;
+    const start = Math.max(20, n - 100);
+    for (let i = start; i < n - 1; i++) {
+      const c = candles[i];
+      let sumV = 0, hi20 = -Infinity, lo20 = Infinity;
+      for (let k = i - 20; k < i; k++) {
+        sumV += cV(candles[k]);
+        hi20 = Math.max(hi20, cH(candles[k]));
+        lo20 = Math.min(lo20, cL(candles[k]));
+      }
+      const avgV = sumV / 20;
+      const rvol = avgV > 0 ? cV(c) / avgV : 1;
+      const h = cH(c), l = cL(c), cl = cC(c), o = cO(c);
+      if (rvol >= 1.9 && l <= lo20 && cl < o) {
+        events.push({ label: `SC ×${rvol.toFixed(1)}`, dir: 1, time: c.time, price: l });
+      } else if (rvol >= 1.9 && h >= hi20 && cl > o) {
+        events.push({ label: `BC ×${rvol.toFixed(1)}`, dir: -1, time: c.time, price: h });
+      } else if (l < lo20 && cl > lo20) {
+        events.push({ label: 'Spring', dir: 1, time: c.time, price: l });
+      } else if (h > hi20 && cl < hi20) {
+        events.push({ label: 'UTAD', dir: -1, time: c.time, price: h });
+      } else if (rvol >= 1.4 && cl > hi20 && cl > o) {
+        events.push({ label: 'SOS', dir: 1, time: c.time, price: l });
+      } else if (rvol >= 1.4 && cl < lo20 && cl < o) {
+        events.push({ label: 'SOW', dir: -1, time: c.time, price: h });
+      }
+    }
+    return events.filter((ev, idx, arr) => idx === 0 || ev.label !== arr[idx - 1].label).slice(-6);
+  }
+
+  function computeSmcOverlayData(candles) {
+    const out = { breaks: [], obs: [], fvgs: [], eqs: [] };
+    if (!candles || candles.length < 20) return out;
+    const n = candles.length;
+    const win = 3;
+    const highs = [], lows = [];
+    for (let i = win; i < n - win; i++) {
+      let isH = true, isL = true;
+      const hi = cH(candles[i]), lo = cL(candles[i]);
+      for (let j = i - win; j <= i + win; j++) {
+        if (j === i) continue;
+        if (cH(candles[j]) >= hi) isH = false;
+        if (cL(candles[j]) <= lo) isL = false;
+      }
+      if (isH) highs.push({ idx: i, time: candles[i].time, price: hi });
+      if (isL) lows.push({ idx: i, time: candles[i].time, price: lo });
+    }
+
+    // 1. BOS & CHoCH detection
+    let trend = 0;
+    let lastHigh = null, lastLow = null;
+    let hiPtr = 0, loPtr = 0;
+    let usedHighIdx = -1, usedLowIdx = -1;
+    for (let i = win; i < n; i++) {
+      while (hiPtr < highs.length && highs[hiPtr].idx + win <= i) { lastHigh = highs[hiPtr]; hiPtr++; }
+      while (loPtr < lows.length && lows[loPtr].idx + win <= i) { lastLow = lows[loPtr]; loPtr++; }
+      const c = candles[i];
+      const cl = cC(c);
+      if (lastHigh && lastHigh.idx !== usedHighIdx && cl > lastHigh.price) {
+        const isChoch = trend === -1;
+        out.breaks.push({
+          type: isChoch ? 'CHoCH' : 'BOS',
+          dir: 1, t1: lastHigh.time, t2: c.time, price: lastHigh.price
+        });
+        for (let k = i - 1; k >= Math.max(0, lastHigh.idx - 6); k--) {
+          if (cC(candles[k]) < cO(candles[k])) {
+            out.obs.push({ dir: 1, t1: candles[k].time, t2: candles[n - 1].time, top: cH(candles[k]), bot: cL(candles[k]) });
+            break;
+          }
+        }
+        trend = 1;
+        usedHighIdx = lastHigh.idx;
+      } else if (lastLow && lastLow.idx !== usedLowIdx && cl < lastLow.price) {
+        const isChoch = trend === 1;
+        out.breaks.push({
+          type: isChoch ? 'CHoCH' : 'BOS',
+          dir: -1, t1: lastLow.time, t2: c.time, price: lastLow.price
+        });
+        for (let k = i - 1; k >= Math.max(0, lastLow.idx - 6); k--) {
+          if (cC(candles[k]) > cO(candles[k])) {
+            out.obs.push({ dir: -1, t1: candles[k].time, t2: candles[n - 1].time, top: cH(candles[k]), bot: cL(candles[k]) });
+            break;
+          }
+        }
+        trend = -1;
+        usedLowIdx = lastLow.idx;
+      }
+    }
+    out.breaks = out.breaks.slice(-8);
+    out.obs = out.obs.slice(-4);
+
+    // 2. Fair Value Gaps (3-candle imbalance)
+    for (let i = Math.max(2, n - 90); i < n; i++) {
+      const a = candles[i - 2], c = candles[i];
+      const ah = cH(a), al = cL(a), ch = cH(c), cl = cL(c), cc = cC(c);
+      if (ah < cl && (cl - ah) / cc > 0.0006) {
+        out.fvgs.push({ dir: 1, t1: a.time, t2: candles[Math.min(n - 1, i + 7)].time, top: cl, bot: ah });
+      } else if (al > ch && (al - ch) / cc > 0.0006) {
+        out.fvgs.push({ dir: -1, t1: a.time, t2: candles[Math.min(n - 1, i + 7)].time, top: al, bot: ch });
+      }
+    }
+    out.fvgs = out.fvgs.slice(-5);
+
+    // 3. Equal Highs / Equal Lows (EQH / EQL)
+    const tol = 0.0022;
+    for (let i = 1; i < highs.length; i++) {
+      const p1 = highs[i - 1], p2 = highs[i];
+      if (p2.idx - p1.idx >= 3 && Math.abs(p1.price - p2.price) / p2.price <= tol) {
+        out.eqs.push({ label: 'EQH', t1: p1.time, t2: p2.time, price: Math.max(p1.price, p2.price) });
+      }
+    }
+    for (let i = 1; i < lows.length; i++) {
+      const p1 = lows[i - 1], p2 = lows[i];
+      if (p2.idx - p1.idx >= 3 && Math.abs(p1.price - p2.price) / p2.price <= tol) {
+        out.eqs.push({ label: 'EQL', t1: p1.time, t2: p2.time, price: Math.min(p1.price, p2.price) });
+      }
+    }
+    out.eqs = out.eqs.slice(-4);
+    return out;
+  }
+
+  function drawTinyPill(ctx, text, x, y, bgColor, textColor = '#FFFFFF') {
+    ctx.save();
+    ctx.font = '600 7.5px "Be Vietnam Pro", sans-serif';
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 6;
+    const ph = 10.5;
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 2.5);
+    else ctx.rect(x - pw / 2, y - ph / 2, pw, ph);
+    ctx.fill();
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.3);
+    ctx.restore();
+  }
+
+  function drawSmcOverlay(ctx, w, h, toXY) {
+    if (!state.candles || state.candles.length < 20) return;
+
+    // A. SMC 5 Elements (BOS / CHoCH / OB / FVG / EQH-EQL)
+    if (state.indicators && state.indicators.smc) {
+      const smc = computeSmcOverlayData(state.candles);
+      smc.obs.forEach(ob => {
+        const p1 = toXY({ time: ob.t1, price: ob.top });
+        const p2 = toXY({ time: ob.t2, price: ob.bot });
+        if (p1.y === null || p2.y === null) return;
+        const x1 = Math.max(0, p1.x !== null ? p1.x : 0);
+        const x2 = Math.min(w - 48, p2.x !== null ? p2.x : w - 48);
+        if (x2 <= x1 + 4) return;
+        const y = Math.min(p1.y, p2.y), bh = Math.max(3, Math.abs(p2.y - p1.y));
+        ctx.save();
+        ctx.fillStyle = ob.dir === 1 ? 'rgba(16,185,129,0.13)' : 'rgba(239,68,68,0.13)';
+        ctx.strokeStyle = ob.dir === 1 ? 'rgba(16,185,129,0.62)' : 'rgba(239,68,68,0.62)';
+        ctx.lineWidth = 0.85;
+        ctx.fillRect(x1, y, x2 - x1, bh);
+        ctx.strokeRect(x1, y, x2 - x1, bh);
+        ctx.fillStyle = ob.dir === 1 ? '#047857' : '#B91C1C';
+        ctx.font = '600 7.5px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(ob.dir === 1 ? 'OB+' : 'OB-', x1 + 3, y + Math.min(8.5, bh - 1));
+        ctx.restore();
+      });
+
+      smc.fvgs.forEach(fvg => {
+        const p1 = toXY({ time: fvg.t1, price: fvg.top });
+        const p2 = toXY({ time: fvg.t2, price: fvg.bot });
+        if (p1.x === null || p1.y === null || p2.y === null) return;
+        const x1 = Math.max(0, p1.x);
+        const x2 = p2.x !== null ? Math.min(w - 48, p2.x) : Math.min(w - 48, x1 + 24);
+        const bw = Math.max(12, x2 - x1);
+        const y = Math.min(p1.y, p2.y), bh = Math.max(3, Math.abs(p2.y - p1.y));
+        ctx.save();
+        ctx.fillStyle = 'rgba(56,189,248,0.16)';
+        ctx.strokeStyle = 'rgba(14,165,233,0.58)';
+        ctx.lineWidth = 0.8;
+        ctx.fillRect(x1, y, bw, bh);
+        ctx.strokeRect(x1, y, bw, bh);
+        ctx.restore();
+      });
+
+      smc.breaks.forEach(br => {
+        const p1 = toXY({ time: br.t1, price: br.price });
+        const p2 = toXY({ time: br.t2, price: br.price });
+        if (p1.y === null || (p1.x === null && p2.x === null)) return;
+        const x1 = Math.max(0, p1.x !== null ? p1.x : 0);
+        const x2 = Math.min(w - 48, p2.x !== null ? p2.x : w - 48);
+        if (x2 <= x1 + 6) return;
+        const color = br.dir === 1 ? '#10B981' : '#EF4444';
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = br.type === 'CHoCH' ? 1.2 : 0.95;
+        ctx.setLineDash(br.type === 'CHoCH' ? [4, 2.5] : [2.5, 2.5]);
+        ctx.beginPath();
+        ctx.moveTo(x1, p1.y);
+        ctx.lineTo(x2, p1.y);
+        ctx.stroke();
+        ctx.restore();
+        drawTinyPill(ctx, br.type, (x1 + x2) / 2, br.dir === 1 ? p1.y - 7 : p1.y + 7, color);
+      });
+
+      smc.eqs.forEach(eq => {
+        const p1 = toXY({ time: eq.t1, price: eq.price });
+        const p2 = toXY({ time: eq.t2, price: eq.price });
+        if (p1.x === null || p2.x === null || p1.y === null) return;
+        const color = eq.label === 'EQH' ? '#F43F5E' : '#10B981';
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 0.95;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p1.y);
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = '700 7.5px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(eq.label, (p1.x + p2.x) / 2, eq.label === 'EQH' ? p1.y - 3 : p1.y + 8.5);
+        ctx.restore();
+      });
+    }
+
+    // B. POC / Anchored VWAP / Whale GOM-XẢ Zones (from btc-onchain-view)
+    if (state.indicators && state.indicators.poc) {
+      const oc = computePocAndWhaleZones(state.candles);
+      oc.whaleZones.forEach(wz => {
+        const p1 = toXY({ time: wz.t1, price: wz.top });
+        const p2 = toXY({ time: wz.t2, price: wz.bot });
+        if (p1.y === null || p2.y === null) return;
+        const x1 = Math.max(0, p1.x !== null ? p1.x : 0);
+        const x2 = Math.min(w - 48, p2.x !== null ? p2.x : w - 48);
+        if (x2 <= x1 + 6) return;
+        const y = Math.min(p1.y, p2.y), bh = Math.max(4, Math.abs(p2.y - p1.y));
+        ctx.save();
+        ctx.fillStyle = wz.dir === 1 ? 'rgba(38,166,154,0.12)' : 'rgba(239,83,80,0.12)';
+        ctx.strokeStyle = wz.dir === 1 ? 'rgba(38,166,154,0.68)' : 'rgba(239,83,80,0.68)';
+        ctx.lineWidth = 0.85;
+        ctx.setLineDash([3, 2]);
+        ctx.fillRect(x1, y, x2 - x1, bh);
+        ctx.strokeRect(x1, y, x2 - x1, bh);
+        ctx.fillStyle = wz.dir === 1 ? '#0F766E' : '#B91C1C';
+        ctx.font = '700 7.2px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(`TAY TO ${wz.type} ×${wz.rvol.toFixed(1)}`, x1 + 3, wz.dir === 1 ? y + bh - 2.5 : y + 7.5);
+        ctx.restore();
+      });
+
+      if (oc.poc !== null) {
+        const py = candleSeries.priceToCoordinate(oc.poc);
+        if (py !== null && py > 8 && py < h - 22) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(245,158,11,0.85)';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(w - 50, py);
+          ctx.stroke();
+          ctx.restore();
+          drawTinyPill(ctx, `POC`, 20, py - 6.5, '#D97706');
+        }
+      }
+
+      if (oc.avwapPts.length > 2) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(2,132,199,0.82)';
+        ctx.lineWidth = 1.05;
+        ctx.setLineDash([3, 2.5]);
+        ctx.beginPath();
+        let started = false;
+        oc.avwapPts.forEach(pt => {
+          const xy = toXY(pt);
+          if (xy.x === null || xy.y === null) return;
+          if (!started) { ctx.moveTo(xy.x, xy.y); started = true; }
+          else ctx.lineTo(xy.x, xy.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+        const lastPt = oc.avwapPts[oc.avwapPts.length - 1];
+        const lxy = toXY(lastPt);
+        if (lxy.y !== null && lxy.y > 8 && lxy.y < h - 22) {
+          drawTinyPill(ctx, 'AVWAP', Math.max(26, Math.min(w - 72, (lxy.x || w - 80) - 22)), lxy.y - 6.5, '#0284C7');
+        }
+      }
+    }
+
+    // C. Wyckoff Price Structure Events (SC / BC / Spring / UTAD / SOS / SOW)
+    if (state.indicators && state.indicators.wyckoff) {
+      const evs = computeWyckoffEvents(state.candles);
+      evs.forEach(ev => {
+        const xy = toXY({ time: ev.time, price: ev.price });
+        if (xy.x === null || xy.y === null || xy.x < 8 || xy.x > w - 52) return;
+        const bg = ev.dir === 1 ? '#0D9488' : '#E11D48';
+        drawTinyPill(ctx, ev.label, xy.x, ev.dir === 1 ? xy.y + 10 : xy.y - 10, bg);
+      });
+    }
+  }
+
   function redrawOverlay() {
     const canvas = document.getElementById('draw-overlay');
     if (!canvas || !chart || !candleSeries) return;
     const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = rect.width; canvas.height = rect.height;
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
     const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
     const toXY = pt => ({ x: chart.timeScale().timeToCoordinate(pt.time), y: candleSeries.priceToCoordinate(pt.price) });
+    drawSmcOverlay(ctx, rect.width, rect.height, toXY);
     const items = [...state.drawings];
     if (drawingState.preview) items.push(drawingState.preview);
 
     items.forEach(d => {
       const p1 = toXY(d.p1), p2 = d.p2 ? toXY(d.p2) : p1;
       if (p1.x === null || p1.y === null) return;
-      ctx.save(); ctx.lineWidth = 1.5;
-      if (d.type === 'hline') { ctx.strokeStyle = '#10B981'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(0, p1.y); ctx.lineTo(canvas.width, p1.y); ctx.stroke(); }
+      ctx.save(); ctx.lineWidth = 1.25;
+      if (d.type === 'hline') { ctx.strokeStyle = '#10B981'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(0, p1.y); ctx.lineTo(rect.width, p1.y); ctx.stroke(); }
       else if (d.type === 'trend' && p2.x !== null) { ctx.strokeStyle = '#0284C7'; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
       else if (d.type === 'rect' && p2.x !== null) { ctx.fillStyle = 'rgba(16,185,129,0.14)'; ctx.strokeStyle = '#10B981'; ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y); ctx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y); }
       else if (d.type === 'fib' && p2.x !== null) {
@@ -1385,13 +2130,13 @@
           const y = p1.y + (p2.y - p1.y) * lv;
           ctx.strokeStyle = lv >= 0.618 && lv <= 0.786 ? '#D97706' : '#64748B';
           ctx.beginPath(); ctx.moveTo(Math.min(p1.x, p2.x), y); ctx.lineTo(Math.max(p1.x, p2.x), y); ctx.stroke();
-          ctx.fillStyle = ctx.strokeStyle; ctx.font = '10px Be Vietnam Pro'; ctx.fillText(`OTE ${lv}`, Math.min(p1.x, p2.x) + 4, y - 3);
+          ctx.fillStyle = ctx.strokeStyle; ctx.font = '600 8px "Be Vietnam Pro", sans-serif'; ctx.fillText(`OTE ${lv}`, Math.min(p1.x, p2.x) + 3, y - 2.5);
         });
       } else if ((d.type === 'long' || d.type === 'short') && p2.x !== null) {
         ctx.fillStyle = d.type === 'long' ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)';
         ctx.strokeStyle = d.type === 'long' ? '#10B981' : '#EF4444';
         ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y); ctx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
-      } else if (d.type === 'text') { ctx.fillStyle = '#10B981'; ctx.font = 'bold 11px Be Vietnam Pro'; ctx.fillText(d.label || 'ICT POI', p1.x, p1.y); }
+      } else if (d.type === 'text') { ctx.fillStyle = '#10B981'; ctx.font = '700 8.5px "Be Vietnam Pro", sans-serif'; ctx.fillText(d.label || 'ICT POI', p1.x, p1.y); }
       ctx.restore();
     });
   }
@@ -1487,7 +2232,8 @@
 
     const compact = candles.slice(-13, -1).map(c => [+c.open.toFixed(4), +c.high.toFixed(4), +c.low.toFixed(4), +c.close.toFixed(4)]);
     const news = getNewsGuardStatus();
-    const prompt = `Chuyên gia ICT Futures. Mã=${sym} TF=${state.timeframe} 15M=${mtf['15m']} 1H=${mtf['1h']} 4H=${mtf['4h']} 1D=${mtf['1d']} Tin=${news.desc}. Setup=${JSON.stringify({ side: ict.candidateSide || ict.side, qualified: !!ict.qualified, score: ict.score, kz: ict.kz.name, pdPct: +ict.pdPct.toFixed(1), entry: +ict.entry.toFixed(4), sl: +ict.sl.toFixed(4), tp1: +ict.tp1.toFixed(4), tp2: +ict.tp2.toFixed(4), rr: +ict.rr.toFixed(2) })}. OHLC12=${JSON.stringify(compact)}. Chỉ trả về JSON thuần: {"action":"LONG|SHORT|WAIT","confidence":0-100,"summary":"<=35 từ tiếng Việt","risk_note":"<=15 từ"}.`;
+    const pulse = calcMarketPulseMetrics(candles);
+    const prompt = `Chuyên gia ICT/SMC Enkoi Multi-Pass. Phong cách=${state.tradeStyle || 'Intraday'} Mã=${sym} TF=${state.timeframe} 15M=${mtf['15m']} 1H=${mtf['1h']} 4H=${mtf['4h']} 1D=${mtf['1d']} Tin=${news.desc}. Pulse=${JSON.stringify(pulse ? { mom: pulse.mom + '/4', bos: pulse.bos, rvol: pulse.rvol, adx: pulse.adx, pdi: pulse.pdi, mdi: pulse.mdi, rsi: pulse.rsi, ema34: +pulse.ema34.toFixed(2), vwap: +pulse.vwap.toFixed(2), eff: pulse.effRatio } : {})}. Setup=${JSON.stringify({ side: ict.candidateSide || ict.side, qualified: !!ict.qualified, score: ict.score, kz: ict.kz.name, pdPct: +ict.pdPct.toFixed(1), entry: +ict.entry.toFixed(4), sl: +ict.sl.toFixed(4), tp1: +ict.tp1.toFixed(4), tp2: +ict.tp2.toFixed(4), rr: +ict.rr.toFixed(2) })}. OHLC12=${JSON.stringify(compact)}. Chỉ trả về JSON thuần: {"action":"LONG|SHORT|WAIT","confidence":0-100,"summary":"<=35 từ tiếng Việt","risk_note":"<=15 từ"}.`;
 
     const outBox = document.getElementById('ai-output-box');
     if (!symOverride) outBox.innerHTML = `<div class="text-emerald-600 font-semibold">Đang chọn mô hình Gemini 3.5+/4.x tối ưu...</div>`;
@@ -1519,14 +2265,29 @@
           const data = await res.json();
           const parsed = parseGeminiJsonOutput(data);
           const usage = data?.usageMetadata?.totalTokenCount || 200;
+          let pass2Note = '';
+          if (forcePro && !symOverride && (parsed.action === 'LONG' || parsed.action === 'SHORT')) {
+            try {
+              const p2Prompt = `Kiểm định Pass 2 (SL_FIRST V8): ${parsed.action} ${sym} Regime=${ict.regime || 'A'} SL=${ict.slPct || 2.5}% Zone30d=${ict.zone30d || 50}% Funding=${ict.fundingRate || 0}% NetRR=${(ict.rr - (ict.feeR || 0)).toFixed(2)}. Trả lời 3 câu hỏi: (1) SHORT đuổi đáy 30d (<15%) hay funding âm (<-0.03%)? (2) LONG đuổi đỉnh 30d (>85%) hay funding dương (>+0.05%)? (3) NetRR sau phí 0.10% đủ tốt? Trả JSON: {"pass2_ok":bool,"audit":"<=25 từ tiếng Việt"}.`;
+              const r2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: p2Prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 512, temperature: 0.1 } })
+              });
+              if (r2.ok) {
+                const j2 = parseGeminiJsonOutput(await r2.json());
+                pass2Note = `<div class="p-2 rounded-2xl ${j2.pass2_ok ? 'bg-emerald-500/10 text-emerald-800' : 'bg-rose-500/10 text-rose-800'} text-[10px]"><b>Pass 2 (SL_FIRST):</b> ${j2.audit || ''}</div>`;
+              }
+            } catch (_) {}
+          }
           if (!symOverride) {
-            document.getElementById('ai-selected-model-badge').textContent = `${model} · Key#${ki + 1}`;
+            document.getElementById('ai-selected-model-badge').textContent = `${model} · ${forcePro ? 'Multi-Pass' : 'Quick'}`;
             outBox.innerHTML = `
               <div class="flex items-center justify-between">
-                <span class="font-bold text-xs ${parsed.action === 'LONG' ? 'text-emerald-600' : parsed.action === 'SHORT' ? 'text-rose-600' : 'text-amber-600'}">Đề xuất: ${parsed.action} (${parsed.confidence ?? '--'}%)</span>
+                <span class="font-bold text-xs ${parsed.action === 'LONG' ? 'text-emerald-600' : parsed.action === 'SHORT' ? 'text-rose-600' : 'text-amber-600'}">Đề xuất (${state.tradeStyle}): ${parsed.action} (${parsed.confidence ?? '--'}%)</span>
                 <span class="text-[9px] px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${usage} tok · Key#${ki + 1}</span>
               </div>
               <p class="leading-relaxed text-slate-700">${parsed.summary || ''}</p>
+              ${pass2Note}
               <div class="p-2.5 rounded-2xl bg-amber-500/10 text-amber-800 text-[10px]">Lưu ý: ${parsed.risk_note || 'Tuân thủ SL & quản trị vốn'}</div>`;
           }
           return { ...parsed, model: `${model} (Key#${ki + 1})`, tokens: usage };
@@ -1583,15 +2344,24 @@
       settings: {
         timeframe: state.config.asTimeframe || '15m',
         scanMode: state.config.scanMode || 'ICT_KILLZONE',
-        minScore: Math.max(40, Number(state.config.minScore) || 40),
+        minScore: Math.max(70, Number(state.config.minScore) || 70),
         minRR: Number(state.config.minRR) || 2.0,
         newsBufferMin: Number(state.config.newsBufferMin) || 30,
         htfConfirm: !!state.config.htfConfirm,
         newsFilter: !!state.config.newsFilter,
         kzOnly: !!state.config.kzOnly,
-        balance: Number(state.config.balance) || 10000,
+        balance: Number(state.config.balance) || 100,
         riskPct: Number(state.config.riskPct) || 0.5,
         maxDaily: Number(state.config.maxDaily) || 10,
+        entryMode: state.config.entryMode || 'AUTO',
+        enableFundingFilter: !!state.config.enableFundingFilter,
+        beTriggerR: Number(state.config.beTriggerR) || 1.2,
+        feeRoundTripPct: Number(state.config.feeRoundTripPct) || 0.0010,
+        tpShiftHours: Number(state.config.tpShiftHours) || 48,
+        timeStopHours: Number(state.config.timeStopHours) || 168,
+        maxSameDirPositions: Number(state.config.maxSameDirPositions) || 2,
+        maxSameDirRiskPct: Number(state.config.maxSameDirRiskPct) || 2.0,
+        maxTotalOpenRiskPct: Number(state.config.maxTotalOpenRiskPct) || 3.0,
         geminiRouter: state.config.geminiRouter || 'AUTO',
         geminiApiKey: keys[0] || '',
         tgBotToken: tg.token,
@@ -1618,18 +2388,21 @@
       showToast('Đã lưu lệnh vào Dashboard (Chèn TG_BOT_TOKEN & TG_CHAT_ID trong code để gửi Telegram)', 'info');
       return;
     }
-    const text = `<b>TÍN HIỆU ICT — ${sig.symbol} (${sig.tf})</b>\n` +
-      `• Chiều: <b>${sig.side}</b> | Lệnh: <b>${sig.ordType}</b>\n` +
-      `• Entry: <code>${sig.entry}</code> | SL: <code>${sig.sl}</code>\n` +
-      `• TP1: <code>${sig.tp1}</code> | TP2: <code>${sig.tp2}</code> (${sig.rr}R)\n` +
+    const icon = sig.side === 'LONG' ? '🟢' : '🔴';
+    const rawText = `${icon} TÍN HIỆU ICT — ${sig.symbol} (${sig.tf})\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n` +
+      `• Chiều: ${sig.side} | Lệnh: ${sig.ordType}\n` +
+      `• Entry: ${sig.entry} | SL: ${sig.sl}\n` +
+      `• TP1: ${sig.tp1} | TP2: ${sig.tp2} (${sig.rr}R)\n` +
       `• Rủi ro ${state.config.riskPct}% = ${sig.riskUsd} USDT\n` +
       `• Đa khung: 15M ${sig.m15 || '--'} | 1H ${sig.h1} | 4H ${sig.h4} | 1D ${sig.d1 || '--'} | Điểm: ${sig.score}/100\n` +
       `• Tin tức: ${sig.news}\n` +
       `• AI (${sig.model}): ${sig.summary}`;
+    const text = rawText.replace(/<\/?[a-zA-Z0-9]+>/g, '');
     try {
       const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tk)}/sendMessage`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: cid, text, parse_mode: 'HTML' })
+        body: JSON.stringify({ chat_id: cid, text })
       });
       showToast(r.ok ? `Đã gửi lệnh ${sig.symbol} về Telegram!` : 'Lỗi gửi Telegram API', r.ok ? 'success' : 'error');
     } catch (_) { showToast('Không kết nối được Telegram API', 'error'); }
@@ -1637,10 +2410,11 @@
 
   async function runWatchedTelegramScanner() {
     if (!state.scannerActive) return;
-    const kzNow = getNyKillzoneInfo();
-    if (state.config.scanMode === 'ICT_KILLZONE' && !kzNow.inKz) {
-      return;
-    }
+    const nowUtc = new Date();
+    const kzNow = getNyKillzoneInfo(nowUtc);
+    const is4hWindow = (nowUtc.getUTCHours() % 4 === 0) && (nowUtc.getUTCMinutes() <= 6);
+    if (state.config.scanMode === 'ICT_KILLZONE' && !kzNow.inKz) return;
+    if (state.config.scanMode === 'HTF_4H_1D' && !is4hWindow) return;
     const news = getNewsGuardStatus();
     if (news.blocked) {
       state.botLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), msg: `[Tin Đỏ] Dừng quét toàn bộ: ${news.desc}` });
@@ -1668,7 +2442,7 @@
         if (state.lastSentTs[key] === ict.candleTs) continue;
         state.lastSentTs[key] = ict.candleTs;
 
-        if (!ict.qualified || ict.side === 'WAIT' || ict.score <= Math.max(40, Number(state.config.minScore) || 40)) {
+        if (!ict.qualified || ict.side === 'WAIT' || ict.score <= Math.max(70, Number(state.config.minScore) || 70)) {
           state.gate0Skips += 1; state.tokensSaved += 350; continue;
         }
         if (state.config.noStack && state.signals.some(s => s.symbol === sym && (s.status === 'OPEN' || s.status === 'WAITING'))) continue;
@@ -1765,48 +2539,105 @@
   }
 
   function checkAndAutoCloseOpenSignals() {
-    let changed = false;
+    let anyChanged = false;
+    const nowMs = Date.now();
+    const beTriggerR = Number(state.config.beTriggerR) || 1.2;
+    const tpShiftHours = Number(state.config.tpShiftHours) || 48;
+    const timeStopHours = Number(state.config.timeStopHours) || 168;
+    const feePct = Number(state.config.feeRoundTripPct) || 0.0010;
+
     state.signals.forEach(s => {
+      if (s.status === 'PENDING_APPROVAL') {
+        if (s.expires_at && nowMs > Number(s.expires_at)) {
+          s.status = 'EXPIRED_NO_APPROVAL';
+          s.close_reason = 'EXPIRED_NO_APPROVAL';
+          s.approval_status = 'EXPIRED';
+          anyChanged = true;
+          saveSignalToGoogleSheet(s, 'update_signal');
+        }
+        return;
+      }
       if (s.status !== 'OPEN' && s.status !== 'WAITING') return;
       const livePx = getLivePriceForSymbol(s.symbol);
       if (!livePx) return;
       const entry = Number(s.entry), sl = Number(s.sl), tp2 = Number(s.tp2);
       const riskUsd = Number(s.riskUsd) || (state.config.balance * state.config.riskPct / 100);
-      const slDist = Math.abs(entry - sl);
-      const rr = Number(s.rr) || (slDist > 0 ? Math.abs(tp2 - entry) / slDist : 2.0);
+      const slPct = Number(s.sl_pct) > 0 ? Number(s.sl_pct) / 100 : Math.abs(entry - sl) / Math.max(entry, 1e-8);
+      const slDist = Math.max(entry * slPct, Math.abs(entry - sl));
       if (!entry || !sl || !tp2 || slDist <= 0) return;
 
-      // Check auto-close on live price or latest candle high/low
+      const dir = s.side === 'LONG' ? 1 : -1;
+      const feeR = slPct > 0 ? feePct / slPct : 0;
+      const openTs = Number(s.open_ts || s.id) || nowMs;
+      const hoursOpen = (nowMs - openTs) / 3600000;
+
       let hi = livePx, lo = livePx;
       if (normalizeSymbol(s.symbol) === state.symbol && state.candles.length) {
         const c = state.candles[state.candles.length - 1];
         hi = Math.max(livePx, c.high);
         lo = Math.min(livePx, c.low);
       }
-      if (s.side === 'LONG') {
-        if (lo <= sl) {
-          s.status = 'SL_LOSS'; s.pnl = -Number(riskUsd.toFixed(2)); changed = true;
-        } else if (hi >= tp2) {
-          s.status = 'TP2_WIN'; s.pnl = Number((riskUsd * rr).toFixed(2)); changed = true;
-        }
-      } else if (s.side === 'SHORT') {
-        if (hi >= sl) {
-          s.status = 'SL_LOSS'; s.pnl = -Number(riskUsd.toFixed(2)); changed = true;
-        } else if (lo <= tp2) {
-          s.status = 'TP2_WIN'; s.pnl = Number((riskUsd * rr).toFixed(2)); changed = true;
-        }
+
+      const curR = ((livePx - entry) * dir) / slDist;
+      const bestR = dir === 1 ? (hi - entry) / slDist : (entry - lo) / slDist;
+      s.mfe_r = Number(Math.max(Number(s.mfe_r || 0), curR, bestR).toFixed(2));
+      s.fee_r = Number(feeR.toFixed(3));
+      s.hoursOpen = +hoursOpen.toFixed(1);
+
+      // Layer 1: Auto Break-Even (+1.2R -> Entry ±0.12%)
+      if (!s.be_moved && s.mfe_r >= beTriggerR) {
+        s.sl = Number((entry * (1 + dir * 0.0012)).toFixed(4));
+        s.be_moved = true;
+        anyChanged = true;
+        state.botLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), msg: `[AUTO BE] ${s.symbol} đạt +${s.mfe_r}R -> dời SL về ${s.sl}` });
+        saveSignalToGoogleSheet(s, 'update_signal');
       }
-      if (changed && (s.status === 'TP2_WIN' || s.status === 'SL_LOSS')) {
-        state.botLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), msg: `[AUTO ĐÓNG] ${s.symbol} ${s.side} -> ${s.status} (${s.pnl >= 0 ? '+' : ''}${s.pnl}$)` });
+
+      // Layer 2: TP Shift 48H
+      if (!s.tp_shifted_48h && hoursOpen >= tpShiftHours && (s.regime === 'B' || s.mfe_r < 0.8)) {
+        const curTpDist = Math.abs(tp2 - entry);
+        s.tp2 = Number((entry + dir * Math.min(curTpDist, slDist)).toFixed(4));
+        s.tp_shifted_48h = true;
+        anyChanged = true;
+        state.botLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), msg: `[TP SHIFT 48H] ${s.symbol} co TP2 về ${s.tp2}` });
+        saveSignalToGoogleSheet(s, 'update_signal');
+      }
+
+      // Layer 3: SL_FIRST check
+      let closeReason = '', grossR = 0;
+      if (dir === 1) {
+        if (lo <= Number(s.sl)) { closeReason = s.be_moved ? 'BE_EXIT' : 'SL_LOSS'; grossR = s.be_moved ? ((Number(s.sl) - entry) / slDist) : -1.0; }
+        else if (hi >= Number(s.tp2)) { closeReason = 'TP2_WIN'; grossR = (Number(s.tp2) - entry) / slDist; }
+      } else {
+        if (hi >= Number(s.sl)) { closeReason = s.be_moved ? 'BE_EXIT' : 'SL_LOSS'; grossR = s.be_moved ? ((entry - Number(s.sl)) / slDist) : -1.0; }
+        else if (lo <= Number(s.tp2)) { closeReason = 'TP2_WIN'; grossR = (entry - Number(s.tp2)) / slDist; }
+      }
+
+      // Layer 4: Time-Stop 7D (168h)
+      if (!closeReason && hoursOpen >= timeStopHours) {
+        closeReason = 'TIME_STOP_7D';
+        grossR = curR;
+      }
+
+      if (closeReason) {
+        const netR = grossR - feeR;
+        s.status = closeReason;
+        s.close_reason = closeReason;
+        s.gross_r = Number(grossR.toFixed(2));
+        s.net_r = Number(netR.toFixed(2));
+        s.pnl = Number((grossR * riskUsd).toFixed(2));
+        s.net_pnl_usd = Number((netR * riskUsd).toFixed(2));
+        anyChanged = true;
+        state.botLogs.unshift({ time: new Date().toLocaleTimeString('vi-VN'), msg: `[AUTO ĐÓNG] ${s.symbol} ${s.side} -> ${closeReason} | Net ${s.net_r >= 0 ? '+' : ''}${s.net_r}R (${s.net_pnl_usd >= 0 ? '+' : ''}${s.net_pnl_usd}$)` });
         saveSignalToGoogleSheet(s, 'update_signal');
       } else {
-        const rNow = s.side === 'LONG' ? (livePx - entry) / slDist : (entry - livePx) / slDist;
         s.livePx = livePx;
-        s.liveR = Number(rNow.toFixed(2));
-        s.floatingPnl = Number((rNow * riskUsd).toFixed(2));
+        s.liveR = Number(curR.toFixed(2));
+        s.net_r = Number((curR - feeR).toFixed(2));
+        s.floatingPnl = Number(((curR - feeR) * riskUsd).toFixed(2));
       }
     });
-    if (changed) saveState();
+    if (anyChanged) saveState();
   }
 
   let equityChart = null;
@@ -1867,16 +2698,16 @@
       }
 
       const badge = document.getElementById('checklist-badge');
-      badge.textContent = !ict.qualified ? `Chờ (${ict.score}/100)` : `${ict.side} · ${ict.score}/100`;
+      badge.textContent = !ict.qualified ? `CHỜ (>70đ · ${ict.score}/100)` : `${ict.side} · ${ict.score}/100`;
       badge.className = `text-[9px] font-bold px-2 py-0.5 rounded-full ${!ict.qualified ? 'bg-slate-500/15 text-slate-600' : (ict.side === 'LONG' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-rose-500/15 text-rose-700')}`;
 
       const checks = [
-        ['Điểm chuẩn >70', ict.score > ict.minScoreThreshold, `${ict.score}/100`],
+        ['Điểm chuẩn (>70)', ict.score > ict.minScoreThreshold, `${ict.score}/100`],
         ['Thuận 4H / 1H', ict.checks.htf, `${state.mtf['4h']} / ${state.mtf['1h']}`],
-        ['Quét thanh khoản', ict.checks.sweep, ict.checks.sweep ? 'Đã quét' : 'Chờ quét'],
+        ['Quét thanh khoản (Sweep)', ict.checks.sweep, ict.checks.sweep ? 'Đã quét' : 'Chờ quét'],
         ['Displacement + MSS', ict.checks.mss, ict.checks.mss ? 'Đạt chuẩn' : 'Chưa phá'],
         ['FVG + Discount/Premium', ict.checks.fvg && ict.checks.pd, `${ict.pdPct.toFixed(0)}% · R:R ${ict.rr ? ict.rr.toFixed(1) : '--'}`],
-        ['Không sát Tin Đỏ', ict.checks.news, news.blocked ? 'Đang sát tin' : 'An toàn']
+        ['Không sát Tin Đỏ USD', ict.checks.news, news.blocked ? 'Đang sát tin' : 'An toàn']
       ];
       document.getElementById('ict-checklist-rows').innerHTML = checks.map(([lbl, ok, val]) => `
         <div class="flex items-center justify-between">
@@ -1892,6 +2723,132 @@
       const shortB = b === 'TRUNG TÍNH' ? 'TR.TÍNH' : b;
       return `<div class="p-1.5 rounded-2xl ${cls} font-bold min-w-0"><div class="text-[9px] opacity-75">${tf.toUpperCase()}</div><div class="text-[9.5px] whitespace-nowrap truncate">${shortB}</div></div>`;
     }).join('');
+
+    // Render Enkoi Market Pulse & MTF Consensus
+    const pulse = state.candles.length >= 30 ? calcMarketPulseMetrics(state.candles) : null;
+    if (pulse) {
+      const bosEl = document.getElementById('bos-badge');
+      if (bosEl) {
+        const rvolOk = pulse.rvol >= 1.2;
+        bosEl.textContent = `${pulse.bos}${rvolOk ? ' · Xác nhận KL' : ''}`;
+        bosEl.className = `px-2 py-0.5 rounded-full text-[9.5px] font-bold ${pulse.bos.includes('Bullish') ? 'bg-emerald-500/15 text-emerald-700' : pulse.bos.includes('Bearish') ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-100 text-slate-600'}`;
+      }
+      const rvolBadge = document.getElementById('pulse-rvol-badge');
+      if (rvolBadge) rvolBadge.classList.toggle('hidden', pulse.rvol < 1.5);
+      const momPill = document.getElementById('pulse-momentum-pill');
+      if (momPill) {
+        momPill.textContent = `Động lượng: ${pulse.mom >= 0 ? '+' : ''}${pulse.mom}/4 (${pulse.mom >= 1 ? 'Tăng' : pulse.mom <= -1 ? 'Giảm' : 'Cân bằng'})`;
+        momPill.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold ${pulse.mom >= 1 ? 'bg-emerald-500/15 text-emerald-700' : pulse.mom <= -1 ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-100 text-slate-600'}`;
+      }
+      const tfBadge = document.getElementById('pulse-tf-badge');
+      if (tfBadge) tfBadge.textContent = `Khung ${state.timeframe.toUpperCase()}`;
+
+      const vwapDiff = pulse.price - pulse.vwap;
+      const e34Diff = pulse.price - pulse.ema34;
+      const e200Diff = pulse.price - pulse.ema200;
+      const pdh = ict ? ict.pdh : pulse.price, pdl = ict ? ict.pdl : pulse.price;
+      const pulseCards = [
+        ['Trạng thái', pulse.bos, pulse.emaCross, 'text-slate-900'],
+        ['VWAP Phiên', formatPx(pulse.vwap), `${vwapDiff >= 0 ? '+' : ''}${formatPx(vwapDiff)} · ${vwapDiff >= 0 ? 'Trên' : 'Dưới'} VWAP`, vwapDiff >= 0 ? 'text-emerald-600' : 'text-rose-600'],
+        ['Thanh khoản (RVOL)', `${pulse.rvol.toFixed(2)}×`, pulse.rvol >= 1.5 ? 'Thanh khoản đột biến' : 'Bình thường', pulse.rvol >= 1.5 ? 'text-amber-600' : 'text-slate-600'],
+        ['EMA 34', formatPx(pulse.ema34), `${e34Diff >= 0 ? '+' : ''}${formatPx(e34Diff)} so với giá`, e34Diff >= 0 ? 'text-emerald-600' : 'text-rose-600'],
+        ['EMA 200', formatPx(pulse.ema200), `${e200Diff >= 0 ? '+' : ''}${formatPx(e200Diff)} so với giá`, e200Diff >= 0 ? 'text-emerald-600' : 'text-rose-600'],
+        ['RSI 14 & ADX 14', `${pulse.rsi} · ADX ${pulse.adx}`, `+DI ${pulse.pdi} · -DI ${pulse.mdi}`, pulse.pdi >= pulse.mdi ? 'text-emerald-600' : 'text-rose-600'],
+        ['ATR 14 & Hiệu suất', formatPx(pulse.atr), `Hiệu suất xu hướng: ${pulse.effRatio}`, 'text-slate-600'],
+        ['Đỉnh / Đáy Trước', `${formatPx(pdh)}`, `Đáy: ${formatPx(pdl)}`, 'text-slate-600'],
+        ['Biên độ phiên', formatPx(pdh - pdl), `Giá ở ${ict ? ict.pdPct.toFixed(0) : 50}% biên độ`, 'text-slate-600']
+      ];
+      const omGrid = document.getElementById('onchain-metrics-grid');
+      const ocChecklist = document.getElementById('onchain-checklist');
+      if (omGrid && ocChecklist && state.candles && state.candles.length >= 25) {
+        const oc = computePocAndWhaleZones(state.candles);
+        const cvdSeriesArr = calcEstimatedCVD(state.candles);
+        const cvdNow = cvdSeriesArr[cvdSeriesArr.length - 1]?.value || 0;
+        const cvdPrev = cvdSeriesArr[Math.max(0, cvdSeriesArr.length - 11)]?.value || 0;
+        const cvdSlope = cvdNow - cvdPrev;
+        const lastPx = pulse.price;
+        let peakPx = lastPx;
+        state.candles.forEach(c => { peakPx = Math.max(peakPx, cH(c)); });
+        const ddPct = peakPx > 0 ? ((lastPx - peakPx) / peakPx) * 100 : 0;
+        const fearScore = Math.max(5, Math.min(95, Math.round((pulse.rsi * 0.65) + ((ddPct + 12) * 2.1) + (cvdSlope >= 0 ? 10 : -8))));
+        const fText = fearScore >= 65 ? 'Tham lam' : fearScore >= 40 ? 'Trung tính' : 'Sợ hãi';
+        const lastWz = oc.whaleZones[oc.whaleZones.length - 1];
+        const whaleBias = lastWz ? (lastWz.type === 'GOM' ? 'Đang GOM (+1)' : 'Đang XẢ (-1)') : (cvdSlope >= 0 ? 'Thiên GOM' : 'Thiên XẢ');
+        const whaleBadge = document.getElementById('onchain-whale-badge');
+        if (whaleBadge) {
+          whaleBadge.textContent = whaleBias;
+          whaleBadge.className = 'onchain-pill ' + (whaleBias.includes('GOM') ? 'bg-emerald-500/15 text-emerald-700' : 'bg-rose-500/15 text-rose-700');
+        }
+        const pocDiff = oc.poc ? ((lastPx - oc.poc) / oc.poc) * 100 : 0;
+        const avwapDiff = oc.avwap ? ((lastPx - oc.avwap) / oc.avwap) * 100 : 0;
+        const fmtCvd = Math.abs(cvdSlope) >= 1e6 ? (cvdSlope / 1e6).toFixed(2) + 'M' : Math.abs(cvdSlope) >= 1e3 ? (cvdSlope / 1e3).toFixed(1) + 'K' : cvdSlope.toFixed(0);
+        const cards = [
+          ['POC (Volume Profile)', oc.poc ? formatPx(oc.poc) : '--', `${pocDiff >= 0 ? '+' : ''}${pocDiff.toFixed(2)}% so với giá`, pocDiff >= 0 ? 'text-amber-600' : 'text-rose-600'],
+          ['Anchored VWAP', oc.avwap ? formatPx(oc.avwap) : '--', `${avwapDiff >= 0 ? '+' : ''}${avwapDiff.toFixed(2)}% từ đáy`, avwapDiff >= 0 ? 'text-sky-600' : 'text-rose-600'],
+          ['Dòng lệnh (CVD 10 nến)', `${cvdSlope >= 0 ? '+' : ''}${fmtCvd}`, cvdSlope >= 0 ? 'Mua chủ động trội' : 'Bán chủ động trội', cvdSlope >= 0 ? 'text-emerald-600' : 'text-rose-600'],
+          ['Tâm lý (Fear/Greed*)', `${fearScore}/100`, fText, fearScore >= 55 ? 'text-emerald-600' : fearScore <= 35 ? 'text-rose-600' : 'text-slate-600'],
+          ['Sụt từ đỉnh cửa sổ', `${ddPct.toFixed(2)}%`, `Đỉnh: ${formatPx(peakPx)}`, ddPct >= -3 ? 'text-emerald-600' : 'text-amber-600'],
+          ['Đánh giá Tay To', lastWz ? lastWz.type : 'Cân bằng', lastWz ? `RVOL ×${lastWz.rvol.toFixed(1)}` : 'Chờ đột biến KL', lastWz?.type === 'GOM' ? 'text-emerald-600' : lastWz?.type === 'XẢ' ? 'text-rose-600' : 'text-slate-600']
+        ];
+        omGrid.innerHTML = cards.map(([t, v, s, cls]) => `
+          <div class="p-2 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70 min-w-0">
+            <div class="text-[8.5px] sm:text-[9px] font-semibold text-slate-400 truncate">${t}</div>
+            <div class="text-[11px] sm:text-xs font-extrabold num text-slate-900 mt-0.5 truncate">${v}</div>
+            <div class="text-[8.5px] sm:text-[9px] font-semibold num ${cls} mt-0.5 truncate">${s}</div>
+          </div>`).join('');
+
+        const smcNow = computeSmcOverlayData(state.candles);
+        const lastBr = smcNow.breaks[smcNow.breaks.length - 1];
+        const bullMode = (pulse.bos || '').includes('Tăng') || (pulse.bos || '').includes('BULL');
+        const checks = [
+          ['Cấu trúc', pulse.bos.includes('Tăng') ? true : pulse.bos.includes('Giảm') ? false : null],
+          ['SMC', lastBr ? lastBr.dir === 1 : null],
+          ['CVD', cvdSlope >= 0],
+          ['Tay To', whaleBias.includes('GOM')],
+          ['Tâm lý', fearScore >= 50]
+        ];
+        let agree = 0;
+        checks.forEach(([, ok]) => { if (ok === bullMode) agree++; });
+        const cb = document.getElementById('onchain-consensus-badge');
+        if (cb) {
+          cb.textContent = `Đồng thuận ${bullMode ? 'Tăng' : 'Giảm'}: ${agree}/5 (${agree >= 4 ? 'MẠNH' : agree === 3 ? 'VỪA' : 'YẾU'})`;
+          cb.className = 'onchain-pill ' + (agree >= 4 ? 'bg-emerald-500/15 text-emerald-700' : agree === 3 ? 'bg-amber-500/15 text-amber-700' : 'bg-slate-100 text-slate-600');
+        }
+        ocChecklist.innerHTML = checks.map(([lbl, st]) => {
+          const isUp = st === true, isDn = st === false;
+          const cls = isUp ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70' : isDn ? 'bg-rose-50 text-rose-700 border-rose-200/70' : 'bg-slate-50 text-slate-500 border-slate-200/70';
+          return `<div class="px-2 py-1 rounded-xl border ${cls} flex items-center justify-between font-bold"><span>${lbl}</span><span>${isUp ? '▲' : isDn ? '▼' : '•'}</span></div>`;
+        }).join('');
+      }
+      const pg = document.getElementById('market-pulse-grid');
+      if (pg) {
+        pg.innerHTML = pulseCards.map(([title, main, sub, cls]) => `
+          <div class="p-2.5 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70">
+            <div class="text-[9.5px] font-semibold text-slate-400">${title}</div>
+            <div class="text-xs font-extrabold num text-slate-900 mt-0.5 truncate">${main}</div>
+            <div class="text-[9.5px] font-semibold num ${cls} mt-0.5 truncate">${sub}</div>
+          </div>`).join('');
+      }
+    }
+
+    const mtfRowsEl = document.getElementById('mtf-consensus-rows');
+    if (mtfRowsEl && state.mtfMetrics) {
+      mtfRowsEl.innerHTML = ['4h', '1h', '15m', '1d'].map(tf => {
+        const m = state.mtfMetrics[tf];
+        const b = state.mtf[tf] || 'TRUNG TÍNH';
+        const badgeCls = b === 'TĂNG' ? 'bg-emerald-500/15 text-emerald-700' : b === 'GIẢM' ? 'bg-rose-500/15 text-rose-700' : 'bg-slate-100 text-slate-600';
+        return `<div class="p-2.5 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${badgeCls}">${tf.toUpperCase()} · ${b}</span>
+              <span class="text-[10.5px] font-bold text-slate-800 truncate">${m ? m.emaCross : '--'}</span>
+            </div>
+            <div class="text-[9.5px] text-slate-500 num mt-1 truncate">${m ? `RSI: ${m.rsi} · ATR: ${formatPx(m.atr)} · ADX: ${m.adx} · RVOL: ${m.rvol}×` : 'Đang tải dữ liệu...'}</div>
+          </div>
+          <i data-lucide="${b !== 'TRUNG TÍNH' ? 'check-circle-2' : 'clock'}" class="w-4 h-4 shrink-0 ${b === 'TĂNG' ? 'text-emerald-600' : b === 'GIẢM' ? 'text-rose-600' : 'text-slate-400'}"></i>
+        </div>`;
+      }).join('');
+    }
 
     document.getElementById('watchlist-count').textContent = state.watchlist.length;
     document.getElementById('sidebar-watched-count').textContent = state.watchlist.length;
@@ -1914,14 +2871,43 @@
         }).join('')
       : '<div class="text-center text-slate-500 py-4">Chưa có lệnh nào đang mở.</div>';
 
-    const closed = state.signals.filter(s => s.status !== 'OPEN' && s.status !== 'WAITING');
-    const wins = closed.filter(s => s.pnl > 0), losses = closed.filter(s => s.pnl < 0);
-    const totalPnl = closed.reduce((a, b) => a + (+b.pnl || 0), 0);
+    const pendingApprovals = state.signals.filter(s => s.status === 'PENDING_APPROVAL');
+    const pendingEl = document.getElementById('pending-approval-banner');
+    if (pendingEl) {
+      pendingEl.classList.toggle('hidden', !pendingApprovals.length);
+      pendingEl.innerHTML = pendingApprovals.map(s => {
+        const leftMin = Math.max(0, Math.ceil((Number(s.expires_at || 0) - Date.now()) / 60000));
+        return `<div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span><strong class="text-amber-700">CHỜ DUYỆT (${leftMin}p còn lại):</strong> ${s.symbol} <b>${s.side}</b> · Entry ${s.entry} · SL ${s.sl} · TP2 ${s.tp2} · Regime ${s.regime || 'A'}</span>
+          <div class="flex gap-1.5">
+            <button data-approve-id="${s.id}" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Duyệt mở</button>
+            <button data-reject-id="${s.id}" class="px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">Bỏ qua</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    const longOpen = openOrders.filter(s => s.side === 'LONG');
+    const shortOpen = openOrders.filter(s => s.side === 'SHORT');
+    const balRef = state.config.balance || 100;
+    const longRisk = longOpen.reduce((a, s) => a + ((Number(s.riskUsd) || 0) / balRef) * 100, 0);
+    const shortRisk = shortOpen.reduce((a, s) => a + ((Number(s.riskUsd) || 0) / balRef) * 100, 0);
+    const lPill = document.getElementById('cap-long-pill'), sPill = document.getElementById('cap-short-pill'), tPill = document.getElementById('cap-total-pill');
+    if (lPill) lPill.textContent = `LONG: ${longOpen.length} (${longRisk.toFixed(1)}%)`;
+    if (sPill) sPill.textContent = `SHORT: ${shortOpen.length} (${shortRisk.toFixed(1)}%)`;
+    if (tPill) tPill.textContent = `Tổng: ${(longRisk + shortRisk).toFixed(1)}% / ${(state.config.maxTotalOpenRiskPct || 3.0).toFixed(1)}%`;
+
+    const closed = state.signals.filter(s => s.status !== 'OPEN' && s.status !== 'WAITING' && s.status !== 'PENDING_APPROVAL');
+    const wins = closed.filter(s => Number(s.net_pnl_usd ?? s.pnl) > 0), losses = closed.filter(s => Number(s.net_pnl_usd ?? s.pnl) < 0);
+    const totalPnl = closed.reduce((a, b) => a + Number(b.net_pnl_usd ?? b.pnl ?? 0), 0);
+    const totalNetR = closed.reduce((a, b) => a + Number(b.net_r || 0), 0);
     const totalFloating = openOrders.reduce((a, b) => a + (+b.floatingPnl || 0), 0);
-    const gw = wins.reduce((a, b) => a + (+b.pnl || 0), 0), gl = Math.abs(losses.reduce((a, b) => a + (+b.pnl || 0), 0));
+    const gw = wins.reduce((a, b) => a + Number(b.net_pnl_usd ?? b.pnl ?? 0), 0), gl = Math.abs(losses.reduce((a, b) => a + Number(b.net_pnl_usd ?? b.pnl ?? 0), 0));
     document.getElementById('dash-total-trades').textContent = `${state.signals.length} (${openOrders.length} mở)`;
     document.getElementById('dash-winrate').textContent = closed.length ? `${((wins.length / closed.length) * 100).toFixed(1)}%` : '0%';
     document.getElementById('dash-pnl').textContent = `${totalPnl >= 0 ? '+' : ''}$${totalPnl.toFixed(2)}`;
+    const nrEl = document.getElementById('dash-net-r-badge');
+    if (nrEl) nrEl.textContent = `Net R (sau phí): ${totalNetR >= 0 ? '+' : ''}${totalNetR.toFixed(2)}R`;
     const fpEl = document.getElementById('dash-floating-pnl');
     if (fpEl) {
       fpEl.textContent = `${totalFloating >= 0 ? '+' : ''}$${totalFloating.toFixed(2)}`;
@@ -1937,9 +2923,12 @@
     document.getElementById('signal-history-tbody').innerHTML = state.signals.length
       ? state.signals.slice(0, 40).map(s => {
           const isOpen = s.status === 'OPEN' || s.status === 'WAITING';
-          const dispPnl = isOpen ? Number(s.floatingPnl || 0) : Number(s.pnl || 0);
+          const dispPnl = isOpen ? Number(s.floatingPnl || 0) : Number(s.net_pnl_usd ?? s.pnl ?? 0);
+          const regBadge = `<span class="px-1.5 py-0.5 rounded-md font-bold text-[9px] ${s.regime === 'B' ? 'bg-amber-500/15 text-amber-700' : 'bg-indigo-500/15 text-indigo-700'}">Regime ${s.regime || 'A'}</span>`;
+          const v8Meta = `<div class="text-[9.5px] text-slate-500">Z30:${s.zone_30d ?? '--'}% · F:${s.funding_rate ?? '--'}%</div>`;
+          const mfeCell = `<div class="num text-[10px]">MFE <b>+${Number(s.mfe_r || 0).toFixed(2)}R</b></div><div class="num text-[9.5px] ${Number(s.net_r || 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Net ${Number(s.net_r || 0) >= 0 ? '+' : ''}${Number(s.net_r || 0).toFixed(2)}R ${s.be_moved ? '· BE' : ''}${s.tp_shifted_48h ? '· TP48' : ''}</div>`;
           const statusHtml = isOpen
-            ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 font-bold text-[9.5px]">ĐANG MỞ</span> <span class="num font-bold ${dispPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${dispPnl >= 0 ? '+' : ''}${dispPnl.toFixed(2)}$ (${s.liveR >= 0 ? '+' : ''}${s.liveR || 0}R)</span>`
+            ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 font-bold text-[9.5px]">MỞ ${s.hoursOpen ? s.hoursOpen + 'h' : ''}</span> <span class="num font-bold ${dispPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${dispPnl >= 0 ? '+' : ''}${dispPnl.toFixed(2)}$</span>`
             : `<span class="font-semibold ${dispPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${s.status} (${dispPnl >= 0 ? '+' : ''}${dispPnl.toFixed(2)}$)</span>`;
           return `
           <tr>
@@ -1947,6 +2936,8 @@
             <td class="py-2 pr-2 font-semibold">${s.symbol} (${s.ordType})</td>
             <td class="py-2 pr-2 font-bold ${s.side === 'LONG' ? 'text-emerald-600' : 'text-rose-600'}">${s.side}</td>
             <td class="py-2 pr-2 num">${s.entry} / ${s.sl} / ${s.tp1} / ${s.tp2}</td>
+            <td class="py-2 pr-2">${regBadge}${v8Meta}</td>
+            <td class="py-2 pr-2">${mfeCell}</td>
             <td class="py-2 pr-2">${s.score}/100 · ${s.model}</td>
             <td class="py-2 pr-2">${statusHtml}</td>
             <td class="py-2 text-right space-x-1">
@@ -1955,7 +2946,7 @@
             </td>
           </tr>`;
         }).join('')
-      : '<tr><td colspan="7" class="py-4 text-center text-slate-500">Chưa có lệnh nào được tạo.</td></tr>';
+      : '<tr><td colspan="9" class="py-4 text-center text-slate-500">Chưa có lệnh nào được tạo.</td></tr>';
 
     renderMarketsUI();
     renderEquityChart();
@@ -1965,7 +2956,7 @@
   function renderEquityChart() {
     const canvas = document.getElementById('equity-chart');
     if (!canvas || typeof window.Chart === 'undefined') return;
-    let eq = state.config.balance || 10000;
+    let eq = state.config.balance || 100;
     const pts = [eq], lbls = ['Gốc'];
     state.signals.filter(s => s.status !== 'WAITING').slice().reverse().forEach((s, i) => { eq += (+s.pnl || 0); pts.push(+eq.toFixed(2)); lbls.push(`#${i + 1}`); });
     if (equityChart) equityChart.destroy();
@@ -1993,11 +2984,23 @@
       if (state.symbol !== symAtStart) return;
       const { candles, source } = mainRes;
       state.candles = candles;
+      const c15m = state.timeframe === '15m' ? candles : m15Res?.candles;
+      const c1h = state.timeframe === '1h' ? candles : h1Res?.candles;
+      const c4h = state.timeframe === '4h' ? candles : h4Res?.candles;
+      const c1d = state.timeframe === '1d' ? candles : d1Res?.candles;
+      state.d1Candles = c1d || null;
+      state.currentFundingRate = await fetchFundingRate(symAtStart);
       state.mtf = {
-        '15m': state.timeframe === '15m' ? calcBiasFromCandles(candles) : (m15Res ? calcBiasFromCandles(m15Res.candles) : 'TRUNG TÍNH'),
-        '1h': state.timeframe === '1h' ? calcBiasFromCandles(candles) : (h1Res ? calcBiasFromCandles(h1Res.candles) : 'TRUNG TÍNH'),
-        '4h': state.timeframe === '4h' ? calcBiasFromCandles(candles) : (h4Res ? calcBiasFromCandles(h4Res.candles) : 'TRUNG TÍNH'),
-        '1d': state.timeframe === '1d' ? calcBiasFromCandles(candles) : (d1Res ? calcBiasFromCandles(d1Res.candles) : 'TRUNG TÍNH')
+        '15m': c15m ? calcBiasFromCandles(c15m) : 'TRUNG TÍNH',
+        '1h': c1h ? calcBiasFromCandles(c1h) : 'TRUNG TÍNH',
+        '4h': c4h ? calcBiasFromCandles(c4h) : 'TRUNG TÍNH',
+        '1d': c1d ? calcBiasFromCandles(c1d) : 'TRUNG TÍNH'
+      };
+      state.mtfMetrics = {
+        '4h': c4h ? calcMarketPulseMetrics(c4h) : null,
+        '1h': c1h ? calcMarketPulseMetrics(c1h) : null,
+        '15m': c15m ? calcMarketPulseMetrics(c15m) : null,
+        '1d': c1d ? calcMarketPulseMetrics(c1d) : null
       };
       state.ictSetup = runIct2022Engine(candles);
       renderChartData(fit); renderAllUI();
@@ -2031,6 +3034,24 @@
     document.getElementById('refresh-btn').addEventListener('click', () => loadAndRenderMarket(false));
     document.getElementById('retry-fetch-btn').addEventListener('click', () => loadAndRenderMarket(true));
     document.getElementById('poll-interval').addEventListener('change', () => { clearInterval(pollTimer); pollTimer = setInterval(() => loadAndRenderMarket(false), +document.getElementById('poll-interval').value || 5000); });
+
+    document.querySelectorAll('.style-btn').forEach(b => {
+      b.classList.toggle('pill-active', b.dataset.style === (state.tradeStyle || 'Intraday'));
+      b.addEventListener('click', () => {
+        state.tradeStyle = b.dataset.style;
+        document.querySelectorAll('.style-btn').forEach(x => x.classList.toggle('pill-active', x.dataset.style === state.tradeStyle));
+        const mapTf = { Scalping: '5m', Intraday: '15m', Swing: '1h' };
+        if (mapTf[state.tradeStyle] && state.timeframe !== mapTf[state.tradeStyle]) {
+          state.timeframe = mapTf[state.tradeStyle];
+          document.getElementById('tf-select').value = state.timeframe;
+          saveState();
+          loadAndRenderMarket(true);
+        } else {
+          saveState(); renderAllUI();
+        }
+        showToast(`Đã chuyển sang phong cách ${state.tradeStyle} (${state.timeframe})`, 'info');
+      });
+    });
 
     // Timeframe Dropdown
     const tfSelect = document.getElementById('tf-select');
@@ -2180,9 +3201,34 @@
       saveSignalToGoogleSheet(sig, 'update_signal');
     });
 
-    document.getElementById('sync-gsheet-btn').addEventListener('click', async () => {
+    function applyConfigToInputs() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+      setVal('cfg-gemini-router', state.config.geminiRouter);
+      setVal('cfg-balance', state.config.balance);
+      setVal('cfg-risk-pct', state.config.riskPct);
+      setVal('cfg-max-daily', state.config.maxDaily);
+      setVal('cfg-min-score', state.config.minScore);
+      setChk('cfg-htf-confirm', state.config.htfConfirm);
+      setChk('cfg-news-filter', state.config.newsFilter);
+      setChk('cfg-kz-only', state.config.kzOnly);
+      setChk('cfg-no-stack', state.config.noStack);
+      setChk('cfg-funding-filter', state.config.enableFundingFilter !== false);
+      setVal('cfg-scan-mode', state.config.scanMode || 'EVERY_5M');
+      setVal('cfg-entry-mode', state.config.entryMode || 'AUTO');
+      setVal('cfg-be-trigger', state.config.beTriggerR || 1.2);
+      setVal('cfg-fee-pct', ((state.config.feeRoundTripPct || 0.0010) * 100).toFixed(2));
+      setVal('cfg-tp-shift-h', state.config.tpShiftHours || 48);
+      setVal('cfg-time-stop-h', state.config.timeStopHours || 168);
+      setVal('cfg-max-same-dir', state.config.maxSameDirPositions || 2);
+      setVal('cfg-as-timeframe', state.config.asTimeframe || '15m');
+      setVal('cfg-min-rr', state.config.minRR || 2.0);
+      setVal('cfg-news-buffer', state.config.newsBufferMin || 30);
+    }
+
+    async function syncAllFromGoogleSheet(silent = false) {
       const url = getAppsScriptUrl();
-      if (!url) return showToast('Chưa có Apps Script URL trong Cấu hình', 'info');
+      if (!url) { if (!silent) showToast('Chưa có Apps Script URL trong Cấu hình', 'info'); return; }
       try {
         const r = await fetch(url);
         const j = await r.json();
@@ -2192,6 +3238,11 @@
             if (existing) {
               existing.status = s.status || existing.status;
               existing.pnl = Number(s.pnl ?? existing.pnl);
+              if (s.mfe_r !== undefined) existing.mfe_r = Number(s.mfe_r);
+              if (s.net_r !== undefined) existing.net_r = Number(s.net_r);
+              if (s.net_pnl_usd !== undefined) existing.net_pnl_usd = Number(s.net_pnl_usd);
+              if (s.close_reason) existing.close_reason = s.close_reason;
+              if (s.be_moved !== undefined) existing.be_moved = s.be_moved;
             } else {
               state.signals.unshift({ id: Date.now() + Math.random(), ...s, status: s.status || 'OPEN', pnl: Number(s.pnl || 0) });
             }
@@ -2203,16 +3254,23 @@
             if (clean && !state.watchlist.includes(clean)) state.watchlist.push(clean);
           });
         }
-        if (j.settings) {
-          if (j.settings.scanMode) state.config.scanMode = j.settings.scanMode;
-          if (j.settings.timeframe) state.config.asTimeframe = j.settings.timeframe;
-          if (j.settings.minScore) state.config.minScore = Math.max(40, Number(j.settings.minScore));
-          if (j.settings.minRR) state.config.minRR = Number(j.settings.minRR);
-          if (j.settings.newsBufferMin) state.config.newsBufferMin = Number(j.settings.newsBufferMin);
+        if (j.settings && typeof j.settings === 'object') {
+          const st = j.settings;
+          const mapKeys = ['scanMode', 'entryMode', 'minScore', 'minRR', 'newsBufferMin', 'htfConfirm', 'newsFilter', 'kzOnly', 'enableFundingFilter', 'balance', 'riskPct', 'maxSameDirPositions', 'maxSameDirRiskPct', 'maxTotalOpenRiskPct', 'maxDaily', 'feeRoundTripPct', 'beTriggerR', 'beOffsetPct', 'partialTpR', 'tpShiftHours', 'timeStopHours', 'approvalMinutes', 'geminiRouter'];
+          mapKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') state.config[k] = st[k]; });
+          if (st.timeframe) state.config.asTimeframe = st.timeframe;
+          state.config.minScore = Math.max(70, Number(state.config.minScore) || 70);
+          applyConfigToInputs();
         }
-        saveState(); renderAllUI(); showToast(`Đã đồng bộ ${(j.signals || []).length} lệnh & ${(j.watchlist || []).length} coin!`, 'success');
-      } catch (_) { showToast('Không đọc được từ Apps Script URL', 'error'); }
-    });
+        saveState(); renderAllUI();
+        if (!silent) showToast(`Đã đồng bộ ${(j.signals || []).length} lệnh, ${(j.watchlist || []).length} coin & cấu hình ICT_Config!`, 'success');
+      } catch (_) {
+        if (!silent) showToast('Không đọc được từ Apps Script URL', 'error');
+      }
+    }
+    window.syncAllFromGoogleSheet = syncAllFromGoogleSheet;
+
+    document.getElementById('sync-gsheet-btn').addEventListener('click', () => syncAllFromGoogleSheet(false));
 
     document.getElementById('refresh-news-btn').addEventListener('click', loadNewsCalendar);
     document.getElementById('add-manual-news-btn').addEventListener('click', () => {
@@ -2248,7 +3306,14 @@
     document.getElementById('cfg-news-filter').checked = state.config.newsFilter;
     document.getElementById('cfg-kz-only').checked = state.config.kzOnly;
     document.getElementById('cfg-no-stack').checked = state.config.noStack;
-    document.getElementById('cfg-scan-mode').value = state.config.scanMode || 'ICT_KILLZONE';
+    document.getElementById('cfg-funding-filter').checked = state.config.enableFundingFilter !== false;
+    document.getElementById('cfg-scan-mode').value = state.config.scanMode || 'EVERY_5M';
+    document.getElementById('cfg-entry-mode').value = state.config.entryMode || 'AUTO';
+    document.getElementById('cfg-be-trigger').value = state.config.beTriggerR || 1.2;
+    document.getElementById('cfg-fee-pct').value = ((state.config.feeRoundTripPct || 0.0010) * 100).toFixed(2);
+    document.getElementById('cfg-tp-shift-h').value = state.config.tpShiftHours || 48;
+    document.getElementById('cfg-time-stop-h').value = state.config.timeStopHours || 168;
+    document.getElementById('cfg-max-same-dir').value = state.config.maxSameDirPositions || 2;
     document.getElementById('cfg-as-timeframe').value = state.config.asTimeframe || '15m';
     document.getElementById('cfg-min-rr').value = state.config.minRR || 2.0;
     document.getElementById('cfg-news-buffer').value = state.config.newsBufferMin || 30;
@@ -2256,17 +3321,42 @@
     document.getElementById('cfg-tg-token').value = getTgCreds().token;
     document.getElementById('cfg-tg-chat-id').value = getTgCreds().chatId;
 
+    const pBanner = document.getElementById('pending-approval-banner');
+    if (pBanner) {
+      pBanner.addEventListener('click', e => {
+        const appBtn = e.target.closest('[data-approve-id]');
+        const rejBtn = e.target.closest('[data-reject-id]');
+        const id = Number(appBtn?.dataset.approveId || rejBtn?.dataset.rejectId);
+        const sig = state.signals.find(x => x.id === id); if (!sig) return;
+        if (appBtn) {
+          sig.status = 'OPEN'; sig.approval_status = 'APPROVED'; sig.open_ts = Date.now();
+          showToast(`Đã duyệt mở lệnh ${sig.symbol} ${sig.side}!`, 'success');
+        } else if (rejBtn) {
+          sig.status = 'REJECTED_BY_USER'; sig.approval_status = 'REJECTED';
+          showToast(`Đã bỏ qua lệnh ${sig.symbol}`, 'info');
+        }
+        saveState(); renderAllUI(); saveSignalToGoogleSheet(sig, 'update_signal');
+      });
+    }
+
     document.getElementById('save-settings-btn').addEventListener('click', async () => {
       state.config.geminiRouter = document.getElementById('cfg-gemini-router').value;
-      state.config.balance = +document.getElementById('cfg-balance').value || 10000;
+      state.config.balance = +document.getElementById('cfg-balance').value || 100;
       state.config.riskPct = +document.getElementById('cfg-risk-pct').value || 0.5;
       state.config.maxDaily = +document.getElementById('cfg-max-daily').value || 10;
-      state.config.minScore = Math.max(40, +document.getElementById('cfg-min-score').value || 40);
+      state.config.minScore = Math.max(70, +document.getElementById('cfg-min-score').value || 70);
       state.config.htfConfirm = document.getElementById('cfg-htf-confirm').checked;
       state.config.newsFilter = document.getElementById('cfg-news-filter').checked;
       state.config.kzOnly = document.getElementById('cfg-kz-only').checked;
       state.config.noStack = document.getElementById('cfg-no-stack').checked;
-      state.config.scanMode = document.getElementById('cfg-scan-mode').value || 'ICT_KILLZONE';
+      state.config.scanMode = document.getElementById('cfg-scan-mode').value || 'EVERY_5M';
+      state.config.entryMode = document.getElementById('cfg-entry-mode').value || 'AUTO';
+      state.config.enableFundingFilter = document.getElementById('cfg-funding-filter').checked;
+      state.config.beTriggerR = +document.getElementById('cfg-be-trigger').value || 1.2;
+      state.config.feeRoundTripPct = (+document.getElementById('cfg-fee-pct').value || 0.10) / 100;
+      state.config.tpShiftHours = +document.getElementById('cfg-tp-shift-h').value || 48;
+      state.config.timeStopHours = +document.getElementById('cfg-time-stop-h').value || 168;
+      state.config.maxSameDirPositions = +document.getElementById('cfg-max-same-dir').value || 2;
       state.config.asTimeframe = document.getElementById('cfg-as-timeframe').value || '15m';
       state.config.minRR = +document.getElementById('cfg-min-rr').value || 2.0;
       state.config.newsBufferMin = +document.getElementById('cfg-news-buffer').value || 30;
@@ -2310,6 +3400,7 @@
     setInterval(updateClock, 1000);
     initChart(); setupDrawingEvents(); bindEvents();
     loadNewsCalendar(); loadMarketTickers(); loadAndRenderMarket(true);
+    if (window.syncAllFromGoogleSheet) window.syncAllFromGoogleSheet(true);
     pollTimer = setInterval(() => loadAndRenderMarket(false), 5000);
   });
 })();
