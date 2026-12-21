@@ -1,1 +1,1980 @@
-s
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050506" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef2f6" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wiky Admin">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA5MDkwYiIvPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjQ1NiIgaGVpZ2h0PSI0NTYiIHJ4PSI5MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iLjE0IiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMjU2IDExMmwxMjggNDh2OTZjMCA4OC01NCAxNTAtMTI4IDE4MC03NC0zMC0xMjgtOTItMTI4LTE4MHYtOTZsMTI4LTQ4eiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Ik0yMTAgMjU4bDMyIDMyIDY0LTcyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwOTA5MGIiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA5MDkwYiIvPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjQ1NiIgaGVpZ2h0PSI0NTYiIHJ4PSI5MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iLjE0IiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMjU2IDExMmwxMjggNDh2OTZjMCA4OC01NCAxNTAtMTI4IDE4MC03NC0zMC0xMjgtOTItMTI4LTE4MHYtOTZsMTI4LTQ4eiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Ik0yMTAgMjU4bDMyIDMyIDY0LTcyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwOTA5MGIiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
+<link rel="manifest" href="./manifest-admin.json">
+<title>Admin Dashboard — AI Duyệt Giáo Án (Google Sheets Live)</title>
+<script>
+try {
+  var _t = localStorage.getItem('wiky-theme') || 'dark';
+  document.documentElement.classList.toggle('dark', _t === 'dark');
+  document.documentElement.dataset.theme = _t;
+} catch (e) {
+  document.documentElement.dataset.theme = 'dark';
+}
+
+</script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config = { darkMode: 'class' }</script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --w: 15, 23, 42;
+  --ink: #0f172a;
+  --fg: #1d1d1f;
+  --soft: #475569;
+  --mut: #64748b;
+  --bg: #eef2f6;
+  --pri: #0f172a;
+  --on: #ffffff;
+  --line: rgba(15, 23, 42, .12);
+  --glass: rgba(255, 255, 255, .86);
+  --glass2: rgba(255, 255, 255, .97);
+  --field: #ffffff;
+  --tint: rgba(15, 23, 42, .045);
+  --shadow: 0 14px 36px -18px rgba(15, 23, 42, .18);
+  --ease: cubic-bezier(.32, .72, 0, 1);
+}
+.dark, :root[data-theme=dark] {
+  color-scheme: dark;
+  --w: 255, 255, 255;
+  --ink: #f5f5f7;
+  --fg: #f5f5f7;
+  --soft: #d2d2d7;
+  --mut: #8e8e93;
+  --bg: #050506;
+  --pri: #ffffff;
+  --on: #000000;
+  --line: rgba(255, 255, 255, .11);
+  --glass: rgba(22, 22, 25, .72);
+  --glass2: rgba(18, 18, 21, .95);
+  --field: rgba(255, 255, 255, .055);
+  --tint: rgba(255, 255, 255, .055);
+  --shadow: 0 20px 50px -20px rgba(0, 0, 0, .85);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font: 400 14.5px/1.55 'Be Vietnam Pro', 'Inter', -apple-system, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background .3s, color .3s;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 42% at 50% -6%, rgba(var(--w), .11), transparent 72%),
+    linear-gradient(rgba(var(--w), .035) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(var(--w), .035) 1px, transparent 1px) 0 0 / 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0, #000, transparent 82%);
+  mask-image: radial-gradient(ellipse at 50% 0, #000, transparent 82%);
+}
+.orb { position: fixed; border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: -1; }
+.orb.o1 { width: 580px; height: 340px; background: rgba(var(--w), .09); top: -180px; left: 50%; margin-left: -290px; }
+.orb.o2 { width: 320px; height: 320px; background: rgba(59, 130, 246, .08); bottom: 5%; right: -100px; }
+.t-ink { color: var(--ink); }
+.t-soft { color: var(--soft); }
+.t-mut { color: var(--mut); }
+.glass-card {
+  background: linear-gradient(160deg, rgba(var(--w), .055), rgba(var(--w), .012) 55%), var(--glass);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(var(--w), .08);
+  border-radius: 20px;
+}
+.glass-bar {
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--line);
+}
+.glass-panel {
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border-right: 1px solid var(--line);
+}
+.glass-tile {
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.glass-modal {
+  background: var(--glass2);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+  border-radius: 24px;
+  animation: pop .28s var(--ease);
+}
+@keyframes pop { from { opacity: 0; transform: scale(.96) translateY(8px); } }
+.field {
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 2.5rem;
+  font-size: .87rem;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field::placeholder { color: var(--mut); opacity: .85; }
+.field:focus { outline: none; border-color: rgba(var(--w), .45); box-shadow: 0 0 0 3px rgba(var(--w), .09); }
+.dark select option { background: #18181b; color: #f5f5f7; }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.btn, .btn-soft, .btn-ghost, .btn-ok, .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  height: 2.4rem;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: .84rem;
+  white-space: nowrap;
+  transition: transform .2s var(--ease), background .2s, opacity .2s;
+}
+.btn:active:not(:disabled), .btn-soft:active:not(:disabled), .btn-ok:active:not(:disabled), .btn-danger:active:not(:disabled) {
+  transform: scale(.96);
+}
+.btn { color: var(--on); background: var(--pri); font-weight: 600; }
+.btn:hover:not(:disabled) { opacity: .9; }
+.btn-soft { color: var(--ink); background: rgba(var(--w), .06); border: 1px solid var(--line); }
+.btn-soft:hover:not(:disabled) { background: rgba(var(--w), .11); }
+.btn-ghost { color: var(--mut); padding: 0 .7rem; }
+.btn-ghost:hover:not(:disabled) { background: var(--tint); color: var(--ink); }
+.btn-ok { color: #052e16; background: linear-gradient(135deg, #86efac, #30d158); font-weight: 600; }
+.btn-danger { color: #b91c1c; background: rgba(220, 38, 38, .12); border: 1px solid rgba(220, 38, 38, .28); }
+.dark .btn-danger { color: #ff6961; background: rgba(255, 69, 58, .14); border-color: rgba(255, 69, 58, .32); }
+.btn-sm { height: 1.95rem; padding: 0 .75rem; font-size: .76rem; }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 9999px;
+  color: var(--mut);
+  background: var(--tint);
+  border: 1px solid var(--line);
+  transition: background .2s, color .2s;
+}
+.icon-btn:hover { color: var(--ink); background: rgba(var(--w), .12); }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  width: 100%;
+  padding: .62rem .9rem;
+  border-radius: 14px;
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--mut);
+  transition: all .2s var(--ease);
+  text-align: left;
+}
+.nav-item:hover { color: var(--ink); background: var(--tint); }
+.nav-item.active {
+  color: var(--on);
+  background: var(--pri);
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(var(--w), .15);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .18rem .6rem;
+  border-radius: 9999px;
+  font-size: .72rem;
+  font-weight: 600;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.pill.ok { background: rgba(22, 163, 74, .14); color: #15803d; border-color: rgba(22, 163, 74, .28); }
+.dark .pill.ok { color: #30d158; }
+.pill.warn { background: rgba(217, 119, 6, .14); color: #b45309; border-color: rgba(217, 119, 6, .28); }
+.dark .pill.warn { color: #ff9f0a; }
+.pill.bad { background: rgba(220, 38, 38, .13); color: #b91c1c; border-color: rgba(220, 38, 38, .28); }
+.dark .pill.bad { color: #ff6961; }
+.pill.plus { background: rgba(59, 130, 246, .14); color: #1d4ed8; border-color: rgba(59, 130, 246, .3); }
+.dark .pill.plus { color: #60a5fa; }
+.pill.pro { background: rgba(168, 85, 247, .16); color: #7e22ce; border-color: rgba(168, 85, 247, .32); }
+.dark .pill.pro { color: #c084fc; }
+.tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dt { width: 100%; border-collapse: collapse; font-size: .82rem; min-width: 720px; }
+.dt th {
+  text-align: left;
+  padding: .7rem .85rem;
+  font-size: .73rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--mut);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.dt td {
+  padding: .75rem .85rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--ink);
+}
+.dt tbody tr { transition: background .15s; }
+.dt tbody tr:hover { background: var(--tint); }
+.dt tbody tr:last-child td { border-bottom: 0; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.kpi-val { font-size: clamp(1.45rem, 2.2vw, 1.9rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .45rem .95rem;
+  border-radius: 9999px;
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--mut);
+  transition: all .2s;
+}
+.subtab:hover { color: var(--ink); background: var(--tint); }
+.subtab.active { color: var(--on); background: var(--pri); font-weight: 600; }
+.toast-item {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .65rem 1.1rem;
+  border-radius: 9999px;
+  font-size: .83rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--glass2);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  animation: pop .25s var(--ease);
+}
+.toast-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--ink); flex-shrink: 0; }
+.toast-item.ok .toast-dot { background: #30d158; }
+.toast-item.err .toast-dot { background: #ff453a; }
+.toast-item.warn .toast-dot { background: #ff9f0a; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(var(--w), .22); border-radius: 9999px; }
+.sidebar-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); backdrop-filter: blur(4px); }
+.mobile-bottom-nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 35;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--glass2);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+}
+.mbn-btn {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 6px 2px; border-radius: 12px; font-size: 10px; font-weight: 600; color: var(--mut);
+  transition: color .2s, background .2s;
+}
+.mbn-btn.active { color: var(--ink); background: var(--tint); }
+.mbn-badge {
+  position: absolute; top: 2px; right: 16%;
+  min-width: 15px; height: 15px; padding: 0 4px;
+  border-radius: 9999px; font-size: 9px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #ef4444; color: #fff;
+}
+@media (max-width: 1023px) {
+  main { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; }
+  #toast-root { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+</style>
+</head>
+<body>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+
+<div class="flex min-h-screen">
+  <div id="sb-backdrop" class="sidebar-backdrop hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="glass-panel fixed lg:sticky top-0 left-0 z-50 h-screen w-64 flex flex-col justify-between p-4 transition-transform duration-300 -translate-x-full lg:translate-x-0">
+    <div class="space-y-5 overflow-y-auto pr-0.5">
+      <div class="flex items-center justify-between px-1.5 pt-1">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:var(--pri);color:var(--on);box-shadow:0 6px 18px rgba(var(--w),.2)">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold tracking-tight t-ink truncate">Wiky Admin</div>
+            <div class="text-[11px] t-mut truncate">Google Sheets Live</div>
+          </div>
+        </div>
+        <button id="sb-close" class="icon-btn lg:hidden w-8 h-8" aria-label="Đóng menu">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <nav class="space-y-1" id="nav-list">
+        <button class="nav-item active" data-tab="overview">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-item" data-tab="users">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1">Người dùng</span>
+          <span id="nav-badge-users" class="text-[11px] opacity-80 mono">0</span>
+        </button>
+        <button class="nav-item" data-tab="orders">
+          <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1">Đơn nâng cấp</span>
+          <span id="nav-badge-orders" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-500 hidden">0</span>
+        </button>
+        <button class="nav-item" data-tab="reviews">
+          <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
+          <span>Lịch sử duyệt</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <i data-lucide="activity" class="w-4 h-4 shrink-0"></i>
+          <span>Nhật ký & Phiên</span>
+        </button>
+        <button class="nav-item" data-tab="support">
+          <i data-lucide="life-buoy" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1">Hỗ trợ &amp; Báo lỗi</span>
+          <span id="nav-badge-support" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-500 hidden">0</span>
+        </button>
+        <button class="nav-item" data-tab="security">
+          <i data-lucide="shield-ban" class="w-4 h-4 shrink-0"></i>
+          <span>Chống spam & IP</span>
+        </button>
+        <button class="nav-item" data-tab="system">
+          <i data-lucide="database" class="w-4 h-4 shrink-0"></i>
+          <span>Kết nối & Cấu hình</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-4 mt-4 space-y-2.5" style="border-top:1px solid var(--line)">
+      <div class="glass-tile p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="t-mut font-medium">Google Sheets</span>
+          <span id="sb-mode-pill" class="pill bad">Chưa kết nối</span>
+        </div>
+        <div id="sb-sync-time" class="text-[11px] t-mut truncate">Chưa đồng bộ</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-sb-connect" class="btn btn-sm w-full">Kết nối</button>
+          <button id="btn-quick-import" class="btn-soft btn-sm w-full">Nhập CSV</button>
+        </div>
+      </div>
+      <div class="text-[11px] t-mut px-1 flex items-center justify-between">
+        <span>Zero Mock Data</span>
+        <span class="mono">v2.1</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="glass-bar sticky top-0 z-30 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="sb-open" class="icon-btn lg:hidden shrink-0" aria-label="Mở menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 id="page-title" class="text-base sm:text-lg font-bold tracking-tight t-ink truncate">Tổng quan hệ thống</h1>
+          <p id="page-subtitle" class="text-[11px] sm:text-xs t-mut truncate hidden sm:block">Dữ liệu thực tế từ 6 bảng Google Sheets</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-install-pwa" class="btn-soft btn-sm hidden" title="Cài đặt ứng dụng Admin lên màn hình chính"><i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Cài App</span></button>
+        <button id="btn-auto-sync" class="btn-soft btn-sm hidden sm:inline-flex" title="Bật/tắt tự động đồng bộ mỗi 30 giây"><span id="auto-sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span id="auto-sync-label">Live 30s</span></button>
+        <button id="btn-sync-now" class="btn btn-sm" title="Tải dữ liệu mới nhất từ Google Sheets">
+          <i data-lucide="refresh-cw" id="sync-icon" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Đồng bộ Sheet</span>
+        </button>
+        <button id="btn-export-all" class="btn-soft btn-sm" title="Xuất toàn bộ dữ liệu hiện tại dạng JSON">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Xuất JSON</span>
+        </button>
+        <button id="btn-theme" class="icon-btn" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối">
+          <i data-lucide="sun" id="theme-icon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+      <div id="view-root"></div>
+    </main>
+  </div>
+</div>
+
+<nav id="mobile-bottom-nav" class="mobile-bottom-nav lg:hidden" aria-label="Điều hướng di động">
+  <button class="mbn-btn active" data-mbn="overview"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Tổng quan</span></button>
+  <button class="mbn-btn" data-mbn="users"><i data-lucide="users" class="w-4 h-4"></i><span>Users</span></button>
+  <button class="mbn-btn" data-mbn="orders"><i data-lucide="receipt" class="w-4 h-4"></i><span>Đơn</span><span id="mbn-badge-orders" class="mbn-badge hidden">0</span></button>
+  <button class="mbn-btn" data-mbn="support"><i data-lucide="life-buoy" class="w-4 h-4"></i><span>Hỗ trợ</span><span id="mbn-badge-support" class="mbn-badge hidden">0</span></button>
+  <button class="mbn-btn" id="mbn-more"><i data-lucide="menu" class="w-4 h-4"></i><span>Thêm</span></button>
+</nav>
+<input type="file" id="import-file-input" accept=".json,.csv" class="hidden" multiple>
+<div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto"></div>
+<div id="adm-loader" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-semibold shadow-xl" style="background:var(--glass2);color:var(--ink);border:1px solid var(--line);backdrop-filter:blur(18px)">
+  <span class="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin shrink-0"></span>
+  <span id="adm-loader-text">Đang đồng bộ Google Sheets...</span>
+</div>
+<div id="toast-root" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 items-end pointer-events-none"></div>
+
+<script>
+/* =====================================================================
+ * TRẠNG THÁI THỰC TẾ — KHÔNG CÓ DỮ LIỆU ẢO / MOCK DATA
+ * ===================================================================== */
+const CONN_STORAGE_KEY = 'wiky_admin_gsheet_conn_v1';
+const DATA_CACHE_KEY = 'wiky_admin_data_cache_v1';
+function saveDataCache() {
+  try {
+    if (state.sourceMode === 'live' || state.sourceMode === 'file') {
+      localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({
+        sourceMode: state.sourceMode,
+        lastSyncedAt: state.lastSyncedAt,
+        config: state.config,
+        data: state.data
+      }));
+    }
+  } catch (e) {}
+}
+function loadDataCache() {
+  try {
+    const raw = localStorage.getItem(DATA_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+const DEFAULT_CONFIG = {
+  APP_NAME: 'AI Duyệt Giáo Án – Wiky',
+  APP_URL: 'https://giaoanso-two.vercel.app',
+  ADMIN_EMAILS: [],
+  MAX_FREE_ACCOUNTS_PER_IP: 1,
+  VERIFY_TTL_MINUTES: 5,
+  SESSION_TTL_DAYS: 14,
+  PLAN_LIMITS: {
+    FREE: { daily: 1, allowNote: false, allowFix: false, outputMode: 'report_only', price: 0 },
+    PLUS: { daily: 10, allowNote: true, allowFix: false, outputMode: 'report_note', price: 49000 },
+    PRO:  { daily: 30, allowNote: true, allowFix: true, outputMode: 'report_note_fix', price: 99000 }
+  }
+};
+
+// =====================================================================
+// CẤU HÌNH KẾT NỐI TRỰC TIẾP (ĐIỀN 1 LẦN Ở ĐÂY — KHÔNG CẦN NHẬP TAY!)
+// =====================================================================
+const ADMIN_HARDCODED_CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbyMJRRJicGKNhX-I1Xj0bq_eXKLspETmplsxG8MDARci54mUIKHii363c5YLsq_O1vp/exec',     // Dán URL Apps Script (/exec) hoặc Worker (/api/auth)
+  ADMIN_KEY: 'Nh@thuy2412205',   // Dán đúng CONFIG.ADMIN_API_KEY trong Code.gs
+  WORKER_URL: 'https://duyet-giao-an-proxy.huy102iq.workers.dev'
+};
+
+function loadConn() {
+  let saved = {};
+  try {
+    const raw = localStorage.getItem(CONN_STORAGE_KEY);
+    if (raw) saved = JSON.parse(raw) || {};
+  } catch (e) {}
+  return {
+    apiUrl: (ADMIN_HARDCODED_CONFIG.API_URL || saved.apiUrl || '').trim(),
+    workerUrl: (ADMIN_HARDCODED_CONFIG.WORKER_URL || saved.workerUrl || 'https://duyet-giao-an-proxy.huy102iq.workers.dev').trim(),
+    adminKey: (ADMIN_HARDCODED_CONFIG.ADMIN_KEY || saved.adminKey || '').trim()
+  };
+}
+function saveConn() {
+  try { localStorage.setItem(CONN_STORAGE_KEY, JSON.stringify(state.conn)); } catch (e) {}
+}
+
+let state = {
+  conn: loadConn(),
+  sourceMode: 'empty', // 'empty' | 'live' | 'file'
+  lastSyncedAt: null,
+  syncError: '',
+  isSyncing: false,
+  workerStatus: null, // null until real /api/health call
+  config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+  data: {
+    users: [],
+    orders: [],
+    reviews: [],
+    sessions: [],
+    logs: [],
+    bannedIps: [],
+    tickets: []
+  }
+};
+
+let activeTab = 'overview';
+let logSubTab = 'logs';
+let filters = {
+  userSearch: '', userPlan: 'ALL', userStatus: 'ALL', userVerified: 'ALL',
+  orderStatus: 'ALL', orderSearch: '',
+  reviewSearch: '', reviewPlan: 'ALL',
+  logSearch: '', logAction: 'ALL'
+};
+let charts = {};
+
+/* =====================================================================
+ * TIỆN ÍCH
+ * ===================================================================== */
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtMoney(n) {
+  return (Number(n) || 0).toLocaleString('vi-VN') + 'đ';
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function fmtShortDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+function fmtSize(bytes) {
+  const b = Number(bytes) || 0;
+  if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + ' MB';
+  if (b >= 1024) return Math.round(b / 1024) + ' KB';
+  return b + ' B';
+}
+function isTrue(v) {
+  return v === true || String(v || '').toUpperCase() === 'TRUE';
+}
+function planBadge(plan) {
+  const p = String(plan || 'FREE').toUpperCase();
+  if (p === 'PRO') return '<span class="pill pro">PRO</span>';
+  if (p === 'PLUS') return '<span class="pill plus">PLUS</span>';
+  return '<span class="pill">FREE</span>';
+}
+function statusBadge(st) {
+  const s = String(st || '').toUpperCase();
+  if (s === 'ACTIVE' || s === 'APPROVED' || s === 'COMPLETED' || s === 'TRUE') return `<span class="pill ok">${esc(s)}</span>`;
+  if (s === 'PENDING' || s === 'FALSE') return `<span class="pill warn">${esc(s)}</span>`;
+  if (s === 'BANNED' || s === 'REJECTED' || s === 'FAILED') return `<span class="pill bad">${esc(s)}</span>`;
+  return `<span class="pill">${esc(s || '—')}</span>`;
+}
+function actionBadge(act) {
+  const a = String(act || '');
+  if (a.includes('SPAM') || a.includes('BAN')) return `<span class="pill bad mono text-[10px]">${esc(a)}</span>`;
+  if (a.includes('UPGRADE') || a.includes('FORGOT')) return `<span class="pill warn mono text-[10px]">${esc(a)}</span>`;
+  if (a.includes('APPROVE') || a.includes('VERIFIED')) return `<span class="pill ok mono text-[10px]">${esc(a)}</span>`;
+  return `<span class="pill mono text-[10px]">${esc(a)}</span>`;
+}
+function toast(msg, type = 'ok') {
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = `toast-item ${type} pointer-events-auto`;
+  el.innerHTML = `<span class="toast-dot"></span><span>${esc(msg)}</span>`;
+  root.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity .25s';
+    setTimeout(() => el.remove(), 260);
+  }, 3200);
+}
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('Đã sao chép', 'ok')).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('Đã sao chép', 'ok'); } catch (e) { toast('Không thể sao chép', 'err'); }
+  ta.remove();
+}
+function refreshIcons() {
+  if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+}
+
+/* =====================================================================
+ * GỌI API THỰC TẾ TỚI GOOGLE SHEETS (Code.gs)
+ * ===================================================================== */
+let _admLoadCount = 0;
+function showAdmLoader(msg = 'Đang kết nối Google Sheets...') {
+  _admLoadCount++;
+  const el = document.getElementById('adm-loader');
+  const tx = document.getElementById('adm-loader-text');
+  if (tx) tx.textContent = msg;
+  if (el) el.classList.remove('hidden');
+}
+function hideAdmLoader() {
+  _admLoadCount = Math.max(0, _admLoadCount - 1);
+  if (_admLoadCount === 0) {
+    const el = document.getElementById('adm-loader');
+    if (el) el.classList.add('hidden');
+  }
+}
+let autoSyncEnabled = true;
+let autoSyncTimer = null;
+function startAutoSyncLoop() {
+  clearInterval(autoSyncTimer);
+  autoSyncTimer = setInterval(() => {
+    if (autoSyncEnabled && !document.hidden && !state.isSyncing && state.conn.apiUrl && state.conn.adminKey) {
+      syncFromGoogleSheets(true);
+    }
+  }, 30000);
+}
+function updateAutoSyncUI() {
+  const dot = document.getElementById('auto-sync-dot');
+  const lbl = document.getElementById('auto-sync-label');
+  if (dot) dot.className = 'w-2 h-2 rounded-full ' + (autoSyncEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400');
+  if (lbl) lbl.textContent = autoSyncEnabled ? 'Live 30s' : 'Tạm dừng';
+}
+
+async function callAdminApi(action, payload = {}) {
+  const url = String(state.conn.apiUrl || '').trim();
+  const adminKey = String(state.conn.adminKey || '').trim();
+  if (!url) throw new Error('Chưa nhập URL Google Apps Script (/exec) hoặc Worker (/api/auth).');
+  if (!url.startsWith('https://')) throw new Error('URL kết nối phải bắt đầu bằng https://');
+  if (!adminKey) throw new Error('Chưa nhập ADMIN_API_KEY khớp với Code.gs.');
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...payload, action, adminKey })
+  });
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch (e) {
+    throw new Error('Phản hồi không phải JSON hợp lệ (kiểm tra quyền triển khai Web App "Bất kỳ ai").');
+  }
+  if (!json.ok) {
+    throw new Error(json.error || 'Yêu cầu thất bại từ Google Sheets.');
+  }
+  return json;
+}
+
+async function syncFromGoogleSheets(silent = false) {
+  if (!state.conn.apiUrl || !state.conn.adminKey) {
+    if (!silent) openConnectModal();
+    return;
+  }
+  state.isSyncing = true;
+  state.syncError = '';
+  const icon = document.getElementById('sync-icon');
+  if (icon) icon.classList.add('animate-spin');
+  if (!silent) showAdmLoader('Đang đồng bộ dữ liệu Google Sheets...');
+  try {
+    const res = await callAdminApi('admin_get_all');
+    state.data = {
+      users: Array.isArray(res.data?.users) ? res.data.users : [],
+      orders: Array.isArray(res.data?.orders) ? res.data.orders : [],
+      reviews: Array.isArray(res.data?.reviews) ? res.data.reviews : [],
+      sessions: Array.isArray(res.data?.sessions) ? res.data.sessions : [],
+      logs: Array.isArray(res.data?.logs) ? res.data.logs : [],
+      bannedIps: Array.isArray(res.data?.bannedIps) ? res.data.bannedIps : [],
+      tickets: Array.isArray(res.data?.tickets) ? res.data.tickets : []
+    };
+    if (res.config) state.config = { ...DEFAULT_CONFIG, ...res.config };
+    state.sourceMode = 'live';
+    state.lastSyncedAt = res.syncedAt || new Date().toISOString();
+    saveDataCache();
+    if (!silent) toast(`Đã đồng bộ Google Sheets (${state.data.users.length} user, ${state.data.orders.length} đơn)`, 'ok');
+  } catch (err) {
+    state.syncError = err.message || String(err);
+    if (!silent) toast('Lỗi đồng bộ: ' + state.syncError, 'err');
+  } finally {
+    state.isSyncing = false;
+    if (!silent) hideAdmLoader();
+    if (icon) icon.classList.remove('animate-spin');
+    renderCurrentTab();
+  }
+}
+
+async function runAdminMutation(action, payload, successMsg) {
+  if (state.sourceMode !== 'live') {
+    toast('Vui lòng kết nối Google Sheets trực tiếp để ghi thay đổi.', 'warn');
+    openConnectModal();
+    return false;
+  }
+  showAdmLoader('Đang cập nhật dữ liệu lên Google Sheets...');
+  try {
+    const res = await callAdminApi(action, payload);
+    toast(res.message || successMsg || 'Đã cập nhật Google Sheets', 'ok');
+    await syncFromGoogleSheets(true);
+    return true;
+  } catch (err) {
+    toast('Lỗi ghi Google Sheets: ' + (err.message || err), 'err');
+    return false;
+  } finally {
+    hideAdmLoader();
+  }
+}
+
+/* =====================================================================
+ * MODAL SYSTEM
+ * ===================================================================== */
+function openModal(title, bodyHtml, onMount) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="glass-modal w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true">
+      <div class="flex items-center justify-between px-5 py-4 shrink-0" style="border-bottom:1px solid var(--line)">
+        <h3 class="text-base font-bold t-ink">${esc(title)}</h3>
+        <button id="modal-close-btn" class="icon-btn w-8 h-8" aria-label="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">${bodyHtml}</div>
+    </div>`;
+  root.classList.remove('hidden');
+  root.classList.add('flex');
+  refreshIcons();
+  document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+  root.onclick = e => { if (e.target === root) closeModal(); };
+  if (typeof onMount === 'function') onMount(root);
+}
+function closeModal() {
+  const root = document.getElementById('modal-root');
+  root.classList.add('hidden');
+  root.classList.remove('flex');
+  root.innerHTML = '';
+}
+
+function openConnectModal() {
+  openModal('Kết nối Google Sheets thực tế', `
+    <div class="space-y-3 text-sm">
+      <div class="glass-tile p-3 text-xs t-soft space-y-1">
+        <div><strong class="t-ink">Bước 1:</strong> Cập nhật file <span class="mono">Code.gs</span> (bản mới đã có API <span class="mono">admin_*</span>) và đặt <span class="mono">CONFIG.ADMIN_API_KEY</span>.</div>
+        <div><strong class="t-ink">Bước 2:</strong> Triển khai Apps Script → Ứng dụng web (Truy cập: <strong>Bất kỳ ai</strong>).</div>
+        <div><strong class="t-ink">Bước 3:</strong> Dán URL <span class="mono">/exec</span> hoặc URL Worker <span class="mono">/api/auth</span> vào ô bên dưới.</div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold t-mut mb-1">URL Google Apps Script (/exec) hoặc Worker (/api/auth)</label>
+        <input id="m-conn-url" class="field w-full px-3 mono text-xs" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.conn.apiUrl)}">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold t-mut mb-1">ADMIN_API_KEY (khớp trong Code.gs)</label>
+        <input id="m-conn-key" type="password" class="field w-full px-3 mono text-xs" placeholder="Nhập mã bí mật Admin..." value="${esc(state.conn.adminKey)}">
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button id="m-conn-csv" class="btn-soft btn-sm"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Hoặc nạp file CSV/JSON</button>
+        <button id="m-conn-save" class="btn"><i data-lucide="plug" class="w-4 h-4"></i> Lưu & Đồng bộ ngay</button>
+      </div>
+    </div>
+  `, () => {
+    document.getElementById('m-conn-csv').onclick = () => {
+      closeModal();
+      document.getElementById('import-file-input').click();
+    };
+    document.getElementById('m-conn-save').onclick = async () => {
+      state.conn.apiUrl = document.getElementById('m-conn-url').value.trim();
+      state.conn.adminKey = document.getElementById('m-conn-key').value.trim();
+      saveConn();
+      closeModal();
+      await syncFromGoogleSheets(false);
+    };
+  });
+}
+
+/* =====================================================================
+ * NAVIGATION & RENDER
+ * ===================================================================== */
+const PAGE_META = {
+  overview: ['Tổng quan hệ thống', 'Dữ liệu thực tế từ 6 bảng Google Sheets'],
+  users: ['Người dùng (Users)', 'Đọc & cập nhật trực tiếp tab Users trên Google Sheets'],
+  orders: ['Đơn nâng cấp (Orders)', 'Duyệt / từ chối đơn và tự động nâng gói 30 ngày trên Google Sheets'],
+  reviews: ['Lịch sử duyệt (ReviewHistory)', 'Thống kê thực tế các giáo án đã thẩm định'],
+  logs: ['Nhật ký & Phiên (UsageLogs / Sessions)', 'Tra cứu hành động thực tế & thu hồi phiên đăng nhập'],
+  support: ['Hỗ trợ, Báo lỗi & Góp ý', 'Xem và xử lý yêu cầu người dùng gửi từ tab Hỗ trợ (SupportTickets)'],
+  security: ['Chống spam & Banned IPs', 'Quản lý danh sách IP bị chặn trong tab BannedIPs'],
+  system: ['Kết nối & Cấu hình', 'Thiết lập URL Google Sheets, ADMIN_API_KEY, Worker & nhập CSV/JSON']
+};
+
+function updateBadges() {
+  document.getElementById('nav-badge-users').textContent = state.data.users.length;
+  const pendingCount = state.data.orders.filter(o => String(o.status).toUpperCase() === 'PENDING').length;
+  const ob = document.getElementById('nav-badge-orders');
+  ob.textContent = pendingCount;
+  ob.classList.toggle('hidden', pendingCount === 0);
+  const openTickets = (state.data.tickets || []).filter(t => String(t.status).toUpperCase() === 'OPEN').length;
+  const sb = document.getElementById('nav-badge-support');
+  if (sb) { sb.textContent = openTickets; sb.classList.toggle('hidden', openTickets === 0); }
+  const mbnOrd = document.getElementById('mbn-badge-orders');
+  if (mbnOrd) { mbnOrd.textContent = pendingCount; mbnOrd.classList.toggle('hidden', pendingCount === 0); }
+  const mbnSup = document.getElementById('mbn-badge-support');
+  if (mbnSup) { mbnSup.textContent = openTickets; mbnSup.classList.toggle('hidden', openTickets === 0); }
+
+  const mp = document.getElementById('sb-mode-pill');
+  const st = document.getElementById('sb-sync-time');
+  if (state.sourceMode === 'live') {
+    mp.className = 'pill ok';
+    mp.textContent = 'Trực tiếp';
+    st.textContent = state.lastSyncedAt ? 'Lúc ' + new Date(state.lastSyncedAt).toLocaleTimeString('vi-VN') : 'Đã đồng bộ';
+  } else if (state.sourceMode === 'file') {
+    mp.className = 'pill plus';
+    mp.textContent = 'File CSV/JSON';
+    st.textContent = 'Dữ liệu nạp từ file thật';
+  } else {
+    mp.className = 'pill bad';
+    mp.textContent = 'Chưa kết nối';
+    st.textContent = state.syncError ? 'Lỗi đồng bộ' : 'Chưa tải dữ liệu';
+  }
+}
+
+function destroyCharts() {
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch (e) {} });
+  charts = {};
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+  document.querySelectorAll('[data-mbn]').forEach(btn => btn.classList.toggle('active', btn.dataset.mbn === tab));
+  const [title, sub] = PAGE_META[tab] || PAGE_META.overview;
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-subtitle').textContent = sub;
+  closeMobileSidebar();
+  renderCurrentTab();
+}
+
+function renderEmptyBanner() {
+  if (state.sourceMode === 'live') return '';
+  if (state.sourceMode === 'file') {
+    return `
+      <div class="glass-tile px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs sm:text-sm t-soft">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-blue-500 shrink-0"></i>
+          <span>Đang xem dữ liệu thật nạp từ file CSV/JSON. Để thao tác ghi trực tiếp lên Google Sheets, hãy kết nối API.</span>
+        </div>
+        <button class="btn btn-sm shrink-0" data-open-connect>Kết nối trực tiếp</button>
+      </div>`;
+  }
+  return `
+    <div class="glass-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-amber-500/30">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-sm font-bold t-ink">
+          <i data-lucide="database-zap" class="w-4 h-4 text-amber-500"></i>
+          <span>Chưa kết nối Google Sheets (không hiển thị dữ liệu ảo)</span>
+        </div>
+        <p class="text-xs t-soft max-w-2xl">
+          ${state.syncError
+            ? `<span class="text-rose-500 font-medium">Lỗi gần nhất: ${esc(state.syncError)}</span>`
+            : 'Nhập URL Apps Script (<span class="mono">/exec</span>) hoặc Cloudflare Worker (<span class="mono">/api/auth</span>) kèm <span class="mono">ADMIN_API_KEY</span> để tải dữ liệu thật, hoặc nạp các file CSV/JSON xuất từ Google Sheets.'}
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button class="btn btn-sm" data-open-connect><i data-lucide="plug" class="w-3.5 h-3.5"></i> Kết nối Google Sheets</button>
+        <button class="btn-soft btn-sm" data-open-import><i data-lucide="upload" class="w-3.5 h-3.5"></i> Nạp CSV / JSON</button>
+      </div>
+    </div>`;
+}
+
+function bindBannerButtons(root) {
+  root.querySelectorAll('[data-open-connect]').forEach(b => b.addEventListener('click', openConnectModal));
+  root.querySelectorAll('[data-open-import]').forEach(b => b.addEventListener('click', () => document.getElementById('import-file-input').click()));
+}
+
+function renderCurrentTab() {
+  updateBadges();
+  destroyCharts();
+  const root = document.getElementById('view-root');
+  if (activeTab === 'overview') renderOverview(root);
+  else if (activeTab === 'users') renderUsers(root);
+  else if (activeTab === 'orders') renderOrders(root);
+  else if (activeTab === 'reviews') renderReviews(root);
+  else if (activeTab === 'logs') renderLogs(root);
+  else if (activeTab === 'support') renderSupport(root);
+  else if (activeTab === 'security') renderSecurity(root);
+  else if (activeTab === 'system') renderSystem(root);
+  bindBannerButtons(root);
+  refreshIcons();
+}
+
+/* =====================================================================
+ * TAB 1: TỔNG QUAN
+ * ===================================================================== */
+function renderOverview(root) {
+  const { users, orders, reviews, sessions, logs, bannedIps } = state.data;
+  const totalRevenue = orders.filter(o => String(o.status).toUpperCase() === 'APPROVED').reduce((s, o) => s + (Number(o.amount) || 0), 0);
+  const pendingOrders = orders.filter(o => String(o.status).toUpperCase() === 'PENDING');
+  const paidUsers = users.filter(u => ['PLUS', 'PRO'].includes(String(u.plan).toUpperCase())).length;
+  const verifiedUsers = users.filter(u => isTrue(u.verified)).length;
+  const avgDuration = reviews.length ? Math.round(reviews.reduce((s, r) => s + (Number(r.duration_sec) || 0), 0) / reviews.length) : 0;
+  const spamBlocked = logs.filter(l => l.action === 'BLOCKED_IP_SPAM').length;
+  const resetDoneByEmail = {};
+  logs.forEach(l => {
+    if (l.action === 'ADMIN_RESET_PASSWORD' || l.action === 'RESET_PASSWORD') {
+      const em = String(l.email || '').toLowerCase();
+      const ts = new Date(l.time || 0).getTime();
+      if (!resetDoneByEmail[em] || ts > resetDoneByEmail[em]) resetDoneByEmail[em] = ts;
+    }
+  });
+  const forgotSeen = new Set();
+  const forgotLogs = logs.filter(l => {
+    if (l.action !== 'FORGOT_PASSWORD') return false;
+    const em = String(l.email || '').toLowerCase();
+    const ts = new Date(l.time || 0).getTime();
+    if (forgotSeen.has(em)) return false;
+    if (resetDoneByEmail[em] && resetDoneByEmail[em] >= ts) return false;
+    forgotSeen.add(em);
+    return true;
+  }).slice(0, 5);
+  const openTicketAlerts = (state.data.tickets || []).filter(t => String(t.status).toUpperCase() === 'OPEN').slice(0, 3);
+
+  root.innerHTML = `
+    <div class="space-y-5">
+      ${renderEmptyBanner()}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="glass-card p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide t-mut">Tổng người dùng</span>
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-500/15 text-blue-500"><i data-lucide="users" class="w-4 h-4"></i></span>
+          </div>
+          <div class="kpi-val t-ink">${users.length}</div>
+          <div class="text-xs t-mut"><span class="t-ink font-semibold">${verifiedUsers}</span> đã xác thực · <span class="t-ink font-semibold">${paidUsers}</span> trả phí</div>
+        </div>
+
+        <div class="glass-card p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide t-mut">Doanh thu đã duyệt</span>
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center bg-emerald-500/15 text-emerald-500"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+          </div>
+          <div class="kpi-val t-ink">${fmtMoney(totalRevenue)}</div>
+          <div class="text-xs t-mut">${orders.filter(o => String(o.status).toUpperCase() === 'APPROVED').length} đơn hoàn tất · <span class="text-amber-500 font-semibold">${pendingOrders.length} chờ duyệt</span></div>
+        </div>
+
+        <div class="glass-card p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide t-mut">Giáo án đã duyệt</span>
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center bg-purple-500/15 text-purple-500"><i data-lucide="file-check-2" class="w-4 h-4"></i></span>
+          </div>
+          <div class="kpi-val t-ink">${reviews.length}</div>
+          <div class="text-xs t-mut">${reviews.length ? `TB xử lý <span class="t-ink font-semibold">${avgDuration} giây</span>` : 'Chưa có lượt duyệt nào'}</div>
+        </div>
+
+        <div class="glass-card p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide t-mut">Phiên & Bảo mật</span>
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center bg-rose-500/15 text-rose-500"><i data-lucide="shield-alert" class="w-4 h-4"></i></span>
+          </div>
+          <div class="kpi-val t-ink">${sessions.length} <span class="text-sm font-medium t-mut">phiên</span></div>
+          <div class="text-xs t-mut"><span class="text-rose-500 font-semibold">${spamBlocked}</span> lần chặn IP · ${bannedIps.length} IP đang khóa</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass-card p-5 lg:col-span-2 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold t-ink">Lưu lượng thẩm định (7 ngày gần nhất)</h2>
+              <p class="text-xs t-mut">Tính trực tiếp từ bảng ReviewHistory</p>
+            </div>
+          </div>
+          ${reviews.length ? `<div class="relative h-64 w-full"><canvas id="chart-activity"></canvas></div>` : `<div class="h-64 flex items-center justify-center text-sm t-mut glass-tile">Không đủ dữ liệu ReviewHistory để vẽ biểu đồ</div>`}
+        </div>
+
+        <div class="glass-card p-5 flex flex-col gap-3">
+          <div>
+            <h2 class="text-sm font-bold t-ink">Phân bổ gói người dùng</h2>
+            <p class="text-xs t-mut">Tính trực tiếp từ bảng Users</p>
+          </div>
+          ${users.length ? `<div class="relative h-64 w-full"><canvas id="chart-plans"></canvas></div>` : `<div class="h-64 flex items-center justify-center text-sm t-mut glass-tile">Chưa có dữ liệu Users</div>`}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold t-ink">Việc cần Admin xử lý</h2>
+            <span class="pill warn">${pendingOrders.length + forgotLogs.length + openTicketAlerts.length} mục</span>
+          </div>
+          <div class="space-y-2.5">
+            ${pendingOrders.map(o => `
+              <div class="glass-tile p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-semibold text-sm t-ink mono">${esc(o.order_id)}</span>
+                    ${planBadge(o.plan)}
+                    <span class="text-xs font-bold t-ink">${fmtMoney(o.amount)}</span>
+                  </div>
+                  <div class="text-xs t-mut truncate mt-0.5">${esc(o.email)} · CK: <span class="mono">${esc(o.memo)}</span></div>
+                </div>
+                <button class="btn-ok btn-sm shrink-0" data-quick-approve="${esc(o.order_id)}">Duyệt đơn</button>
+              </div>
+            `).join('')}
+            ${forgotLogs.map(l => `
+              <div class="glass-tile p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="pill warn">Quên MK</span>
+                    <span class="text-xs font-semibold t-ink truncate">${esc(l.email)}</span>
+                  </div>
+                  <div class="text-xs t-mut truncate mt-0.5">${esc(l.detail)} · ${fmtDate(l.time)}</div>
+                </div>
+                <button class="btn-ok btn-sm shrink-0" data-quick-reset="${esc(l.email)}">Duyệt → giaoan2027</button>
+              </div>
+            `).join('')}
+            ${openTicketAlerts.map(t => `
+              <div class="glass-tile p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2"><span class="pill bad">${esc(t.category || 'Hỗ trợ')}</span><span class="text-xs font-semibold t-ink truncate">${esc(t.email)}</span></div>
+                  <div class="text-xs t-mut truncate mt-0.5">${esc(t.message)} · ${fmtDate(t.time)}</div>
+                </div>
+                <button class="btn-soft btn-sm shrink-0" data-go-support>Xem</button>
+              </div>
+            `).join('')}
+            ${(!pendingOrders.length && !forgotLogs.length && !openTicketAlerts.length) ? '<div class="text-xs t-mut py-4 text-center glass-tile">Không có đơn chờ duyệt, quên mật khẩu hoặc yêu cầu hỗ trợ mới.</div>' : ''}
+          </div>
+        </div>
+
+        <div class="glass-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold t-ink">Trạng thái Cloudflare Worker (/api/health)</h2>
+            <button id="ov-ping-worker" class="btn-soft btn-sm">Kiểm tra thật</button>
+          </div>
+          ${state.workerStatus ? `
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="glass-tile p-3"><div class="t-mut">Trạng thái</div><div class="mt-1">${state.workerStatus.ok ? '<span class="pill ok">Online</span>' : '<span class="pill bad">Offline / Lỗi</span>'}</div></div>
+              <div class="glass-tile p-3"><div class="t-mut">Độ trễ</div><div class="font-bold mono t-ink mt-1">${state.workerStatus.latencyMs} ms</div></div>
+              <div class="glass-tile p-3"><div class="t-mut">Gemini Key Pool</div><div class="font-bold mono t-ink mt-1">${state.workerStatus.poolSize ?? '—'} key</div></div>
+              <div class="glass-tile p-3"><div class="t-mut">Nhà cung cấp cấu hình</div><div class="font-semibold t-ink mt-1 truncate">${(state.workerStatus.providers || []).join(', ') || '—'}</div></div>
+            </div>
+            <div class="text-xs t-mut">${esc(state.workerStatus.note || '')}</div>
+          ` : `
+            <div class="glass-tile p-4 text-xs t-mut text-center space-y-2">
+              <div>Chưa kiểm tra trực tiếp endpoint <span class="mono">/api/health</span>.</div>
+              <div class="mono text-[11px]">${esc(state.conn.workerUrl || 'Chưa cấu hình Worker URL')}</div>
+            </div>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('ov-ping-worker')?.addEventListener('click', pingWorkerHealth);
+  root.querySelectorAll('[data-quick-approve]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_approve_order', { orderId: b.dataset.quickApprove }, 'Đã duyệt đơn')));
+  root.querySelectorAll('[data-quick-reset]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_reset_password', { email: b.dataset.quickReset, newPassword: 'giaoan2027' }, 'Đã đặt lại mật khẩu về giaoan2027 và gửi email!')));
+  root.querySelectorAll('[data-go-support]').forEach(b => b.addEventListener('click', () => switchTab('support')));
+  renderOverviewCharts();
+}
+
+function renderOverviewCharts() {
+  if (!window.Chart) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+  const tickColor = isDark ? '#9ca3af' : '#64748b';
+
+  const c1 = document.getElementById('chart-activity');
+  if (c1 && state.data.reviews.length) {
+    const labels = [], counts = [], errors = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      labels.push(d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }));
+      const dayRows = state.data.reviews.filter(r => String(r.time || '').slice(0, 10) === key);
+      counts.push(dayRows.length);
+      errors.push(dayRows.length ? Math.round(dayRows.reduce((s, r) => s + (Number(r.duration_sec) || 0), 0) / dayRows.length) : 0);
+    }
+    charts.activity = new Chart(c1, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Lượt duyệt', data: counts, backgroundColor: isDark ? 'rgba(96,165,250,0.82)' : 'rgba(37,99,235,0.82)', borderRadius: 6, yAxisID: 'y' },
+          { label: 'TB xử lý (giây)', data: errors, type: 'line', borderColor: isDark ? '#30d158' : '#16a34a', tension: 0.35, fill: false, yAxisID: 'y1' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: tickColor, font: { family: 'Be Vietnam Pro', size: 12 } } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, precision: 0 } },
+          y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { color: tickColor, precision: 0 } }
+        }
+      }
+    });
+  }
+
+  const c2 = document.getElementById('chart-plans');
+  if (c2 && state.data.users.length) {
+    const map = { FREE: 0, PLUS: 0, PRO: 0 };
+    state.data.users.forEach(u => { const p = String(u.plan || 'FREE').toUpperCase(); map[p] = (map[p] || 0) + 1; });
+    charts.plans = new Chart(c2, {
+      type: 'doughnut',
+      data: {
+        labels: ['FREE', 'PLUS', 'PRO'],
+        datasets: [{ data: [map.FREE, map.PLUS, map.PRO], backgroundColor: [isDark ? '#52525b' : '#94a3b8', '#3b82f6', '#a855f7'], borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '66%',
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor, padding: 14, font: { family: 'Be Vietnam Pro', size: 12 } } } }
+      }
+    });
+  }
+}
+
+/* =====================================================================
+ * TAB 2: NGƯỜI DÙNG
+ * ===================================================================== */
+function renderUsers(root) {
+  const list = state.data.users.filter(u => {
+    const q = filters.userSearch.trim().toLowerCase();
+    if (q && !`${u.user_id} ${u.name} ${u.email} ${u.last_ip} ${u.signup_ip}`.toLowerCase().includes(q)) return false;
+    if (filters.userPlan !== 'ALL' && String(u.plan).toUpperCase() !== filters.userPlan) return false;
+    if (filters.userStatus !== 'ALL' && String(u.status).toUpperCase() !== filters.userStatus) return false;
+    if (filters.userVerified !== 'ALL' && (isTrue(u.verified) ? 'TRUE' : 'FALSE') !== filters.userVerified) return false;
+    return true;
+  });
+
+  root.innerHTML = `
+    <div class="space-y-4">
+      ${renderEmptyBanner()}
+      <div class="glass-card p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+        <div class="relative flex-1 min-w-0">
+          <i data-lucide="search" class="w-4 h-4 t-mut absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="f-user-q" class="field w-full pl-9 pr-3" placeholder="Tìm theo tên, email, user_id hoặc IP..." value="${esc(filters.userSearch)}">
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="f-user-plan" class="field px-3">
+            <option value="ALL" ${filters.userPlan==='ALL'?'selected':''}>Tất cả gói</option>
+            <option value="FREE" ${filters.userPlan==='FREE'?'selected':''}>FREE</option>
+            <option value="PLUS" ${filters.userPlan==='PLUS'?'selected':''}>PLUS</option>
+            <option value="PRO" ${filters.userPlan==='PRO'?'selected':''}>PRO</option>
+          </select>
+          <select id="f-user-status" class="field px-3">
+            <option value="ALL" ${filters.userStatus==='ALL'?'selected':''}>Mọi trạng thái</option>
+            <option value="ACTIVE" ${filters.userStatus==='ACTIVE'?'selected':''}>ACTIVE</option>
+            <option value="BANNED" ${filters.userStatus==='BANNED'?'selected':''}>BANNED</option>
+          </select>
+          <select id="f-user-ver" class="field px-3">
+            <option value="ALL" ${filters.userVerified==='ALL'?'selected':''}>Xác thực: Tất cả</option>
+            <option value="TRUE" ${filters.userVerified==='TRUE'?'selected':''}>Đã xác thực</option>
+            <option value="FALSE" ${filters.userVerified==='FALSE'?'selected':''}>Chưa xác thực</option>
+          </select>
+          <button id="btn-add-user" class="btn btn-sm"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Thêm User</button>
+        </div>
+      </div>
+
+      <div class="glass-card overflow-hidden">
+        <div class="tbl-wrap">
+          <table class="dt">
+            <thead>
+              <tr><th>Người dùng</th><th>Gói & Hạn dùng</th><th>Quota 24h</th><th>Xác thực</th><th>IP đăng ký / gần nhất</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr>
+            </thead>
+            <tbody>
+              ${list.map(u => {
+                const p = String(u.plan || 'FREE').toUpperCase();
+                const limit = (state.config.PLAN_LIMITS[p] || state.config.PLAN_LIMITS.FREE).daily;
+                const used = Number(u.quota_used) || 0;
+                const pct = Math.min(100, Math.round((used / limit) * 100));
+                const ver = isTrue(u.verified);
+                return `
+                <tr>
+                  <td>
+                    <div class="font-semibold t-ink">${esc(u.name || '—')}</div>
+                    <div class="text-xs t-mut">${esc(u.email)}</div>
+                    <div class="text-[11px] t-mut mono">${esc(u.user_id)} · ${esc(u.auth_provider)}</div>
+                  </td>
+                  <td>
+                    <div>${planBadge(p)}</div>
+                    <div class="text-[11px] t-mut mt-1">${u.plan_expires_at ? 'Hết hạn: ' + fmtShortDate(u.plan_expires_at) : 'Không thời hạn'}</div>
+                  </td>
+                  <td>
+                    <div class="text-xs font-semibold mono">${used}/${limit} lượt</div>
+                    <div class="w-24 h-1.5 rounded-full mt-1 overflow-hidden" style="background:var(--tint)">
+                      <div class="h-full rounded-full ${pct >= 90 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+                    </div>
+                  </td>
+                  <td>${ver ? '<span class="pill ok">Đã xác thực</span>' : '<span class="pill warn">Chưa xác thực</span>'}</td>
+                  <td>
+                    <div class="mono text-xs">${esc(u.last_ip || u.signup_ip || '—')}</div>
+                    <div class="text-[11px] t-mut mono">FP: ${esc(u.device_fp || '—')}</div>
+                  </td>
+                  <td>${statusBadge(u.status)}</td>
+                  <td class="text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button class="btn-soft btn-sm" data-u-edit="${esc(u.user_id)}">Sửa</button>
+                      <button class="btn-soft btn-sm" data-u-reset="${esc(u.email)}">MK</button>
+                      <button class="${String(u.status).toUpperCase()==='BANNED'?'btn-ok':'btn-danger'} btn-sm" data-u-ban="${esc(u.user_id)}">${String(u.status).toUpperCase()==='BANNED'?'Mở':'Khóa'}</button>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('') || `<tr><td colspan="7" class="text-center py-10 t-mut">${state.sourceMode === 'empty' ? 'Chưa có dữ liệu. Hãy kết nối Google Sheets hoặc nhập file Users.csv.' : 'Không có người dùng nào phù hợp bộ lọc.'}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('f-user-q').addEventListener('input', e => { filters.userSearch = e.target.value; renderUsers(root); const el = document.getElementById('f-user-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  document.getElementById('f-user-plan').addEventListener('change', e => { filters.userPlan = e.target.value; renderUsers(root); });
+  document.getElementById('f-user-status').addEventListener('change', e => { filters.userStatus = e.target.value; renderUsers(root); });
+  document.getElementById('f-user-ver').addEventListener('change', e => { filters.userVerified = e.target.value; renderUsers(root); });
+  document.getElementById('btn-add-user').addEventListener('click', openAddUserModal);
+  root.querySelectorAll('[data-u-edit]').forEach(b => b.addEventListener('click', () => openEditUserModal(b.dataset.uEdit)));
+  root.querySelectorAll('[data-u-reset]').forEach(b => b.addEventListener('click', () => openResetPasswordModal(b.dataset.uReset)));
+  root.querySelectorAll('[data-u-ban]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_toggle_ban_user', { userId: b.dataset.uBan }, 'Đã cập nhật trạng thái')));
+}
+
+function openEditUserModal(userId) {
+  const u = state.data.users.find(x => String(x.user_id) === String(userId));
+  if (!u) return;
+  openModal(`Chỉnh sửa: ${u.name || u.email}`, `
+    <div class="space-y-3 text-sm">
+      <div class="glass-tile p-3 text-xs space-y-1">
+        <div><span class="t-mut">User ID:</span> <span class="mono font-semibold">${esc(u.user_id)}</span></div>
+        <div><span class="t-mut">Email:</span> <span class="font-semibold">${esc(u.email)}</span></div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold t-mut mb-1">Gói dịch vụ</label>
+        <select id="m-eu-plan" class="field w-full px-3">
+          <option value="FREE" ${String(u.plan).toUpperCase()==='FREE'?'selected':''}>FREE (1 lượt/ngày · File 1)</option>
+          <option value="PLUS" ${String(u.plan).toUpperCase()==='PLUS'?'selected':''}>PLUS (10 lượt/ngày · File 1+2)</option>
+          <option value="PRO" ${String(u.plan).toUpperCase()==='PRO'?'selected':''}>PRO (30 lượt/ngày · File 1+2+3)</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold t-mut mb-1">Quota đã dùng hôm nay</label>
+          <input id="m-eu-quota" type="number" min="0" class="field w-full px-3" value="${Number(u.quota_used)||0}">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold t-mut mb-1">Xác thực email</label>
+          <select id="m-eu-ver" class="field w-full px-3">
+            <option value="TRUE" ${isTrue(u.verified)?'selected':''}>TRUE</option>
+            <option value="FALSE" ${!isTrue(u.verified)?'selected':''}>FALSE</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold t-mut mb-1">Gia hạn (số ngày từ hôm nay)</label>
+        <input id="m-eu-days" type="number" min="0" class="field w-full px-3" value="${String(u.plan).toUpperCase()==='FREE'?0:30}">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="m-eu-reset-q" class="btn-soft">Reset quota về 0</button>
+        <button id="m-eu-save" class="btn">Lưu lên Google Sheets</button>
+      </div>
+    </div>
+  `, () => {
+    document.getElementById('m-eu-reset-q').onclick = () => { document.getElementById('m-eu-quota').value = 0; };
+    document.getElementById('m-eu-save').onclick = async () => {
+      const ok = await runAdminMutation('admin_update_user', {
+        userId: u.user_id,
+        plan: document.getElementById('m-eu-plan').value,
+        quotaUsed: parseInt(document.getElementById('m-eu-quota').value, 10) || 0,
+        verified: document.getElementById('m-eu-ver').value,
+        days: parseInt(document.getElementById('m-eu-days').value, 10) || 0
+      });
+      if (ok) closeModal();
+    };
+  });
+}
+
+function openAddUserModal() {
+  openModal('Thêm người dùng vào Google Sheets', `
+    <div class="space-y-3">
+      <div><label class="block text-xs font-semibold t-mut mb-1">Họ tên</label><input id="m-au-name" class="field w-full px-3" placeholder="Nguyễn Thị Hoa"></div>
+      <div><label class="block text-xs font-semibold t-mut mb-1">Email</label><input id="m-au-email" type="email" class="field w-full px-3" placeholder="giao.vien@gmail.com"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-semibold t-mut mb-1">Gói</label><select id="m-au-plan" class="field w-full px-3"><option value="FREE">FREE</option><option value="PLUS">PLUS</option><option value="PRO">PRO</option></select></div>
+        <div><label class="block text-xs font-semibold t-mut mb-1">Xác thực</label><select id="m-au-ver" class="field w-full px-3"><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select></div>
+      </div>
+      <div class="flex justify-end pt-2"><button id="m-au-submit" class="btn">Ghi vào Google Sheets</button></div>
+    </div>
+  `, () => {
+    document.getElementById('m-au-submit').onclick = async () => {
+      const ok = await runAdminMutation('admin_add_user', {
+        name: document.getElementById('m-au-name').value.trim(),
+        email: document.getElementById('m-au-email').value.trim().toLowerCase(),
+        plan: document.getElementById('m-au-plan').value,
+        verified: document.getElementById('m-au-ver').value
+      });
+      if (ok) closeModal();
+    };
+  });
+}
+
+function openResetPasswordModal(email) {
+  const pwd = 'giaoan2027';
+  openModal('Cấp lại mật khẩu (adminResetPassword)', `
+    <div class="space-y-3 text-sm">
+      <p class="t-soft text-xs">Cấp mật khẩu mới cho <strong class="t-ink">${esc(email)}</strong> (sẽ tự động gửi email từ Apps Script khi đã kết nối trực tiếp).</p>
+      <div><label class="block text-xs font-semibold t-mut mb-1">Mật khẩu mới</label><input id="m-rp-pwd" class="field w-full px-3 mono" value="${pwd}"></div>
+      <div class="glass-tile p-3 space-y-1">
+        <div class="text-[11px] t-mut">Hoặc chạy thủ công trong Apps Script:</div>
+        <div id="m-rp-cmd" class="text-xs mono t-ink break-all">adminResetPassword('${esc(email)}', '${pwd}')</div>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button id="m-rp-copy" class="btn-soft">Sao chép lệnh</button>
+        <button id="m-rp-send" class="btn">Gửi trực tiếp</button>
+      </div>
+    </div>
+  `, () => {
+    const pwdEl = document.getElementById('m-rp-pwd');
+    const cmdEl = document.getElementById('m-rp-cmd');
+    pwdEl.addEventListener('input', () => { cmdEl.textContent = `adminResetPassword('${email}', '${pwdEl.value}')`; });
+    document.getElementById('m-rp-copy').onclick = () => copyText(cmdEl.textContent);
+    document.getElementById('m-rp-send').onclick = async () => {
+      const ok = await runAdminMutation('admin_reset_password', { email, newPassword: pwdEl.value.trim() });
+      if (ok) closeModal();
+    };
+  });
+}
+
+/* =====================================================================
+ * TAB 3: ĐƠN NÂNG CẤP
+ * ===================================================================== */
+function renderOrders(root) {
+  const list = state.data.orders.filter(o => {
+    const q = filters.orderSearch.trim().toLowerCase();
+    if (q && !`${o.order_id} ${o.email} ${o.memo} ${o.note}`.toLowerCase().includes(q)) return false;
+    if (filters.orderStatus !== 'ALL' && String(o.status).toUpperCase() !== filters.orderStatus) return false;
+    return true;
+  });
+  const approvedSum = state.data.orders.filter(o => String(o.status).toUpperCase() === 'APPROVED').reduce((s, o) => s + (Number(o.amount) || 0), 0);
+  const pendingSum = state.data.orders.filter(o => String(o.status).toUpperCase() === 'PENDING').reduce((s, o) => s + (Number(o.amount) || 0), 0);
+
+  root.innerHTML = `
+    <div class="space-y-4">
+      ${renderEmptyBanner()}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="glass-card p-4"><div class="text-xs t-mut">Đã duyệt (Orders.APPROVED)</div><div class="text-xl font-extrabold text-emerald-500 mt-1">${fmtMoney(approvedSum)}</div></div>
+        <div class="glass-card p-4"><div class="text-xs t-mut">Đang chờ duyệt (Orders.PENDING)</div><div class="text-xl font-extrabold text-amber-500 mt-1">${fmtMoney(pendingSum)}</div></div>
+      </div>
+
+      <div class="glass-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="relative flex-1 min-w-0">
+          <i data-lucide="search" class="w-4 h-4 t-mut absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="f-ord-q" class="field w-full pl-9 pr-3" placeholder="Tìm mã đơn, email, nội dung CK..." value="${esc(filters.orderSearch)}">
+        </div>
+        <select id="f-ord-st" class="field px-3">
+          <option value="ALL" ${filters.orderStatus==='ALL'?'selected':''}>Tất cả trạng thái</option>
+          <option value="PENDING" ${filters.orderStatus==='PENDING'?'selected':''}>PENDING</option>
+          <option value="APPROVED" ${filters.orderStatus==='APPROVED'?'selected':''}>APPROVED</option>
+          <option value="REJECTED" ${filters.orderStatus==='REJECTED'?'selected':''}>REJECTED</option>
+        </select>
+      </div>
+
+      <div class="glass-card overflow-hidden">
+        <div class="tbl-wrap">
+          <table class="dt">
+            <thead><tr><th>Mã đơn</th><th>Người dùng</th><th>Gói & Số tiền</th><th>Nội dung CK</th><th>Trạng thái</th><th>Thời gian</th><th class="text-right">Thao tác</th></tr></thead>
+            <tbody>
+              ${list.map(o => `
+                <tr>
+                  <td class="mono font-semibold t-ink">${esc(o.order_id)}</td>
+                  <td><div class="text-xs font-semibold t-ink">${esc(o.email)}</div><div class="text-[11px] t-mut mono">${esc(o.user_id)}</div></td>
+                  <td><div class="flex items-center gap-1.5">${planBadge(o.plan)} <span class="font-bold">${fmtMoney(o.amount)}</span></div></td>
+                  <td><div class="mono text-xs">${esc(o.memo)}</div>${o.note ? `<div class="text-[11px] t-mut truncate max-w-[200px]">${esc(o.note)}</div>` : ''}</td>
+                  <td>${statusBadge(o.status)}</td>
+                  <td class="text-xs t-mut">${fmtDate(o.time)}</td>
+                  <td class="text-right">
+                    ${String(o.status).toUpperCase() === 'PENDING' ? `
+                      <div class="inline-flex items-center gap-1.5">
+                        <button class="btn-ok btn-sm" data-ord-app="${esc(o.order_id)}">Duyệt</button>
+                        <button class="btn-danger btn-sm" data-ord-rej="${esc(o.order_id)}">Từ chối</button>
+                      </div>
+                    ` : `<span class="text-xs t-mut">${o.approved_at ? fmtShortDate(o.approved_at) : '—'}</span>`}
+                  </td>
+                </tr>
+              `).join('') || `<tr><td colspan="7" class="text-center py-10 t-mut">${state.sourceMode === 'empty' ? 'Chưa có dữ liệu Orders từ Google Sheets.' : 'Không có đơn hàng nào.'}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('f-ord-q').addEventListener('input', e => { filters.orderSearch = e.target.value; renderOrders(root); const el = document.getElementById('f-ord-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  document.getElementById('f-ord-st').addEventListener('change', e => { filters.orderStatus = e.target.value; renderOrders(root); });
+  root.querySelectorAll('[data-ord-app]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_approve_order', { orderId: b.dataset.ordApp })));
+  root.querySelectorAll('[data-ord-rej]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_reject_order', { orderId: b.dataset.ordRej })));
+}
+
+/* =====================================================================
+ * TAB 4: LỊCH SỬ DUYỆT
+ * ===================================================================== */
+function renderReviews(root) {
+  const list = state.data.reviews.filter(r => {
+    const q = filters.reviewSearch.trim().toLowerCase();
+    if (q && !`${r.review_id} ${r.teacher_name} ${r.class_name} ${r.source_file} ${r.email} ${r.models_used}`.toLowerCase().includes(q)) return false;
+    if (filters.reviewPlan !== 'ALL' && String(r.plan).toUpperCase() !== filters.reviewPlan) return false;
+    return true;
+  });
+
+  root.innerHTML = `
+    <div class="space-y-4">
+      ${renderEmptyBanner()}
+      <div class="glass-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="relative flex-1 min-w-0">
+          <i data-lucide="search" class="w-4 h-4 t-mut absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="f-rev-q" class="field w-full pl-9 pr-3" placeholder="Tìm giáo viên, tên file, lớp học, model AI..." value="${esc(filters.reviewSearch)}">
+        </div>
+        <select id="f-rev-plan" class="field px-3">
+          <option value="ALL" ${filters.reviewPlan==='ALL'?'selected':''}>Tất cả gói</option>
+          <option value="FREE" ${filters.reviewPlan==='FREE'?'selected':''}>FREE</option>
+          <option value="PLUS" ${filters.reviewPlan==='PLUS'?'selected':''}>PLUS</option>
+          <option value="PRO" ${filters.reviewPlan==='PRO'?'selected':''}>PRO</option>
+        </select>
+      </div>
+
+      <div class="glass-card overflow-hidden">
+        <div class="tbl-wrap">
+          <table class="dt">
+            <thead><tr><th>Mã / Thời gian</th><th>Giáo viên & Lớp</th><th>Tệp giáo án</th><th>Gói & Model AI</th><th>Xử lý</th></tr></thead>
+            <tbody>
+              ${list.map(r => `
+                <tr>
+                  <td><div class="mono text-xs font-semibold t-ink">${esc(r.review_id)}</div><div class="text-[11px] t-mut">${fmtDate(r.time)}</div></td>
+                  <td><div class="text-xs font-semibold t-ink">${esc(r.teacher_name || '—')}</div><div class="text-[11px] t-mut">${esc(r.class_name || '—')}</div></td>
+                  <td><div class="text-xs font-medium t-ink truncate max-w-[220px]">${esc(r.source_file)}</div><div class="text-[11px] t-mut">${fmtSize(r.source_size)} ${isTrue(r.has_refs) ? '· Có tham khảo' : ''}</div></td>
+                  <td><div>${planBadge(r.plan)}</div><div class="text-[11px] t-mut mono mt-1">${esc(r.models_used || '—')}</div></td>
+                  <td class="mono text-xs">${r.duration_sec || 0}s</td>
+                </tr>
+              `).join('') || `<tr><td colspan="5" class="text-center py-10 t-mut">${state.sourceMode === 'empty' ? 'Chưa có dữ liệu ReviewHistory từ Google Sheets.' : 'Không có bản ghi phù hợp.'}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('f-rev-q').addEventListener('input', e => { filters.reviewSearch = e.target.value; renderReviews(root); const el = document.getElementById('f-rev-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  document.getElementById('f-rev-plan').addEventListener('change', e => { filters.reviewPlan = e.target.value; renderReviews(root); });
+}
+
+/* =====================================================================
+ * TAB 5: NHẬT KÝ & PHIÊN
+ * ===================================================================== */
+function renderLogs(root) {
+  const uniqueActions = [...new Set(state.data.logs.map(l => l.action))].filter(Boolean);
+  root.innerHTML = `
+    <div class="space-y-4">
+      ${renderEmptyBanner()}
+      <div class="flex items-center gap-2">
+        <button class="subtab ${logSubTab==='logs'?'active':''}" data-sub="logs">UsageLogs (${state.data.logs.length})</button>
+        <button class="subtab ${logSubTab==='sessions'?'active':''}" data-sub="sessions">Sessions (${state.data.sessions.length})</button>
+      </div>
+
+      ${logSubTab === 'logs' ? `
+        <div class="glass-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="relative flex-1 min-w-0">
+            <i data-lucide="search" class="w-4 h-4 t-mut absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="f-log-q" class="field w-full pl-9 pr-3" placeholder="Tìm email, IP, chi tiết..." value="${esc(filters.logSearch)}">
+          </div>
+          <select id="f-log-act" class="field px-3">
+            <option value="ALL" ${filters.logAction==='ALL'?'selected':''}>Mọi hành động</option>
+            ${uniqueActions.map(a => `<option value="${esc(a)}" ${filters.logAction===a?'selected':''}>${esc(a)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="glass-card overflow-hidden">
+          <div class="tbl-wrap">
+            <table class="dt">
+              <thead><tr><th>Thời gian</th><th>Hành động</th><th>Email</th><th>IP</th><th>Chi tiết</th></tr></thead>
+              <tbody>
+                ${state.data.logs.filter(l => {
+                  const q = filters.logSearch.trim().toLowerCase();
+                  if (q && !`${l.email} ${l.ip} ${l.detail} ${l.action}`.toLowerCase().includes(q)) return false;
+                  if (filters.logAction !== 'ALL' && l.action !== filters.logAction) return false;
+                  return true;
+                }).map(l => `
+                  <tr>
+                    <td class="text-xs t-mut whitespace-nowrap">${fmtDate(l.time)}</td>
+                    <td>${actionBadge(l.action)}</td>
+                    <td class="text-xs font-medium t-ink">${esc(l.email || '—')}</td>
+                    <td class="mono text-xs">${esc(l.ip || '—')}</td>
+                    <td class="text-xs t-soft">${esc(l.detail)}</td>
+                  </tr>
+                `).join('') || `<tr><td colspan="5" class="text-center py-10 t-mut">${state.sourceMode === 'empty' ? 'Chưa có dữ liệu UsageLogs từ Google Sheets.' : 'Không có log phù hợp.'}</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : `
+        <div class="glass-card overflow-hidden">
+          <div class="px-5 py-3 flex items-center justify-between" style="border-bottom:1px solid var(--line)">
+            <span class="text-xs t-mut">TTL phiên đăng nhập: ${state.config.SESSION_TTL_DAYS} ngày</span>
+            <button id="btn-revoke-all" class="btn-danger btn-sm" ${state.data.sessions.length ? '' : 'disabled'}>Thu hồi tất cả</button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="dt">
+              <thead><tr><th>Token (ẩn)</th><th>Người dùng</th><th>IP</th><th>Khởi tạo</th><th>Hết hạn</th><th class="text-right">Thao tác</th></tr></thead>
+              <tbody>
+                ${state.data.sessions.map(s => `
+                  <tr>
+                    <td class="mono text-xs t-mut">${esc(s.token_preview || String(s.token || '').slice(0, 12) + '...')}</td>
+                    <td><div class="text-xs font-semibold t-ink">${esc(s.email)}</div><div class="text-[11px] t-mut mono">${esc(s.user_id)}</div></td>
+                    <td class="mono text-xs">${esc(s.ip || '—')}</td>
+                    <td class="text-xs t-mut">${fmtDate(s.created_at)}</td>
+                    <td class="text-xs t-mut">${fmtShortDate(s.expires_at)}</td>
+                    <td class="text-right"><button class="btn-danger btn-sm" data-rev-sess="${esc(s.token)}">Thu hồi</button></td>
+                  </tr>
+                `).join('') || `<tr><td colspan="5" class="text-center py-10 t-mut">${state.sourceMode === 'empty' ? 'Chưa có dữ liệu Sessions từ Google Sheets.' : 'Không có phiên đăng nhập nào.'}</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+
+  root.querySelectorAll('[data-sub]').forEach(b => b.addEventListener('click', () => { logSubTab = b.dataset.sub; renderLogs(root); }));
+  document.getElementById('f-log-q')?.addEventListener('input', e => { filters.logSearch = e.target.value; renderLogs(root); const el = document.getElementById('f-log-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  document.getElementById('f-log-act')?.addEventListener('change', e => { filters.logAction = e.target.value; renderLogs(root); });
+  root.querySelectorAll('[data-rev-sess]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_revoke_session', { token: b.dataset.revSess })));
+  document.getElementById('btn-revoke-all')?.addEventListener('click', () => runAdminMutation('admin_revoke_all_sessions', {}));
+}
+
+/* =====================================================================
+ * TAB 6: CHỐNG SPAM & BANNED IPS
+ * ===================================================================== */
+/* =====================================================================
+ * TAB: HỖ TRỢ, BÁO LỖI & GÓP Ý (SupportTickets)
+ * ===================================================================== */
+function openReplyTicketModal(ticketId) {
+  const t = (state.data.tickets || []).find(x => String(x.ticket_id) === String(ticketId));
+  if (!t) return;
+  openModal(`Phản hồi ${t.category || 'Hỗ trợ'} #${t.ticket_id}`, `
+    <div class="space-y-3 text-sm">
+      <div class="glass-tile p-3 text-xs space-y-1">
+        <div><span class="t-mut">Người gửi:</span> <strong class="t-ink">${esc(t.name || '—')}</strong> (${esc(t.email)})</div>
+        <div class="t-soft whitespace-pre-wrap pt-1">${esc(t.message)}</div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold t-mut mb-1">Nội dung phản hồi (sẽ gửi thẳng về email người dùng)</label>
+        <textarea id="m-tk-reply" rows="4" class="field w-full p-3 text-xs resize-none" placeholder="Nhập câu trả lời của Admin...">${esc(t.admin_note || '')}</textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="m-tk-send" class="btn"><i data-lucide="send" class="w-4 h-4"></i> Gửi Email & Đánh dấu đã xử lý</button>
+      </div>
+    </div>
+  `, () => {
+    document.getElementById('m-tk-send').onclick = async () => {
+      const note = document.getElementById('m-tk-reply').value.trim();
+      if (!note) return toast('Vui lòng nhập nội dung phản hồi', 'err');
+      const ok = await runAdminMutation('admin_resolve_ticket', { ticketId: t.ticket_id, adminNote: note, sendEmail: true }, 'Đã gửi email phản hồi tới ' + t.email);
+      if (ok) closeModal();
+    };
+  });
+}
+
+function renderSupport(root) {
+  const list = state.data.tickets || [];
+  const openCount = list.filter(t => String(t.status).toUpperCase() === 'OPEN').length;
+  root.innerHTML = `
+    <div class="space-y-4">
+      ${renderEmptyBanner()}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="glass-card p-4"><div class="text-xs t-mut">Chờ xử lý (OPEN)</div><div class="text-xl font-extrabold text-rose-500 mt-1">${openCount}</div></div>
+        <div class="glass-card p-4"><div class="text-xs t-mut">Tổng yêu cầu</div><div class="text-xl font-extrabold t-ink mt-1">${list.length}</div></div>
+      </div>
+      <div class="glass-card overflow-hidden">
+        <div class="tbl-wrap">
+          <table class="dt">
+            <thead><tr><th>Mã / Thời gian</th><th>Người gửi</th><th>Loại</th><th>Nội dung chi tiết</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead>
+            <tbody>
+              ${list.map(t => `
+                <tr>
+                  <td><div class="mono text-xs font-semibold t-ink">${esc(t.ticket_id)}</div><div class="text-[11px] t-mut">${fmtDate(t.time)}</div></td>
+                  <td><div class="text-xs font-semibold t-ink">${esc(t.name || '—')}</div><div class="text-[11px] t-mut">${esc(t.email)} · ${planBadge(t.plan)}</div></td>
+                  <td><span class="pill ${t.category==='Báo lỗi'?'bad':t.category==='Góp ý'?'plus':'warn'}">${esc(t.category || 'Hỗ trợ')}</span></td>
+                  <td class="text-xs t-soft max-w-[320px] whitespace-pre-wrap"><div>${esc(t.message)}</div>${t.admin_note ? `<div class="mt-1.5 p-2 rounded-lg text-[11px]" style="background:var(--tint);border-left:2px solid #22c55e"><b class="t-ink">Phản hồi:</b> ${esc(t.admin_note)}</div>` : ''}</td>
+                  <td>${String(t.status).toUpperCase()==='RESOLVED' ? '<span class="pill ok">Đã xử lý</span>' : '<span class="pill warn">Chờ xử lý</span>'}</td>
+                  <td class="text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button class="btn-soft btn-sm" data-tk-reply="${esc(t.ticket_id)}">Phản hồi</button>
+                      ${String(t.status).toUpperCase()!=='RESOLVED'
+                        ? `<button class="btn-ok btn-sm" data-tk-done="${esc(t.ticket_id)}">Xong</button>`
+                        : `<span class="text-[11px] t-mut">${t.resolved_at ? fmtShortDate(t.resolved_at) : '✓'}</span>`}
+                    </div>
+                  </td>
+                </tr>
+              `).join('') || `<tr><td colspan="6" class="text-center py-10 t-mut">${state.sourceMode==='empty'?'Chưa kết nối Google Sheets.':'Chưa có yêu cầu hỗ trợ / báo lỗi / góp ý nào.'}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  root.querySelectorAll('[data-tk-done]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_resolve_ticket', { ticketId: b.dataset.tkDone, adminNote: 'Đã tiếp nhận và xử lý yêu cầu của bạn.', sendEmail: false })));
+  root.querySelectorAll('[data-tk-reply]').forEach(b => b.addEventListener('click', () => openReplyTicketModal(b.dataset.tkReply)));
+}
+
+function renderSecurity(root) {
+  const spamEvents = state.data.logs.filter(l => l.action === 'BLOCKED_IP_SPAM');
+  root.innerHTML = `
+    <div class="space-y-4">
+      ${renderEmptyBanner()}
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass-card p-5 space-y-3">
+          <h2 class="text-sm font-bold t-ink">Chặn IP mới (BannedIPs)</h2>
+          <div class="space-y-2.5">
+            <div><label class="block text-xs font-semibold t-mut mb-1">Địa chỉ IP</label><input id="sec-ip-input" class="field w-full px-3 mono" placeholder="VD: 103.130.214.12"></div>
+            <div><label class="block text-xs font-semibold t-mut mb-1">Lý do</label><input id="sec-reason-input" class="field w-full px-3" placeholder="Spam tạo tài khoản Free..."></div>
+            <button id="sec-ban-btn" class="btn w-full"><i data-lucide="shield-ban" class="w-4 h-4"></i> Chặn IP trên Google Sheets</button>
+          </div>
+          <div class="glass-tile p-3 text-xs space-y-1">
+            <div class="flex justify-between"><span class="t-mut">MAX_FREE_ACCOUNTS_PER_IP</span><span class="mono font-bold t-ink">${state.config.MAX_FREE_ACCOUNTS_PER_IP}</span></div>
+            <div class="flex justify-between"><span class="t-mut">VERIFY_TTL_MINUTES</span><span class="mono font-bold t-ink">${state.config.VERIFY_TTL_MINUTES} phút</span></div>
+          </div>
+        </div>
+
+        <div class="glass-card lg:col-span-2 overflow-hidden">
+          <div class="px-5 py-3.5" style="border-bottom:1px solid var(--line)">
+            <h2 class="text-sm font-bold t-ink">Danh sách IP đang bị khóa (${state.data.bannedIps.length})</h2>
+          </div>
+          <div class="tbl-wrap">
+            <table class="dt" style="min-width:520px">
+              <thead><tr><th>Địa chỉ IP</th><th>Lý do</th><th>Ngày khóa</th><th class="text-right">Thao tác</th></tr></thead>
+              <tbody>
+                ${state.data.bannedIps.map(b => `
+                  <tr>
+                    <td class="mono font-semibold text-rose-500">${esc(b.ip)}</td>
+                    <td class="text-xs t-soft">${esc(b.reason)}</td>
+                    <td class="text-xs t-mut">${fmtDate(b.created_at)}</td>
+                    <td class="text-right"><button class="btn-soft btn-sm" data-unban="${esc(b.ip)}">Gỡ chặn</button></td>
+                  </tr>
+                `).join('') || `<tr><td colspan="4" class="text-center py-10 t-mut">${state.sourceMode === 'empty' ? 'Chưa có dữ liệu BannedIPs từ Google Sheets.' : 'Chưa có IP nào bị khóa.'}</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      ${spamEvents.length ? `
+        <div class="glass-card p-5 space-y-3">
+          <h2 class="text-sm font-bold t-ink">Cảnh báo chặn spam từ UsageLogs (${spamEvents.length})</h2>
+          <div class="space-y-2">
+            ${spamEvents.map(e => `
+              <div class="glass-tile p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div><span class="mono font-bold text-rose-500">${esc(e.ip)}</span> · <span class="t-ink font-medium">${esc(e.email)}</span><div class="t-mut mt-0.5">${esc(e.detail)} · ${fmtDate(e.time)}</div></div>
+                ${!state.data.bannedIps.some(b => String(b.ip) === String(e.ip))
+                  ? `<button class="btn-danger btn-sm shrink-0" data-quick-ban="${esc(e.ip)}">Chặn IP</button>`
+                  : '<span class="pill bad shrink-0">Đã chặn</span>'}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  document.getElementById('sec-ban-btn').addEventListener('click', () => {
+    const ip = document.getElementById('sec-ip-input').value.trim();
+    const reason = document.getElementById('sec-reason-input').value.trim();
+    if (!ip) return toast('Vui lòng nhập địa chỉ IP', 'err');
+    runAdminMutation('admin_ban_ip', { ip, reason });
+  });
+  root.querySelectorAll('[data-unban]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_unban_ip', { ip: b.dataset.unban })));
+  root.querySelectorAll('[data-quick-ban]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_ban_ip', { ip: b.dataset.quickBan, reason: 'Chặn từ cảnh báo BLOCKED_IP_SPAM' })));
+}
+
+/* =====================================================================
+ * TAB 7: KẾT NỐI & CẤU HÌNH
+ * ===================================================================== */
+function renderSystem(root) {
+  root.innerHTML = `
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card p-5 space-y-3.5">
+          <div>
+            <h2 class="text-sm font-bold t-ink">Kết nối trực tiếp Google Sheets</h2>
+            <p class="text-xs t-mut">Gọi API <span class="mono">admin_*</span> trong file <span class="mono">Code.gs</span> đã cập nhật</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold t-mut mb-1">Apps Script URL (/exec) hoặc Worker URL (/api/auth)</label>
+            <input id="sys-api-url" class="field w-full px-3 mono text-xs" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.conn.apiUrl)}">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold t-mut mb-1">ADMIN_API_KEY</label>
+            <input id="sys-admin-key" type="password" class="field w-full px-3 mono text-xs" placeholder="Khớp CONFIG.ADMIN_API_KEY trong Code.gs" value="${esc(state.conn.adminKey)}">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="sys-save-sync" class="btn btn-sm"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Lưu & Đồng bộ ngay</button>
+            <button id="sys-clear-conn" class="btn-danger btn-sm">Ngắt kết nối</button>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 space-y-3.5">
+          <div>
+            <h2 class="text-sm font-bold t-ink">Cloudflare Worker Health Check</h2>
+            <p class="text-xs t-mut">Kiểm tra số lượng key thật trong pool Gemini qua <span class="mono">GET /api/health</span></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold t-mut mb-1">WORKER_URL</label>
+            <input id="sys-worker-url" class="field w-full px-3 mono text-xs" value="${esc(state.conn.workerUrl)}">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="sys-ping-btn" class="btn-soft btn-sm"><i data-lucide="activity" class="w-3.5 h-3.5"></i> Kiểm tra /api/health</button>
+            <button id="sys-import-btn" class="btn-soft btn-sm"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Nạp CSV / JSON từ Sheet</button>
+          </div>
+          ${state.workerStatus ? `<div class="glass-tile p-3 text-xs t-soft">Trạng thái: <strong class="t-ink">${state.workerStatus.ok ? 'Online' : 'Offline'}</strong> · Pool: <strong class="mono t-ink">${state.workerStatus.poolSize ?? '—'} key</strong> · ${state.workerStatus.latencyMs} ms</div>` : ''}
+        </div>
+      </div>
+
+      <div class="glass-card p-5 space-y-3">
+        <h2 class="text-sm font-bold t-ink">Cấu hình gói (PLAN_LIMITS từ Google Sheets)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          ${Object.entries(state.config.PLAN_LIMITS).map(([plan, cfg]) => `
+            <div class="glass-tile p-4 space-y-1.5">
+              <div class="flex items-center justify-between">${planBadge(plan)}<span class="text-sm font-bold t-ink">${fmtMoney(cfg.price)}/tháng</span></div>
+              <div class="text-xs t-soft">• Hạn mức: <strong class="t-ink">${cfg.daily} lượt/24h</strong></div>
+              <div class="text-xs t-soft">• Chế độ: <span class="mono t-ink">${esc(cfg.outputMode)}</span></div>
+              <div class="text-xs t-soft">• File 2: <strong>${cfg.allowNote ? 'Có' : 'Không'}</strong> · File 3: <strong>${cfg.allowFix ? 'Có' : 'Không'}</strong></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('sys-save-sync').addEventListener('click', async () => {
+    state.conn.apiUrl = document.getElementById('sys-api-url').value.trim();
+    state.conn.adminKey = document.getElementById('sys-admin-key').value.trim();
+    saveConn();
+    await syncFromGoogleSheets(false);
+  });
+  document.getElementById('sys-clear-conn').addEventListener('click', () => {
+    state.conn.apiUrl = '';
+    state.conn.adminKey = '';
+    saveConn();
+    state.sourceMode = 'empty';
+    state.lastSyncedAt = null;
+    state.syncError = '';
+    state.data = { users: [], orders: [], reviews: [], sessions: [], logs: [], bannedIps: [], tickets: [] };
+    try { localStorage.removeItem(DATA_CACHE_KEY); } catch (e) {}
+    toast('Đã ngắt kết nối và xóa dữ liệu khỏi bộ nhớ tạm', 'warn');
+    renderCurrentTab();
+  });
+  document.getElementById('sys-ping-btn').addEventListener('click', () => {
+    state.conn.workerUrl = document.getElementById('sys-worker-url').value.trim().replace(/\/+$/, '');
+    saveConn();
+    pingWorkerHealth();
+  });
+  document.getElementById('sys-import-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
+}
+
+/* =====================================================================
+ * WORKER HEALTH CHECK, CSV/JSON IMPORT & EXPORT
+ * ===================================================================== */
+async function pingWorkerHealth() {
+  const base = String(state.conn.workerUrl || '').replace(/\/+$/, '');
+  if (!base.startsWith('https://')) return toast('URL Worker phải bắt đầu bằng https://', 'err');
+  const t0 = performance.now();
+  try {
+    const res = await fetch(base + '/api/health', { method: 'GET' });
+    const ms = Math.round(performance.now() - t0);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    state.workerStatus = {
+      ok: !!data.ok,
+      latencyMs: ms,
+      poolSize: data.geminiKeyPoolSize,
+      providers: data.managedProviders || [],
+      note: 'Đã kiểm tra trực tiếp lúc ' + new Date().toLocaleTimeString('vi-VN')
+    };
+    toast(`Worker Online (${ms}ms) · ${data.geminiKeyPoolSize} Gemini Key`, 'ok');
+  } catch (err) {
+    state.workerStatus = {
+      ok: false,
+      latencyMs: Math.round(performance.now() - t0),
+      poolSize: null,
+      providers: [],
+      note: 'Không truy cập được /api/health (' + (err.message || 'lỗi mạng') + ')'
+    };
+    toast('Không kết nối được tới Worker /api/health', 'err');
+  }
+  renderCurrentTab();
+}
+
+function exportAllJson() {
+  const payload = { exportedAt: new Date().toISOString(), config: state.config, ...state.data };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `wiky_gsheet_export_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Đã xuất JSON dữ liệu hiện tại', 'ok');
+}
+
+function parseCsvSimple(text) {
+  const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const splitRow = row => {
+    const out = []; let cur = ''; let inQ = false;
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (ch === '"') { if (inQ && row[i+1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+      else if (ch === ',' && !inQ) { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  };
+  const headers = splitRow(lines[0]).map(h => h.trim());
+  return lines.slice(1).map(l => {
+    const vals = splitRow(l);
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = vals[i] !== undefined ? vals[i].trim() : ''; });
+    return obj;
+  });
+}
+
+document.getElementById('import-file-input').addEventListener('change', async e => {
+  const files = [...(e.target.files || [])];
+  e.target.value = '';
+  if (!files.length) return;
+  let loaded = 0;
+  for (const file of files) {
+    try {
+      const text = await file.text();
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const parsed = JSON.parse(text);
+        const src = parsed.data || parsed;
+        if (src.users) state.data.users = src.users;
+        if (src.orders) state.data.orders = src.orders;
+        if (src.reviews) state.data.reviews = src.reviews;
+        if (src.sessions) state.data.sessions = src.sessions;
+        if (src.logs) state.data.logs = src.logs;
+        if (src.bannedIps) state.data.bannedIps = src.bannedIps;
+        loaded++;
+      } else {
+        const rows = parseCsvSimple(text);
+        if (!rows.length) continue;
+        const cols = Object.keys(rows[0]);
+        if (cols.includes('order_id')) state.data.orders = rows;
+        else if (cols.includes('review_id')) state.data.reviews = rows;
+        else if (cols.includes('user_id') && cols.includes('email_norm')) state.data.users = rows;
+        else if (cols.includes('token') && cols.includes('expires_at')) state.data.sessions = rows;
+        else if (cols.includes('action') && cols.includes('detail')) state.data.logs = rows;
+        else if (cols.includes('ip') && cols.includes('reason')) state.data.bannedIps = rows;
+        else continue;
+        loaded++;
+      }
+    } catch (err) {
+      toast(`Lỗi đọc file ${file.name}`, 'err');
+    }
+  }
+  if (loaded) {
+    state.sourceMode = 'file';
+    state.syncError = '';
+    saveDataCache();
+    toast(`Đã nạp dữ liệu thật từ ${loaded} file`, 'ok');
+    renderCurrentTab();
+  } else {
+    toast('Không nhận diện được schema bảng Google Sheets trong file đã chọn', 'err');
+  }
+});
+
+/* =====================================================================
+ * EVENTS & INIT
+ * ===================================================================== */
+function openMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('-translate-x-full');
+  document.getElementById('sb-backdrop').classList.remove('hidden');
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.add('-translate-x-full');
+  document.getElementById('sb-backdrop').classList.add('hidden');
+}
+function syncThemeIcon() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+  refreshIcons();
+}
+
+document.getElementById('sb-open').addEventListener('click', openMobileSidebar);
+document.getElementById('sb-close').addEventListener('click', closeMobileSidebar);
+document.getElementById('sb-backdrop').addEventListener('click', closeMobileSidebar);
+document.getElementById('btn-sb-connect').addEventListener('click', openConnectModal);
+document.getElementById('btn-quick-import').addEventListener('click', () => document.getElementById('import-file-input').click());
+document.getElementById('btn-sync-now').addEventListener('click', () => syncFromGoogleSheets(false));
+document.getElementById('btn-export-all').addEventListener('click', exportAllJson);
+document.getElementById('btn-theme').addEventListener('click', () => {
+  const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+  document.documentElement.classList.toggle('dark', next === 'dark');
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('wiky-theme', next); } catch (e) {}
+  syncThemeIcon();
+  if (activeTab === 'overview') renderCurrentTab();
+});
+document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+const _cached = loadDataCache();
+if (_cached && _cached.data) {
+  state.data = _cached.data;
+  if (_cached.config) state.config = { ...DEFAULT_CONFIG, ..._cached.config };
+  state.sourceMode = _cached.sourceMode || 'live';
+  state.lastSyncedAt = _cached.lastSyncedAt || null;
+}
+syncThemeIcon();
+renderCurrentTab();
+document.getElementById('btn-auto-sync')?.addEventListener('click', () => {
+  autoSyncEnabled = !autoSyncEnabled;
+  updateAutoSyncUI();
+  toast(autoSyncEnabled ? 'Đã bật tự động đồng bộ mỗi 30 giây' : 'Đã tạm dừng tự động đồng bộ', 'ok');
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && autoSyncEnabled && !state.isSyncing && state.conn.apiUrl && state.conn.adminKey) {
+    syncFromGoogleSheets(true);
+  }
+});
+startAutoSyncLoop();
+updateAutoSyncUI();
+if (state.conn.apiUrl && state.conn.adminKey) {
+  syncFromGoogleSheets(true);
+}
+
+// Bottom navigation mobile & PWA Install / Service Worker
+document.querySelectorAll('[data-mbn]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.mbn)));
+document.getElementById('mbn-more')?.addEventListener('click', openMobileSidebar);
+
+let _deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _deferredPwaPrompt = e;
+  document.getElementById('btn-install-pwa')?.classList.remove('hidden');
+});
+document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
+  if (!_deferredPwaPrompt) return;
+  _deferredPwaPrompt.prompt();
+  await _deferredPwaPrompt.userChoice;
+  _deferredPwaPrompt = null;
+  document.getElementById('btn-install-pwa')?.classList.add('hidden');
+});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw-admin.js').catch(() => {});
+}
+
+</script>
+</body>
+</html>
