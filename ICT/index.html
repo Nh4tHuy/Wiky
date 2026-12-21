@@ -396,6 +396,10 @@
                       <input type="checkbox" data-ind-chk="wyckoff" class="accent-teal-600 w-3.5 h-3.5" />
                     </label>
                     <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
+                      <span>6-62 BUY/SELL (Kênh xu hướng)</span>
+                      <input type="checkbox" data-ind-chk="ind662" class="accent-sky-500 w-3.5 h-3.5" />
+                    </label>
+                    <label class="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-[11px] font-semibold">
                       <span>CVD (Dòng lệnh mua - bán)</span>
                       <input type="checkbox" data-ind-chk="cvd" class="accent-sky-500 w-3.5 h-3.5" />
                     </label>
@@ -500,6 +504,10 @@
               <div class="grid grid-cols-4 gap-1.5 text-center text-[10px]" id="mtf-matrix"></div>
               <div id="invalidation-box" class="px-3 py-2 rounded-2xl bg-slate-900/[0.03] border border-slate-200/70 text-[10px] text-slate-600">
                 Mốc vô hiệu hóa: --
+              </div>
+              <div id="ict-662-status" class="px-3 py-1.5 rounded-2xl bg-sky-500/[0.07] border border-sky-200/80 text-[10px] font-semibold text-slate-700 flex items-center justify-between gap-1.5">
+                <span>6-62 Filter: --</span>
+                <span class="text-[9px] text-slate-400">Chờ nến</span>
               </div>
               <div class="p-3 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70 space-y-1.5">
                 <div class="flex items-center justify-between">
@@ -886,12 +894,12 @@
 <script>
 (() => {
   // =========================================================================
-  // CHÈN TRỰC TIẾP CẤU HÌNH TELEGRAM & GOOGLE APPS SCRIPT TẠI ĐÂY
+  // CHÈN TRỰC TIẾP CẤU HÌNH TELEGRAM & GOOGLE APP SCRIPT TẠI ĐÂY
   // =========================================================================
   const HARDCODED_INTEGRATIONS = {
     TG_BOT_TOKEN: "9135630120:AAFKDcOmywv8qizNhUT8ZIgm8qWrIOkv-eI",    // Ví dụ: "7123456789:AAH..."
     TG_CHAT_ID: "-1005967911442",      // Ví dụ: "123456789" hoặc "-100..."
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxdsg88nOZPnJdmPBiTdr-YIx7xuyb-wDAbP0VYue4p9gyhTm8GywJx7l8CqvBnii9M/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz4XzzHsXsaCKWvDK2JCwZ8x1D_BjjTOPCs14BOMt524voMnzEdKSphYGurXagygnH3/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
   };
 
   const STORE_KEY = 'aurevo_ict_finance_v8';
@@ -902,7 +910,7 @@
     watchlist: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XAUUSDT'],
     marketTickers: [],
     marketFilter: 'watched',
-    indicators: { smc: false, poc: false, wyckoff: false, cvd: false, fvg: false, sweep: false, pdh: false, signal: false, ema34: false, vol: false, ma: false, boll: false, rsi: false, vwap: false },
+    indicators: { ind662: false, smc: false, poc: false, wyckoff: false, cvd: false, fvg: false, sweep: false, pdh: false, signal: false, ema34: false, vol: false, ma: false, boll: false, rsi: false, vwap: false },
     activeTool: 'cursor',
     drawings: [],
     candles: [],
@@ -937,6 +945,16 @@
       tpShiftHours: 48,
       timeStopHours: 168,
       approvalMinutes: 15,
+      enable662Filter: true,
+      strict662: false,
+      fast662Len: 6,
+      fast662Type: 'EMA',
+      slow662Len: 62,
+      slow662Type: 'EMA',
+      cooldown662Bars: 3,
+      bonus662Score: 15,
+      penalty662Chop: -12,
+      penalty662Counter: -25,
       maxSameDirPositions: 2,
       maxSameDirRiskPct: 2.0,
       maxTotalOpenRiskPct: 3.0,
@@ -1950,6 +1968,179 @@
     ctx.restore();
   }
 
+
+  // ===================== CHỈ BÁO 6-62 BUY/SELL (NON-REPAINT, COMPACT LABELS) =====================
+  function calcSMA_662(values, len) {
+    const out = new Array(values.length).fill(null);
+    let sum = 0;
+    for (let i = 0; i < values.length; i++) {
+      sum += Number(values[i]);
+      if (i >= len) sum -= Number(values[i - len]);
+      if (i >= len - 1) out[i] = sum / len;
+    }
+    return out;
+  }
+  function calcEMA_662(values, len) {
+    const out = new Array(values.length).fill(null);
+    const k = 2 / (len + 1);
+    let prev = null, sum = 0;
+    for (let i = 0; i < values.length; i++) {
+      const v = Number(values[i]);
+      if (i < len - 1) sum += v;
+      else if (i === len - 1) { sum += v; prev = sum / len; out[i] = prev; }
+      else { prev = v * k + prev * (1 - k); out[i] = prev; }
+    }
+    return out;
+  }
+  function calcWMA_662(values, len) {
+    const out = new Array(values.length).fill(null);
+    const denom = (len * (len + 1)) / 2;
+    for (let i = len - 1; i < values.length; i++) {
+      let num = 0;
+      for (let j = 0; j < len; j++) num += Number(values[i - len + 1 + j]) * (j + 1);
+      out[i] = num / denom;
+    }
+    return out;
+  }
+  function calcHMA_662(values, len) {
+    const halfLen = Math.max(1, Math.round(len / 2));
+    const sqrtLen = Math.max(1, Math.round(Math.sqrt(len)));
+    const wHalf = calcWMA_662(values, halfLen);
+    const wFull = calcWMA_662(values, len);
+    const diff = [], diffIdx = [];
+    for (let i = 0; i < values.length; i++) {
+      if (wHalf[i] != null && wFull[i] != null) { diff.push(2 * wHalf[i] - wFull[i]); diffIdx.push(i); }
+    }
+    const wSqrt = calcWMA_662(diff, sqrtLen);
+    const out = new Array(values.length).fill(null);
+    for (let k = 0; k < wSqrt.length; k++) if (wSqrt[k] != null) out[diffIdx[k]] = wSqrt[k];
+    return out;
+  }
+  function calcMA_662(values, len, maType) {
+    const t = String(maType || 'EMA').toUpperCase();
+    if (t === 'SMA') return calcSMA_662(values, len);
+    if (t === 'WMA') return calcWMA_662(values, len);
+    if (t === 'HMA') return calcHMA_662(values, len);
+    return calcEMA_662(values, len);
+  }
+  function compute662Series(candles, opts = {}) {
+    const fastLen = Math.max(2, Number(opts.fastLen || state.config.fast662Len || 6));
+    const slowLen = Math.max(10, Number(opts.slowLen || state.config.slow662Len || 62));
+    const fastType = opts.fastType || state.config.fast662Type || 'EMA';
+    const slowType = opts.slowType || state.config.slow662Type || 'EMA';
+    const cooldownBars = opts.cooldownBars != null ? Number(opts.cooldownBars) : Number(state.config.cooldown662Bars ?? 3);
+    const n = candles ? candles.length : 0;
+    const fastMA = new Array(n).fill(null), fastSlopeUp = new Array(n).fill(true);
+    const slowHigh = new Array(n).fill(null), slowLow = new Array(n).fill(null), trendDir = new Array(n).fill(0);
+    const signals = [];
+    if (n < slowLen + 2) return { ready: false, fastMA, fastSlopeUp, slowHigh, slowLow, trendDir, signals };
+
+    const closes = candles.map(cC), highs = candles.map(cH), lows = candles.map(cL);
+    const fArr = calcMA_662(closes, fastLen, fastType);
+    const shArr = calcMA_662(highs, slowLen, slowType);
+    const slArr = calcMA_662(lows, slowLen, slowType);
+    let curTrend = 0, lastSignal = 0, lastSigBar = -9999;
+
+    for (let i = 0; i < n; i++) {
+      if (i > 0 && fArr[i] != null && fArr[i - 1] != null) fastSlopeUp[i] = fArr[i] >= fArr[i - 1];
+      else if (i > 0) fastSlopeUp[i] = fastSlopeUp[i - 1];
+      const prevTrend = curTrend;
+      if (shArr[i] != null && slArr[i] != null) {
+        if (closes[i] > shArr[i]) curTrend = 1;
+        else if (closes[i] < slArr[i]) curTrend = -1;
+      }
+      trendDir[i] = curTrend;
+      if (i === 0 || shArr[i] == null || fArr[i] == null) continue;
+      const isClosed = i < n - 1;
+      const okCd = (i - lastSigBar) >= cooldownBars;
+      if (curTrend === 1 && prevTrend !== 1 && fastSlopeUp[i] && isClosed && okCd && lastSignal !== 1) {
+        lastSignal = 1; lastSigBar = i;
+        signals.push({ idx: i, type: 'BUY', time: candles[i].time, low: lows[i], high: highs[i] });
+      } else if (curTrend === -1 && prevTrend !== -1 && !fastSlopeUp[i] && isClosed && okCd && lastSignal !== -1) {
+        lastSignal = -1; lastSigBar = i;
+        signals.push({ idx: i, type: 'SELL', time: candles[i].time, low: lows[i], high: highs[i] });
+      }
+    }
+    return { ready: true, fastMA: fArr, fastSlopeUp, slowHigh: shArr, slowLow: slArr, trendDir, signals };
+  }
+
+  function evaluate662Frontend(candles, side) {
+    const s = compute662Series(candles ? candles.slice(0, -1) : []);
+    if (!s.ready) return { ready: false, ok: true, trendLabel: 'CHƯA ĐỦ NẾN', scoreDelta: 0, reason: 'Cần >= 64 nến' };
+    const i = s.fastMA.length - 1;
+    const cl = cC(candles[i]);
+    const tr = s.trendDir[i], up = s.fastSlopeUp[i], sh = s.slowHigh[i], sl = s.slowLow[i];
+    const inChop = cl >= sl && cl <= sh;
+    let delta = 0, ok = true, reason = '';
+    if (side === 'LONG') {
+      if (inChop) { delta = -12; ok = !state.config.strict662; reason = 'Kẹt kênh 62 (sideway)'; }
+      else if (tr === 1 && up) { delta = 15; reason = 'Đồng pha TĂNG + EMA6 lên'; }
+      else if (tr === -1) { delta = -25; ok = !state.config.strict662; reason = 'Ngược kênh 62 GIẢM'; }
+      else { delta = -5; reason = 'Kênh TĂNG, EMA6 chưa lên'; }
+    } else if (side === 'SHORT') {
+      if (inChop) { delta = -12; ok = !state.config.strict662; reason = 'Kẹt kênh 62 (sideway)'; }
+      else if (tr === -1 && !up) { delta = 15; reason = 'Đồng pha GIẢM + EMA6 xuống'; }
+      else if (tr === 1) { delta = -25; ok = !state.config.strict662; reason = 'Ngược kênh 62 TĂNG'; }
+      else { delta = -5; reason = 'Kênh GIẢM, EMA6 chưa xuống'; }
+    } else {
+      reason = inChop ? 'Sideway trong kênh 62' : (tr === 1 ? 'Kênh TĂNG (Xanh/Tím)' : 'Kênh GIẢM (Vàng/Cam)');
+    }
+    return { ready: true, ok, trendLabel: tr === 1 ? 'TĂNG' : (tr === -1 ? 'GIẢM' : 'TRUNG TÍNH'), scoreDelta: delta, reason };
+  }
+
+  function draw662Overlay(ctx, w, h, toXY) {
+    if (!state.indicators || !state.indicators.ind662 || !state.candles || state.candles.length < 65) return;
+    const s = compute662Series(state.candles);
+    if (!s.ready) return;
+    const n = state.candles.length;
+    ctx.save();
+    // 1. Nền mờ kênh 62
+    for (let i = 1; i < n; i++) {
+      if (s.slowHigh[i - 1] == null || s.slowHigh[i] == null) continue;
+      const p1h = toXY({ time: state.candles[i - 1].time, price: s.slowHigh[i - 1] });
+      const p2h = toXY({ time: state.candles[i].time, price: s.slowHigh[i] });
+      const p2l = toXY({ time: state.candles[i].time, price: s.slowLow[i] });
+      const p1l = toXY({ time: state.candles[i - 1].time, price: s.slowLow[i - 1] });
+      if (p1h.x === null || p2h.x === null || p1h.y === null || p2h.y === null || p1l.y === null || p2l.y === null) continue;
+      ctx.fillStyle = s.trendDir[i] === 1 ? 'rgba(41,182,246,0.10)' : 'rgba(255,234,0,0.09)';
+      ctx.beginPath();
+      ctx.moveTo(p1h.x, p1h.y); ctx.lineTo(p2h.x, p2h.y); ctx.lineTo(p2l.x, p2l.y); ctx.lineTo(p1l.x, p1l.y);
+      ctx.closePath(); ctx.fill();
+    }
+    // 2. Đường biên kênh 62 (Tăng: Xanh dương/Tím; Giảm: Vàng/Cam)
+    ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+    for (let i = 1; i < n; i++) {
+      if (s.slowHigh[i - 1] == null || s.slowHigh[i] == null) continue;
+      const p1h = toXY({ time: state.candles[i - 1].time, price: s.slowHigh[i - 1] });
+      const p2h = toXY({ time: state.candles[i].time, price: s.slowHigh[i] });
+      const p1l = toXY({ time: state.candles[i - 1].time, price: s.slowLow[i - 1] });
+      const p2l = toXY({ time: state.candles[i].time, price: s.slowLow[i] });
+      if (p1h.x === null || p2h.x === null || p1h.y === null || p2h.y === null) continue;
+      const isUp = s.trendDir[i] === 1;
+      ctx.strokeStyle = isUp ? '#29b6f6' : '#f59e0b';
+      ctx.beginPath(); ctx.moveTo(p1h.x, p1h.y); ctx.lineTo(p2h.x, p2h.y); ctx.stroke();
+      ctx.strokeStyle = isUp ? '#ab47bc' : '#ea580c';
+      ctx.beginPath(); ctx.moveTo(p1l.x, p1l.y); ctx.lineTo(p2l.x, p2l.y); ctx.stroke();
+    }
+    // 3. Đường nhanh 6 (Xanh lá / Đỏ)
+    ctx.lineWidth = 1.3;
+    for (let i = 1; i < n; i++) {
+      if (s.fastMA[i - 1] == null || s.fastMA[i] == null) continue;
+      const p1 = toXY({ time: state.candles[i - 1].time, price: s.fastMA[i - 1] });
+      const p2 = toXY({ time: state.candles[i].time, price: s.fastMA[i] });
+      if (p1.x === null || p2.x === null || p1.y === null || p2.y === null) continue;
+      ctx.strokeStyle = s.fastSlopeUp[i] ? '#10b981' : '#ef4444';
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    }
+    // 4. Nhãn BUY/SELL nhỏ gọn
+    s.signals.slice(-8).forEach(sig => {
+      const xy = toXY({ time: sig.time, price: sig.type === 'BUY' ? sig.low : sig.high });
+      if (xy.x === null || xy.y === null || xy.x < 8 || xy.x > w - 48) return;
+      drawTinyPill(ctx, sig.type, xy.x, sig.type === 'BUY' ? xy.y + 11 : xy.y - 11, sig.type === 'BUY' ? '#059669' : '#dc2626');
+    });
+    ctx.restore();
+  }
+
   function drawSmcOverlay(ctx, w, h, toXY) {
     if (!state.candles || state.candles.length < 20) return;
 
@@ -2120,6 +2311,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, rect.width, rect.height);
     const toXY = pt => ({ x: chart.timeScale().timeToCoordinate(pt.time), y: candleSeries.priceToCoordinate(pt.price) });
+    draw662Overlay(ctx, rect.width, rect.height, toXY);
     drawSmcOverlay(ctx, rect.width, rect.height, toXY);
     const items = [...state.drawings];
     if (drawingState.preview) items.push(drawingState.preview);
@@ -2495,7 +2687,7 @@
       `• Rủi ro ${state.config.riskPct}% = ${sig.riskUsd} USDT\n` +
       `• Đa khung: 15M ${sig.m15 || '--'} | 1H ${sig.h1} | 4H ${sig.h4} | 1D ${sig.d1 || '--'} | Điểm: ${sig.score}/100\n` +
       `• Tin tức: ${sig.news}\n` +
-      `• AI (${sig.model}): ${sig.summary}`;
+      `• AI (${sig.model}): ${sig.summary}` + (state.candles.length >= 65 ? (() => { const f6 = evaluate662Frontend(state.candles, sig.side); const sg = f6.scoreDelta > 0 ? "+" + f6.scoreDelta : f6.scoreDelta; return `\n• Bộ lọc 6-62: ${f6.trendLabel} (${sg}đ) — ${f6.reason}`; })() : "");
     const text = rawText.replace(/<\/?[a-zA-Z0-9]+>/g, '');
     try {
       const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tk)}/sendMessage`, {
@@ -2780,6 +2972,12 @@
       document.getElementById('hero-mtf-mini').textContent = `1H ${state.mtf['1h']} · 4H ${state.mtf['4h']}`;
       document.getElementById('kpi-pd-zone').textContent = `${ict.pdPct < 50 ? 'Discount' : 'Premium'} ${ict.pdPct.toFixed(0)}%`;
       document.getElementById('invalidation-box').textContent = ict.invalidation;
+      const s662El = document.getElementById('ict-662-status');
+      if (s662El && state.candles.length >= 20) {
+        const f6 = evaluate662Frontend(state.candles, ict.qualified ? ict.side : (ict.candidateSide || ''));
+        const badgeCls = f6.scoreDelta > 0 ? 'text-emerald-700' : f6.scoreDelta < 0 ? 'text-rose-600' : 'text-slate-600';
+        s662El.innerHTML = `<span class="truncate">6-62: <strong class="${badgeCls}">${f6.trendLabel}${f6.scoreDelta ? ' (' + (f6.scoreDelta > 0 ? '+' : '') + f6.scoreDelta + 'đ)' : ''}</strong></span><span class="text-[9px] text-slate-500 truncate">${f6.reason}</span>`;
+      }
       document.getElementById('sig-ord-type').textContent = ict.ordType;
       document.getElementById('sig-risk-pct').textContent = `${state.config.riskPct}%`;
       document.getElementById('sig-risk-usd').textContent = `${(state.config.balance * state.config.riskPct / 100).toFixed(2)} USDT`;
@@ -3360,9 +3558,9 @@
         }
         if (j.settings && typeof j.settings === 'object') {
           const st = j.settings;
-          const numCfgKeys = ['minScore', 'minRR', 'newsBufferMin', 'balance', 'riskPct', 'maxSameDirPositions', 'maxSameDirRiskPct', 'maxTotalOpenRiskPct', 'maxDaily', 'feeRoundTripPct', 'beTriggerR', 'beOffsetPct', 'partialTpR', 'tpShiftHours', 'timeStopHours', 'approvalMinutes'];
-          const boolCfgKeys = ['htfConfirm', 'newsFilter', 'kzOnly', 'enableFundingFilter'];
-          const strCfgKeys = ['scanMode', 'entryMode', 'geminiRouter'];
+          const numCfgKeys = ['minScore', 'minRR', 'newsBufferMin', 'balance', 'riskPct', 'maxSameDirPositions', 'maxSameDirRiskPct', 'maxTotalOpenRiskPct', 'maxDaily', 'feeRoundTripPct', 'beTriggerR', 'beOffsetPct', 'partialTpR', 'tpShiftHours', 'timeStopHours', 'approvalMinutes', 'fast662Len', 'slow662Len', 'cooldown662Bars', 'bonus662Score', 'penalty662Chop', 'penalty662Counter'];
+          const boolCfgKeys = ['htfConfirm', 'newsFilter', 'kzOnly', 'enableFundingFilter', 'enable662Filter', 'strict662'];
+          const strCfgKeys = ['scanMode', 'entryMode', 'geminiRouter', 'fast662Type', 'slow662Type'];
           numCfgKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') { const n = Number(st[k]); if (!Number.isNaN(n)) state.config[k] = n; } });
           boolCfgKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') state.config[k] = (st[k] === true || String(st[k]).toLowerCase() === 'true'); });
           strCfgKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') state.config[k] = String(st[k]).trim(); });
