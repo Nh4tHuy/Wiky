@@ -833,7 +833,7 @@
               </div>
               <div>
                 <label class="text-[10px] font-semibold text-slate-500">Phí vòng lệnh (%)</label>
-                <input id="cfg-fee-pct" type="number" step="0.01" value="0.10" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+                <input id="cfg-fee-pct" type="number" step="0.01" value="0.05" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
               </div>
               <div>
                 <label class="text-[10px] font-semibold text-slate-500">TP Shift (giờ)</label>
@@ -899,7 +899,7 @@
   const HARDCODED_INTEGRATIONS = {
     TG_BOT_TOKEN: "9135630120:AAFKDcOmywv8qizNhUT8ZIgm8qWrIOkv-eI",    // Ví dụ: "7123456789:AAH..."
     TG_CHAT_ID: "-1005967911442",      // Ví dụ: "123456789" hoặc "-100..."
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz4XzzHsXsaCKWvDK2JCwZ8x1D_BjjTOPCs14BOMt524voMnzEdKSphYGurXagygnH3/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwTLqChRQCYZgwgyBwAm1HvBWPqb9Vh8X7Kl9Z8P867mrCHCqwyMpJ62CLmSKWZrr0n/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
   };
 
   const STORE_KEY = 'aurevo_ict_finance_v8';
@@ -941,7 +941,7 @@
       beTriggerR: 1.2,
       beOffsetPct: 0.0012,
       partialTpR: 1.5,
-      feeRoundTripPct: 0.0010,
+      feeRoundTripPct: 0.0005,
       tpShiftHours: 48,
       timeStopHours: 168,
       approvalMinutes: 15,
@@ -1474,7 +1474,7 @@
       ? Math.min(0.035, Math.max(0.008, Math.max(slIctPct, slAtrPct)))
       : Math.min(0.15, Math.max(0.025, Math.max(slIctPct, slAtrPct)));
     const regime = slPct > 0.05 ? 'B' : 'A';
-    const feePct = Number(state.config.feeRoundTripPct) || 0.0010;
+    const feePct = Number(state.config.feeRoundTripPct) || 0.0005;
     const feeR = slPct > 0 ? +(feePct / slPct).toFixed(3) : 0;
 
     if (qualified) {
@@ -2646,7 +2646,7 @@
         entryMode: state.config.entryMode || 'AUTO',
         enableFundingFilter: !!state.config.enableFundingFilter,
         beTriggerR: Number(state.config.beTriggerR) || 1.2,
-        feeRoundTripPct: Number(state.config.feeRoundTripPct) || 0.0010,
+        feeRoundTripPct: Number(state.config.feeRoundTripPct) || 0.0005,
         tpShiftHours: Number(state.config.tpShiftHours) || 48,
         timeStopHours: Number(state.config.timeStopHours) || 168,
         maxSameDirPositions: Number(state.config.maxSameDirPositions) || 2,
@@ -2835,7 +2835,7 @@
     const beTriggerR = Number(state.config.beTriggerR) || 1.2;
     const tpShiftHours = Number(state.config.tpShiftHours) || 48;
     const timeStopHours = Number(state.config.timeStopHours) || 168;
-    const feePct = Number(state.config.feeRoundTripPct) || 0.0010;
+    const feePct = Number(state.config.feeRoundTripPct) || 0.0005;
 
     state.signals.forEach(s => {
       if (s.status === 'PENDING_APPROVAL') {
@@ -3238,8 +3238,8 @@
             <td class="py-2 pr-2">${s.score}/100 · ${s.model}</td>
             <td class="py-2 pr-2">${statusHtml}</td>
             <td class="py-2 text-right space-x-1">
-              <button data-mark-tp="${s.id}" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-semibold">TP2</button>
-              <button data-mark-sl="${s.id}" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-semibold">SL</button>
+              ${isOpen ? `<button data-close-id="${s.id}" class="px-2.5 py-0.5 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[9px] font-semibold">Đóng lệnh</button>` : ''}
+              <button data-delete-id="${s.id}" class="px-2.5 py-0.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[9px] font-semibold">Xóa lệnh</button>
             </td>
           </tr>`;
         }).join('')
@@ -3253,14 +3253,71 @@
   function renderEquityChart() {
     const canvas = document.getElementById('equity-chart');
     if (!canvas || typeof window.Chart === 'undefined') return;
+    const ctx = canvas.getContext('2d');
     let eq = state.config.balance || 100;
     const pts = [eq], lbls = ['Gốc'];
-    state.signals.filter(s => s.status !== 'WAITING').slice().reverse().forEach((s, i) => { eq += (+s.pnl || 0); pts.push(+eq.toFixed(2)); lbls.push(`#${i + 1}`); });
+    state.signals
+      .filter(s => s.status !== 'WAITING' && s.status !== 'PENDING_APPROVAL')
+      .slice()
+      .reverse()
+      .forEach((s, i) => {
+        const val = (s.status === 'OPEN') ? Number(s.floatingPnl || 0) : Number(s.net_pnl_usd ?? s.pnl ?? 0);
+        eq += val;
+        pts.push(+eq.toFixed(2));
+        lbls.push(`#${i + 1} ${String(s.symbol || '').replace('USDT', '')}`);
+      });
+
+    const isUp = pts[pts.length - 1] >= (state.config.balance || 100);
+    const grad = ctx.createLinearGradient(0, 0, 0, 220);
+    grad.addColorStop(0, isUp ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.28)');
+    grad.addColorStop(1, isUp ? 'rgba(16, 185, 129, 0.0)' : 'rgba(244, 63, 94, 0.0)');
+
     if (equityChart) equityChart.destroy();
-    equityChart = new Chart(canvas, {
+    equityChart = new Chart(ctx, {
       type: 'line',
-      data: { labels: lbls, datasets: [{ label: 'Vốn (USDT)', data: pts, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.3 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      data: {
+        labels: lbls,
+        datasets: [{
+          label: 'Vốn (USDT)',
+          data: pts,
+          borderColor: isUp ? '#10B981' : '#F43F5E',
+          borderWidth: 2.5,
+          backgroundColor: grad,
+          fill: true,
+          tension: 0.38,
+          pointRadius: 3,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#FFFFFF',
+          pointBorderWidth: 2,
+          pointBorderColor: isUp ? '#10B981' : '#F43F5E'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            titleColor: '#94A3B8',
+            bodyColor: '#FFFFFF',
+            padding: 10,
+            cornerRadius: 10,
+            displayColors: false,
+            callbacks: {
+              label: c => `Vốn: $${Number(c.parsed.y).toFixed(2)}`
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 10 } } },
+          y: {
+            grid: { color: 'rgba(148, 163, 184, 0.14)', borderDash: [4, 4] },
+            ticks: { color: '#64748B', font: { size: 10 }, callback: v => '$' + v }
+          }
+        }
+      }
     });
   }
 
@@ -3494,13 +3551,44 @@
     });
 
     document.getElementById('signal-history-tbody').addEventListener('click', e => {
-      const tpBtn = e.target.closest('[data-mark-tp]'), slBtn = e.target.closest('[data-mark-sl]');
-      const id = Number(tpBtn?.dataset.markTp || slBtn?.dataset.markSl);
-      const sig = state.signals.find(x => x.id === id); if (!sig) return;
-      if (tpBtn) { sig.status = 'TP2_WIN'; sig.pnl = +(sig.riskUsd * sig.rr).toFixed(2); }
-      if (slBtn) { sig.status = 'SL_LOSS'; sig.pnl = -sig.riskUsd; }
-      saveState(); renderAllUI();
-      saveSignalToGoogleSheet(sig, 'update_signal');
+      const closeBtn = e.target.closest('[data-close-id]');
+      const delBtn = e.target.closest('[data-delete-id]');
+      const id = Number(closeBtn?.dataset.closeId || delBtn?.dataset.deleteId);
+      const idx = state.signals.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const sig = state.signals[idx];
+
+      if (closeBtn) {
+        const livePx = getLivePriceForSymbol(sig.symbol) || Number(sig.entry);
+        const dir = sig.side === 'LONG' ? 1 : -1;
+        const entry = Number(sig.entry), sl = Number(sig.sl);
+        const slPct = Number(sig.sl_pct) > 0 ? Number(sig.sl_pct) / 100 : Math.abs(entry - sl) / Math.max(entry, 1e-8);
+        const slDist = Math.max(entry * slPct, Math.abs(entry - sl));
+        const feePct = Number(state.config.feeRoundTripPct) || 0.0005;
+        const feeR = slPct > 0 ? feePct / slPct : 0;
+        const grossR = slDist > 0 ? ((livePx - entry) * dir) / slDist : 0;
+        const netR = grossR - feeR;
+        const riskUsd = Number(sig.riskUsd) || (state.config.balance * state.config.riskPct / 100);
+
+        sig.status = 'MANUAL_CLOSE';
+        sig.close_reason = 'MANUAL_CLOSE';
+        sig.gross_r = Number(grossR.toFixed(2));
+        sig.fee_r = Number(feeR.toFixed(3));
+        sig.net_r = Number(netR.toFixed(2));
+        sig.pnl = Number((grossR * riskUsd).toFixed(2));
+        sig.net_pnl_usd = Number((netR * riskUsd).toFixed(2));
+        saveState(); renderAllUI();
+        saveSignalToGoogleSheet(sig, 'update_signal');
+        showToast(`Đã đóng lệnh ${sig.symbol} @ ${formatPx(livePx)} (${netR >= 0 ? '+' : ''}${netR.toFixed(2)}R)`, 'success');
+      }
+
+      if (delBtn) {
+        if (!confirm(`Xóa hoàn toàn lệnh ${sig.symbol} (${sig.side}) khỏi dữ liệu & Google Sheet?`)) return;
+        state.signals.splice(idx, 1);
+        saveState(); renderAllUI();
+        saveSignalToGoogleSheet(sig, 'delete_signal');
+        showToast(`Đã xóa lệnh ${sig.symbol} khỏi dữ liệu`, 'info');
+      }
     });
 
     function applyConfigToInputs() {
@@ -3659,7 +3747,7 @@
       state.config.entryMode = document.getElementById('cfg-entry-mode').value || 'AUTO';
       state.config.enableFundingFilter = document.getElementById('cfg-funding-filter').checked;
       state.config.beTriggerR = +document.getElementById('cfg-be-trigger').value || 1.2;
-      state.config.feeRoundTripPct = (+document.getElementById('cfg-fee-pct').value || 0.10) / 100;
+      state.config.feeRoundTripPct = (+document.getElementById('cfg-fee-pct').value || 0.05) / 100;
       state.config.tpShiftHours = +document.getElementById('cfg-tp-shift-h').value || 48;
       state.config.timeStopHours = +document.getElementById('cfg-time-stop-h').value || 168;
       state.config.maxSameDirPositions = +document.getElementById('cfg-max-same-dir').value || 2;
@@ -3708,6 +3796,12 @@
     loadNewsCalendar(); loadMarketTickers(); loadAndRenderMarket(true);
     if (window.syncAllFromGoogleSheet) window.syncAllFromGoogleSheet(true);
     pollTimer = setInterval(() => loadAndRenderMarket(false), 5000);
+    setInterval(async () => {
+      await loadMarketTickers();
+      checkAndAutoCloseOpenSignals();
+      renderAllUI();
+      if (window.syncAllFromGoogleSheet) window.syncAllFromGoogleSheet(true);
+    }, 300000);
   });
 })();
 </script>
