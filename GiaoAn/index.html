@@ -570,8 +570,14 @@ function fmtSize(bytes) {
 function isTrue(v) {
   return v === true || String(v || '').toUpperCase() === 'TRUE';
 }
+function parseExtraQuotaOrder(plan) {
+  const m = String(plan || '').trim().toUpperCase().match(/^DUYET\s*[:\-_\s]\s*(\d+)$/);
+  return m ? (parseInt(m[1], 10) || 0) : 0;
+}
 function planBadge(plan) {
   const p = String(plan || 'FREE').toUpperCase();
+  const extra = parseExtraQuotaOrder(p);
+  if (extra > 0) return `<span class="pill ok">+${extra} lượt duyệt</span>`;
   if (p === 'PRO') return '<span class="pill pro">PRO</span>';
   if (p === 'PLUS') return '<span class="pill plus">PLUS</span>';
   return '<span class="pill">FREE</span>';
@@ -1023,7 +1029,7 @@ function renderOverview(root) {
                   </div>
                   <div class="text-xs t-mut truncate mt-0.5">${esc(o.email)} · CK: <span class="mono">${esc(o.memo)}</span></div>
                 </div>
-                <button class="btn-ok btn-sm shrink-0" data-quick-approve="${esc(o.order_id)}">Duyệt đơn</button>
+                <button class="btn-ok btn-sm shrink-0" data-quick-approve="${esc(o.order_id)}">${parseExtraQuotaOrder(o.plan) > 0 ? `Duyệt +${parseExtraQuotaOrder(o.plan)} lượt` : 'Duyệt đơn'}</button>
               </div>
             `).join('')}
             ${forgotLogs.map(l => `
@@ -1190,9 +1196,11 @@ function renderUsers(root) {
             <tbody>
               ${list.map(u => {
                 const p = String(u.plan || 'FREE').toUpperCase();
-                const limit = (state.config.PLAN_LIMITS[p] || state.config.PLAN_LIMITS.FREE).daily;
+                const baseLimit = (state.config.PLAN_LIMITS[p] || state.config.PLAN_LIMITS.FREE).daily;
+                const extraQuota = Math.max(0, Number(u.extra_quota) || 0);
+                const limit = baseLimit + extraQuota;
                 const used = Number(u.quota_used) || 0;
-                const pct = Math.min(100, Math.round((used / limit) * 100));
+                const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
                 const ver = isTrue(u.verified);
                 return `
                 <tr>
@@ -1206,7 +1214,7 @@ function renderUsers(root) {
                     <div class="text-[11px] t-mut mt-1">${u.plan_expires_at ? 'Hết hạn: ' + fmtShortDate(u.plan_expires_at) : 'Không thời hạn'}</div>
                   </td>
                   <td>
-                    <div class="text-xs font-semibold mono">${used}/${limit} lượt</div>
+                    <div class="text-xs font-semibold mono">${used}/${baseLimit} lượt${extraQuota > 0 ? ` <span class="text-emerald-500">+${extraQuota} thêm</span>` : ''}</div>
                     <div class="w-24 h-1.5 rounded-full mt-1 overflow-hidden" style="background:var(--tint)">
                       <div class="h-full rounded-full ${pct >= 90 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
                     </div>
@@ -1260,10 +1268,14 @@ function openEditUserModal(userId) {
           <option value="PRO" ${String(u.plan).toUpperCase()==='PRO'?'selected':''}>PRO (30 lượt/ngày · File 1+2+3)</option>
         </select>
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-3 gap-3">
         <div>
-          <label class="block text-xs font-semibold t-mut mb-1">Quota đã dùng hôm nay</label>
+          <label class="block text-xs font-semibold t-mut mb-1">Đã dùng hôm nay</label>
           <input id="m-eu-quota" type="number" min="0" class="field w-full px-3" value="${Number(u.quota_used)||0}">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold t-mut mb-1">Lượt mua thêm</label>
+          <input id="m-eu-extra" type="number" min="0" class="field w-full px-3" value="${Math.max(0, Number(u.extra_quota)||0)}">
         </div>
         <div>
           <label class="block text-xs font-semibold t-mut mb-1">Xác thực email</label>
@@ -1289,6 +1301,7 @@ function openEditUserModal(userId) {
         userId: u.user_id,
         plan: document.getElementById('m-eu-plan').value,
         quotaUsed: parseInt(document.getElementById('m-eu-quota').value, 10) || 0,
+        extraQuota: Math.max(0, parseInt(document.getElementById('m-eu-extra').value, 10) || 0),
         verified: document.getElementById('m-eu-ver').value,
         days: parseInt(document.getElementById('m-eu-days').value, 10) || 0
       });
@@ -1398,7 +1411,7 @@ function renderOrders(root) {
                   <td class="text-right">
                     ${String(o.status).toUpperCase() === 'PENDING' ? `
                       <div class="inline-flex items-center gap-1.5">
-                        <button class="btn-ok btn-sm" data-ord-app="${esc(o.order_id)}">Duyệt</button>
+                        <button class="btn-ok btn-sm" data-ord-app="${esc(o.order_id)}">${parseExtraQuotaOrder(o.plan) > 0 ? `Duyệt +${parseExtraQuotaOrder(o.plan)}` : 'Duyệt'}</button>
                         <button class="btn-danger btn-sm" data-ord-rej="${esc(o.order_id)}">Từ chối</button>
                       </div>
                     ` : `<span class="text-xs t-mut">${o.approved_at ? fmtShortDate(o.approved_at) : '—'}</span>`}
