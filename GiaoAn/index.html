@@ -480,9 +480,9 @@ const DEFAULT_CONFIG = {
   VERIFY_TTL_MINUTES: 5,
   SESSION_TTL_DAYS: 14,
   PLAN_LIMITS: {
-    FREE: { daily: 1, allowNote: false, allowFix: false, outputMode: 'report_only', price: 0 },
-    PLUS: { daily: 10, allowNote: true, allowFix: false, outputMode: 'report_note', price: 49000 },
-    PRO:  { daily: 30, allowNote: true, allowFix: true, outputMode: 'report_note_fix', price: 99000 }
+    FREE: { daily: 1, resetDays: 1, cycleLabel: 'ngày', maxBuyPerDay: 10, allowNote: false, allowFix: false, outputMode: 'report_only', price: 0, listPrice: 0 },
+    PLUS: { daily: 20, resetDays: 7, cycleLabel: '7 ngày', maxBuyPerDay: 10, allowNote: true, allowFix: false, outputMode: 'report_note', price: 59000, listPrice: 99000 },
+    PRO:  { daily: 60, resetDays: 7, cycleLabel: '7 ngày', maxBuyPerDay: 10, allowNote: true, allowFix: true, outputMode: 'report_note_fix', price: 119000, listPrice: 199000 }
   }
 };
 
@@ -1195,12 +1195,13 @@ function renderUsers(root) {
             </thead>
             <tbody>
               ${list.map(u => {
-                const p = String(u.plan || 'FREE').toUpperCase();
+                const rawP = String(u.plan || 'FREE').toUpperCase();
+                const p = /^DUYET\s*[:\-_\s]\s*\d+$/.test(rawP) ? 'FREE' : rawP;
                 const baseLimit = (state.config.PLAN_LIMITS[p] || state.config.PLAN_LIMITS.FREE).daily;
                 const extraQuota = Math.max(0, Number(u.extra_quota) || 0);
-                const limit = baseLimit + extraQuota;
+                const extraTotal = Math.max(extraQuota, Number(u.extra_quota_total) || 0);
                 const used = Number(u.quota_used) || 0;
-                const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
+                const pct = Math.min(100, Math.round((used / Math.max(1, baseLimit)) * 100));
                 const ver = isTrue(u.verified);
                 return `
                 <tr>
@@ -1214,7 +1215,7 @@ function renderUsers(root) {
                     <div class="text-[11px] t-mut mt-1">${u.plan_expires_at ? 'Hết hạn: ' + fmtShortDate(u.plan_expires_at) : 'Không thời hạn'}</div>
                   </td>
                   <td>
-                    <div class="text-xs font-semibold mono">${used}/${baseLimit} lượt${extraQuota > 0 ? ` <span class="text-emerald-500">+${extraQuota} thêm (24h)</span>` : ''}</div>
+                    <div class="text-xs font-semibold mono">${used}/${baseLimit} lượt${extraQuota > 0 ? ` <span class="text-emerald-500">+${extraQuota}/${extraTotal} mua thêm</span>` : ''}</div>
                     <div class="w-24 h-1.5 rounded-full mt-1 overflow-hidden" style="background:var(--tint)">
                       <div class="h-full rounded-full ${pct >= 90 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
                     </div>
@@ -1263,9 +1264,9 @@ function openEditUserModal(userId) {
       <div>
         <label class="block text-xs font-semibold t-mut mb-1">Gói dịch vụ</label>
         <select id="m-eu-plan" class="field w-full px-3">
-          <option value="FREE" ${String(u.plan).toUpperCase()==='FREE'?'selected':''}>FREE (1 lượt/ngày · File 1)</option>
-          <option value="PLUS" ${String(u.plan).toUpperCase()==='PLUS'?'selected':''}>PLUS (10 lượt/ngày · File 1+2)</option>
-          <option value="PRO" ${String(u.plan).toUpperCase()==='PRO'?'selected':''}>PRO (30 lượt/ngày · File 1+2+3)</option>
+          <option value="FREE" ${String(u.plan).toUpperCase()==='FREE'?'selected':''}>FREE (1 lượt/ngày · Reset 00:00)</option>
+          <option value="PLUS" ${String(u.plan).toUpperCase()==='PLUS'?'selected':''}>PLUS (20 lượt/7 ngày · File 1+2)</option>
+          <option value="PRO" ${String(u.plan).toUpperCase()==='PRO'?'selected':''}>PRO (60 lượt/7 ngày · File 1+2+3)</option>
         </select>
       </div>
       <div class="grid grid-cols-3 gap-3">
