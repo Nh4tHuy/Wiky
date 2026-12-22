@@ -1214,7 +1214,7 @@ function renderUsers(root) {
                     <div class="text-[11px] t-mut mt-1">${u.plan_expires_at ? 'Hết hạn: ' + fmtShortDate(u.plan_expires_at) : 'Không thời hạn'}</div>
                   </td>
                   <td>
-                    <div class="text-xs font-semibold mono">${used}/${baseLimit} lượt${extraQuota > 0 ? ` <span class="text-emerald-500">+${extraQuota} thêm</span>` : ''}</div>
+                    <div class="text-xs font-semibold mono">${used}/${baseLimit} lượt${extraQuota > 0 ? ` <span class="text-emerald-500">+${extraQuota} thêm (24h)</span>` : ''}</div>
                     <div class="w-24 h-1.5 rounded-full mt-1 overflow-hidden" style="background:var(--tint)">
                       <div class="h-full rounded-full ${pct >= 90 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
                     </div>
