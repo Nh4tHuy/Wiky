@@ -187,6 +187,10 @@
             <span class="flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>Dashboard</span></span>
             <span id="sidebar-sig-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-700 font-bold">0</span>
           </button>
+          <button data-view="backtest" class="nav-item pressable w-full flex items-center justify-between px-3 py-2 rounded-2xl text-[11px] font-semibold text-slate-700 hover:bg-slate-900/5 transition">
+            <span class="flex items-center gap-2"><i data-lucide="flask-conical" class="w-3.5 h-3.5"></i><span>Mô phỏng</span></span>
+            <span class="px-1.5 py-0.5 rounded-full text-[9px] bg-sky-500/15 text-sky-700 font-bold">LAB</span>
+          </button>
           <button data-view="news" class="nav-item pressable w-full flex items-center justify-between px-3 py-2 rounded-2xl text-[11px] font-semibold text-slate-700 hover:bg-slate-900/5 transition">
             <span class="flex items-center gap-2"><i data-lucide="newspaper" class="w-3.5 h-3.5"></i><span>Tin tức</span></span>
             <span id="sidebar-news-badge" class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -353,6 +357,12 @@
                   <option value="1d">1 ngày</option>
                   <option value="1w">1 tuần</option>
                   <option value="1M">1 tháng</option>
+                </select>
+                <select id="chart-bars-select" title="Số nến lịch sử tải cho biểu đồ & bot phân tích" class="px-2 sm:px-2.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-[11px] font-bold text-slate-700 cursor-pointer shrink-0">
+                  <option value="300">300 nến</option>
+                  <option value="600" selected>600 nến</option>
+                  <option value="1000">1.000 nến</option>
+                  <option value="1500">1.500 nến</option>
                 </select>
 
                 <!-- Compact Multi-Select Indicator Dropdown -->
@@ -743,7 +753,213 @@
         </div>
       </main>
 
-      <!-- ==================== VIEW 5: CẤU HÌNH ==================== -->
+      <!-- ==================== VIEW: MÔ PHỎNG / BACKTEST LAB PRO ==================== -->
+      <main id="view-backtest" class="hidden space-y-3 flex-1">
+        <div class="app-card rounded-3xl p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="flask-conical" class="w-4 h-4 text-sky-600"></i>
+                Phòng Thí Nghiệm Mô Phỏng &amp; Backtest Bot ICT (Pro)
+              </h2>
+              <p class="text-[10.5px] text-slate-500 mt-0.5">Hỗ trợ tới <strong>5.000 nến lịch sử</strong> (tự phân trang đa sàn Binance Futures → Binance Spot → OKX → Bybit), mô phỏng 1 coin hoặc <strong>cả Watchlist</strong>, kiểm thử từng điều kiện vào lệnh chuẩn và chẩn đoán lỗi SL.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="bt-source-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[9.5px] font-bold">Chưa chạy dữ liệu</span>
+              <button id="bt-sync-cfg-btn" type="button" class="pressable px-2.5 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:bg-slate-50">Lấy thông số Bot</button>
+              <button id="bt-save-snap-btn" type="button" class="pressable px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-800 hover:bg-amber-100">Lưu Mốc A</button>
+              <button id="bt-export-csv-btn" type="button" class="pressable px-2.5 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:bg-slate-50">Xuất CSV</button>
+            </div>
+          </div>
+
+          <!-- Row 1: Core Market & Risk Params -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-[11px]">
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Cặp tiền (hoặc ALL)</label>
+              <input id="bt-symbol" list="bt-symbol-list" value="BTCUSDT" placeholder="BTCUSDT / ALL" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold uppercase text-[11px]" />
+              <datalist id="bt-symbol-list">
+                <option value="ALL"></option><option value="BTCUSDT"></option><option value="ETHUSDT"></option><option value="SOLUSDT"></option><option value="XAUUSDT"></option><option value="BNBUSDT"></option><option value="XRPUSDT"></option>
+              </datalist>
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Khung nến</label>
+              <select id="bt-tf" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold text-[11px]">
+                <option value="5m">5m</option>
+                <option value="15m" selected>15m</option>
+                <option value="1h">1h</option>
+                <option value="4h">4h</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Số nến lịch sử</label>
+              <select id="bt-bars" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold text-[11px]">
+                <option value="1000">1.000 nến</option>
+                <option value="2000">2.000 nến</option>
+                <option value="3000" selected>3.000 nến</option>
+                <option value="5000">5.000 nến</option>
+                <option value="8000">8.000 nến</option>
+                <option value="10000">10.000 nến</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Vốn mô phỏng ($)</label>
+              <input id="bt-balance" type="number" step="any" value="100" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">% Rủi ro / lệnh</label>
+              <input id="bt-risk-pct" type="number" step="0.1" value="1.0" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Phí vòng lệnh (%)</label>
+              <input id="bt-fee-pct" type="number" step="0.01" value="0.10" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Điểm ICT tối thiểu</label>
+              <input id="bt-min-score" type="number" value="70" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">R:R mục tiêu (TP2)</label>
+              <input id="bt-rr" type="number" step="0.1" value="1.5" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Auto BE (+R)</label>
+              <input id="bt-be-r" type="number" step="0.1" value="1.2" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">TP1 chốt 50% (+R)</label>
+              <input id="bt-tp1-r" type="number" step="0.1" value="1.0" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Time-Stop (nến)</label>
+              <input id="bt-max-hold" type="number" value="96" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Slippage (%)</label>
+              <input id="bt-slip-pct" type="number" step="0.01" value="0.02" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">SL tối thiểu (%)</label>
+              <input id="bt-min-sl" type="number" step="0.1" value="0.6" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">SL tối đa (%)</label>
+              <input id="bt-max-sl" type="number" step="0.5" value="6.0" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">RVOL tối thiểu</label>
+              <input id="bt-min-rvol" type="number" step="0.1" value="0.8" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">ADX tối thiểu</label>
+              <input id="bt-min-adx" type="number" step="1" value="0" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[9.5px] font-semibold text-slate-500">Nghỉ sau lệnh (nến)</label>
+              <input id="bt-cooldown" type="number" step="1" value="2" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold text-[11px]" />
+            </div>
+            <div class="flex items-end">
+              <button id="bt-run-btn" type="button" class="pressable w-full py-2 rounded-full bg-[#111111] hover:bg-slate-800 text-white text-[11px] font-bold shadow-sm flex items-center justify-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5 text-emerald-400"></i><span>Chạy Mô Phỏng</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: All Standard Bot Entry Conditions -->
+          <div class="p-2.5 rounded-2xl bg-slate-900/[0.025] border border-slate-200/70 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Điều kiện vào lệnh chuẩn của Bot (Bật/Tắt để kiểm thử độ hiệu quả)</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="bt-preset-more-btn" type="button" class="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[9.5px] font-bold">Chế độ Nhiều lệnh</button>
+                <button id="bt-preset-strict-btn" type="button" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-bold">Chế độ Chuẩn Bot V8</button>
+                <button id="bt-apply-cfg-btn" type="button" class="px-2.5 py-0.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[9.5px] font-bold">Áp dụng sang Bot</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-1.5 text-[10px] font-semibold text-slate-700">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-req-sweep" type="checkbox" class="accent-emerald-600" /> Bắt buộc Sweep SSL/BSL</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-req-fvg" type="checkbox" class="accent-emerald-600" /> Bắt buộc FVG hợp lưu</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-req-pd" type="checkbox" class="accent-emerald-600" checked /> Discount / Premium (&lt;50/&gt;50)</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-req-zone30" type="checkbox" class="accent-emerald-600" /> Lọc Đỉnh/Đáy 30d (V8)</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-req-cpos" type="checkbox" class="accent-emerald-600" /> Vị trí đóng nến (60/40)</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-use-662" type="checkbox" class="accent-sky-600" checked /> Bộ lọc 6-62 BUY/SELL</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-strict-662" type="checkbox" class="accent-sky-600" /> Chặn cứng ngược kênh 62</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-use-ema" type="checkbox" class="accent-emerald-600" /> Lọc thuận EMA 34/200</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-use-kz" type="checkbox" class="accent-amber-500" /> Chỉ Killzone NY/London</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-use-tp1" type="checkbox" class="accent-indigo-600" checked /> Chốt 50% tại TP1</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-sl-first" type="checkbox" class="accent-rose-600" checked /> Quy tắc bảo thủ SL_FIRST</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="bt-multi-wl" type="checkbox" class="accent-sky-600" /> Chạy gộp cả Watchlist</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Cards (10 metrics) -->
+        <div id="bt-kpi-grid" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">Net PnL</div><div id="bt-k-pnl" class="text-[13px] font-extrabold num text-slate-900 mt-0.5">--</div><div id="bt-k-roi" class="text-[8.5px] font-bold num text-slate-500">--</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">Winrate</div><div id="bt-k-wr" class="text-[13px] font-extrabold num text-slate-900 mt-0.5">--</div><div id="bt-k-wlb" class="text-[8.5px] font-semibold num text-slate-500">--</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">Profit Factor</div><div id="bt-k-pf" class="text-[13px] font-extrabold num text-slate-900 mt-0.5">--</div><div class="text-[8.5px] text-slate-400">&gt;1.3 tốt</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">Expectancy</div><div id="bt-k-exp" class="text-[13px] font-extrabold num text-slate-900 mt-0.5">--</div><div class="text-[8.5px] text-slate-400">TB / lệnh</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">Max DD</div><div id="bt-k-dd" class="text-[13px] font-extrabold num text-rose-600 mt-0.5">--</div><div class="text-[8.5px] text-slate-400">Sụt giảm</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">Tổng lệnh</div><div id="bt-k-trades" class="text-[13px] font-extrabold num text-slate-900 mt-0.5">--</div><div id="bt-k-bars" class="text-[8.5px] text-slate-500">--</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">Tổng phí</div><div id="bt-k-fee" class="text-[13px] font-extrabold num text-amber-600 mt-0.5">--</div><div class="text-[8.5px] text-slate-400">Phí + trượt</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">MFE / MAE</div><div id="bt-k-mfemae" class="text-[11px] font-extrabold num text-slate-900 mt-1">--</div><div class="text-[8.5px] text-slate-400">Đơn vị R</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">Streak W / L</div><div id="bt-k-streak" class="text-[11px] font-extrabold num text-slate-900 mt-1">--</div><div class="text-[8.5px] text-slate-400">Liên tiếp</div></div>
+          <div class="app-card rounded-2xl p-2"><div class="text-[8.5px] font-semibold text-slate-400">LONG / SHORT</div><div id="bt-k-ls" class="text-[10.5px] font-extrabold num text-slate-900 mt-1">--</div><div class="text-[8.5px] text-slate-400">Tỷ lệ thắng</div></div>
+        </div>
+
+        <!-- Compare A vs Current -->
+        <div id="bt-compare-bar" class="hidden app-card rounded-2xl px-3.5 py-2.5 bg-amber-50/70 border border-amber-200/80 text-[10.5px] flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- Equity Curve + SL Post-Mortem Diagnostic -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5">
+          <div class="xl:col-span-7 app-card rounded-3xl p-3 sm:p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-slate-900">Đường cong vốn (Equity Curve)</span>
+              <span id="bt-eq-note" class="text-[9.5px] font-semibold text-slate-400">Vốn sau mỗi lệnh đã trừ phí &amp; slippage</span>
+            </div>
+            <div class="h-[230px] sm:h-[260px]"><canvas id="bt-equity-chart"></canvas></div>
+          </div>
+          <div class="xl:col-span-5 app-card rounded-3xl p-3 sm:p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5"><i data-lucide="stethoscope" class="w-4 h-4 text-rose-500"></i>Chẩn đoán nguyên nhân chạm SL</span>
+              <span id="bt-sl-count-badge" class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 text-[9.5px] font-bold">0 lệnh SL</span>
+            </div>
+            <div id="bt-sl-diagnostics" class="space-y-2 text-[10.5px]">
+              <div class="text-slate-400 text-[10px]">Nhấn <strong>Chạy Mô Phỏng</strong> để hệ thống tự phân tích nguyên nhân chạm SL và gợi ý chỉnh thông số.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trade Log Table -->
+        <div class="app-card rounded-3xl p-3 sm:p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-xs text-slate-900">Nhật ký lệnh mô phỏng &amp; Ghi chú lỗi SL</span>
+            <div class="flex items-center gap-1 p-0.5 rounded-full bg-slate-100 text-[10px] font-bold">
+              <button data-bt-filter="ALL" class="bt-flt-btn pill-active px-2.5 py-1 rounded-full">Tất cả</button>
+              <button data-bt-filter="WIN" class="bt-flt-btn px-2.5 py-1 rounded-full text-slate-600">Thắng</button>
+              <button data-bt-filter="SL" class="bt-flt-btn px-2.5 py-1 rounded-full text-slate-600">Thua SL</button>
+              <button data-bt-filter="BE" class="bt-flt-btn px-2.5 py-1 rounded-full text-slate-600">BE</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto scroll-slim">
+            <table class="w-full text-left border-collapse text-[10px] min-w-[880px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 uppercase text-[9px]">
+                  <th class="py-1.5 px-2">Coin · Giờ</th>
+                  <th class="py-1.5 px-2">Chiều</th>
+                  <th class="py-1.5 px-2">Entry / SL / TP</th>
+                  <th class="py-1.5 px-2">Điểm</th>
+                  <th class="py-1.5 px-2">6-62</th>
+                  <th class="py-1.5 px-2">MFE / MAE</th>
+                  <th class="py-1.5 px-2">Net R / PnL</th>
+                  <th class="py-1.5 px-2">Lý do đóng</th>
+                  <th class="py-1.5 px-2">Ghi chú lỗi sau SL / Đánh giá</th>
+                </tr>
+              </thead>
+              <tbody id="bt-trades-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
       <main id="view-settings" class="hidden space-y-3 flex-1">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 max-w-5xl">
           <div class="app-card rounded-3xl p-4 space-y-2.5">
@@ -833,7 +1049,7 @@
               </div>
               <div>
                 <label class="text-[10px] font-semibold text-slate-500">Phí vòng lệnh (%)</label>
-                <input id="cfg-fee-pct" type="number" step="0.01" value="0.05" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
+                <input id="cfg-fee-pct" type="number" step="0.01" value="0.10" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 num font-semibold" />
               </div>
               <div>
                 <label class="text-[10px] font-semibold text-slate-500">TP Shift (giờ)</label>
@@ -883,10 +1099,11 @@
   </div>
 
   <!-- Mobile Bottom PWA Navigation (WikyLive style) -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 mobile-nav grid grid-cols-5 py-1 text-[9px] font-semibold">
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 mobile-nav grid grid-cols-6 py-1 text-[8.5px] font-semibold">
     <button data-view="terminal" class="mnav-item active flex flex-col items-center gap-0.5 py-1"><i data-lucide="candlestick-chart" class="w-4 h-4"></i><span>Biểu đồ</span></button>
     <button data-view="markets" class="mnav-item flex flex-col items-center gap-0.5 py-1 text-slate-500"><i data-lucide="globe" class="w-4 h-4"></i><span>Thị trường</span></button>
     <button data-view="dashboard" class="mnav-item flex flex-col items-center gap-0.5 py-1 text-slate-500"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Dashboard</span></button>
+    <button data-view="backtest" class="mnav-item flex flex-col items-center gap-0.5 py-1 text-slate-500"><i data-lucide="flask-conical" class="w-4 h-4"></i><span>Mô phỏng</span></button>
     <button data-view="news" class="mnav-item flex flex-col items-center gap-0.5 py-1 text-slate-500"><i data-lucide="newspaper" class="w-4 h-4"></i><span>Tin tức</span></button>
     <button data-view="settings" class="mnav-item flex flex-col items-center gap-0.5 py-1 text-slate-500"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Cấu hình</span></button>
   </nav>
@@ -899,13 +1116,14 @@
   const HARDCODED_INTEGRATIONS = {
     TG_BOT_TOKEN: "9135630120:AAFKDcOmywv8qizNhUT8ZIgm8qWrIOkv-eI",    // Ví dụ: "7123456789:AAH..."
     TG_CHAT_ID: "-1005967911442",      // Ví dụ: "123456789" hoặc "-100..."
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwTLqChRQCYZgwgyBwAm1HvBWPqb9Vh8X7Kl9Z8P867mrCHCqwyMpJ62CLmSKWZrr0n/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw0NErPbmAXDtMxecvCEYdeXA7g1WaGt9hNfNi0cXeorIlDO9LUxq1w_uRTnsgniutR/exec"  // Ví dụ: "https://script.google.com/macros/s/.../exec"
   };
 
   const STORE_KEY = 'aurevo_ict_finance_v8';
   const defaultState = {
     symbol: 'BTCUSDT',
     timeframe: '15m',
+    chartBars: 600,
     tradeStyle: 'Intraday',
     watchlist: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XAUUSDT'],
     marketTickers: [],
@@ -941,7 +1159,7 @@
       beTriggerR: 1.2,
       beOffsetPct: 0.0012,
       partialTpR: 1.5,
-      feeRoundTripPct: 0.0005,
+      feeRoundTripPct: 0.0010,
       tpShiftHours: 48,
       timeStopHours: 168,
       approvalMinutes: 15,
@@ -959,7 +1177,7 @@
       maxSameDirRiskPct: 2.0,
       maxTotalOpenRiskPct: 3.0,
       asTimeframe: '15m',
-      minRR: 2.0,
+      minRR: 1.5,
       newsBufferMin: 30,
       appsScriptUrl: HARDCODED_INTEGRATIONS.APPS_SCRIPT_URL,
       tgBotToken: HARDCODED_INTEGRATIONS.TG_BOT_TOKEN,
@@ -985,9 +1203,39 @@
         const n = Number(state.config[k]);
         if (!Number.isNaN(n)) state.config[k] = n;
       });
+      sanitizeConfigNumbers(state.config);
       if (!Array.isArray(state.config.geminiKeys) || !state.config.geminiKeys.length) state.config.geminiKeys = [''];
     }
   } catch (_) {}
+
+
+  const CONFIG_BOUNDS = {
+    minScore: [50, 100, 70], minRR: [1.0, 10.0, 1.5], newsBufferMin: [5, 180, 30],
+    balance: [10, 1e9, 100], riskPct: [0.1, 10.0, 1.0],
+    maxSameDirPositions: [1, 10, 2], maxSameDirRiskPct: [0.5, 25, 2.0],
+    maxTotalOpenRiskPct: [0.5, 30, 3.0], maxDaily: [1, 100, 10],
+    feeRoundTripPct: [0, 0.02, 0.0010], beTriggerR: [0.5, 5.0, 1.2],
+    beOffsetPct: [0, 0.02, 0.0012], partialTpR: [0.5, 5.0, 1.5],
+    tpShiftHours: [4, 240, 48], timeStopHours: [12, 720, 168], approvalMinutes: [1, 120, 15],
+    fast662Len: [2, 50, 6], slow662Len: [10, 200, 62], cooldown662Bars: [0, 30, 3],
+    bonus662Score: [0, 40, 15], penalty662Chop: [-40, 0, -12], penalty662Counter: [-50, 0, -25]
+  };
+  function sanitizeConfigNumbers(cfg) {
+    let fixed = [];
+    Object.keys(CONFIG_BOUNDS).forEach(k => {
+      const [lo, hi, defVal] = CONFIG_BOUNDS[k];
+      const raw = cfg[k];
+      const cleaned = typeof raw === 'string' ? raw.replace(/,/g, '.').replace(/[^0-9.\-]/g, '').trim() : raw;
+      const n = Number(cleaned);
+      if (raw === '' || raw === null || raw === undefined || Number.isNaN(n) || n < lo || n > hi) {
+        if (raw !== undefined && raw !== null && raw !== '' && raw !== defVal) fixed.push(k);
+        cfg[k] = defVal;
+      } else {
+        cfg[k] = n;
+      }
+    });
+    return fixed;
+  }
 
   function saveState() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...state, candles: [] })); } catch (_) {}
@@ -1040,27 +1288,76 @@
     return clean.endsWith('USDT') ? `${clean.slice(0, -4)}-USDT-SWAP` : `${clean}-USDT-SWAP`;
   }
 
-  async function fetchKlines(symbol, tf, limit = 160) {
+  async function fetchKlines(symbol, tf, limit = 600) {
+    const target = Math.max(50, Math.min(Number(limit) || 600, 1500));
     const okxId = toOkxInstId(symbol);
     const okxBar = { '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '4h': '4H', '1d': '1D', '1w': '1W', '1M': '1M' }[tf] || '15m';
+    const binanceTf = { '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '1w', '1M': '1M' }[tf] || '15m';
+
+    // 1. OKX Perp (paginated: /candles max 300 + /history-candles pages of 100)
     try {
-      const r = await fetch(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(okxId)}&bar=${okxBar}&limit=${limit}`);
+      const firstLim = Math.min(300, target);
+      const r = await fetch(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(okxId)}&bar=${okxBar}&limit=${firstLim}`);
       if (r.ok) {
         const j = await r.json();
         if (j.code === '0' && j.data?.length > 15) {
-          return { candles: j.data.slice().reverse().map(c => ({ time: Math.floor(+c[0] / 1000), open: +c[1], high: +c[2], low: +c[3], close: +c[4], volume: +c[5] })), source: 'OKX Perp' };
+          let all = j.data.slice();
+          let after = all[all.length - 1][0];
+          const maxPages = Math.min(12, Math.ceil((target - all.length) / 100));
+          for (let p = 0; p < maxPages && all.length < target; p++) {
+            const rh = await fetch(`https://www.okx.com/api/v5/market/history-candles?instId=${encodeURIComponent(okxId)}&bar=${okxBar}&limit=100&after=${after}`);
+            if (!rh.ok) break;
+            const jh = await rh.json();
+            if (jh.code !== '0' || !Array.isArray(jh.data) || !jh.data.length) break;
+            all.push(...jh.data);
+            after = jh.data[jh.data.length - 1][0];
+          }
+          const seen = new Set();
+          const uniq = [];
+          for (let i = all.length - 1; i >= 0; i--) {
+            const k = all[i];
+            const ts = +k[0];
+            if (!seen.has(ts)) {
+              seen.add(ts);
+              uniq.push({ time: Math.floor(ts / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] });
+            }
+          }
+          if (uniq.length > 15) {
+            const sliced = uniq.slice(-target);
+            return { candles: sliced, source: `OKX Perp (${sliced.length})` };
+          }
         }
       }
     } catch (_) {}
 
-    const binanceTf = { '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '1w', '1M': '1M' }[tf] || '15m';
+    // 2. Binance Futures (up to 1,500 per request)
     try {
-      const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${binanceTf}&limit=${limit}`);
+      const clean = normalizeSymbol(symbol);
+      const r = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(clean)}&interval=${binanceTf}&limit=${Math.min(1500, target)}`);
       if (r.ok) {
         const j = await r.json();
         if (Array.isArray(j) && j.length > 15) {
-          return { candles: j.map(c => ({ time: Math.floor(c[0] / 1000), open: +c[1], high: +c[2], low: +c[3], close: +c[4], volume: +c[5] })), source: 'Binance Vision' };
+          return { candles: j.map(c => ({ time: Math.floor(c[0] / 1000), open: +c[1], high: +c[2], low: +c[3], close: +c[4], volume: +c[5] })), source: `Binance Perp (${j.length})` };
         }
+      }
+    } catch (_) {}
+
+    // 3. Binance Vision Spot (paginated up to 1,000 per request)
+    try {
+      let all = [], endTime = null;
+      for (let p = 0; p < 2 && all.length < target; p++) {
+        const lim = Math.min(1000, target - all.length);
+        const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${binanceTf}&limit=${lim}${endTime ? '&endTime=' + endTime : ''}`);
+        if (!r.ok) break;
+        const j = await r.json();
+        if (!Array.isArray(j) || !j.length) break;
+        all = j.concat(all);
+        endTime = Number(j[0][0]) - 1;
+        if (j.length < lim) break;
+      }
+      if (all.length > 15) {
+        const sliced = all.slice(-target);
+        return { candles: sliced.map(c => ({ time: Math.floor(c[0] / 1000), open: +c[1], high: +c[2], low: +c[3], close: +c[4], volume: +c[5] })), source: `Binance Vision (${sliced.length})` };
       }
     } catch (_) {}
 
@@ -1376,7 +1673,7 @@
     const atr = trSum / 14; if (!atr) return null;
 
     const kz = getNyKillzoneInfo(new Date(last.time * 1000));
-    const lookback = closed.slice(-96);
+    const lookback = closed.slice(-180);
     const pdh = Math.max(...lookback.map(c => c.high)), pdl = Math.min(...lookback.map(c => c.low)), eq = (pdh + pdl) / 2;
     const pdPct = pdh > pdl ? ((last.close - pdl) / (pdh - pdl)) * 100 : 50;
     const midnightOpen = closed[Math.max(0, closed.length - 48)].open;
@@ -1474,7 +1771,7 @@
       ? Math.min(0.035, Math.max(0.008, Math.max(slIctPct, slAtrPct)))
       : Math.min(0.15, Math.max(0.025, Math.max(slIctPct, slAtrPct)));
     const regime = slPct > 0.05 ? 'B' : 'A';
-    const feePct = Number(state.config.feeRoundTripPct) || 0.0005;
+    const feePct = Number(state.config.feeRoundTripPct) || 0.0010;
     const feeR = slPct > 0 ? +(feePct / slPct).toFixed(3) : 0;
 
     if (qualified) {
@@ -1773,7 +2070,7 @@
     const out = { poc: null, avwap: null, avwapPts: [], whaleZones: [] };
     if (!candles || candles.length < 15) return out;
     const n = candles.length;
-    const slice = candles.slice(Math.max(0, n - 120));
+    const slice = candles.slice(Math.max(0, n - 240));
     let minP = Infinity, maxP = -Infinity;
     slice.forEach(c => { minP = Math.min(minP, cL(c)); maxP = Math.max(maxP, cH(c)); });
     if (!(maxP > minP)) return out;
@@ -2646,7 +2943,7 @@
         entryMode: state.config.entryMode || 'AUTO',
         enableFundingFilter: !!state.config.enableFundingFilter,
         beTriggerR: Number(state.config.beTriggerR) || 1.2,
-        feeRoundTripPct: Number(state.config.feeRoundTripPct) || 0.0005,
+        feeRoundTripPct: Number(state.config.feeRoundTripPct) || 0.0010,
         tpShiftHours: Number(state.config.tpShiftHours) || 48,
         timeStopHours: Number(state.config.timeStopHours) || 168,
         maxSameDirPositions: Number(state.config.maxSameDirPositions) || 2,
@@ -2713,12 +3010,13 @@
 
     for (const sym of state.watchlist) {
       try {
+        const bgBars = Math.max(300, Math.min(1000, Number(state.chartBars) || 500));
         const [{ candles }, m15, h1, h4, d1] = await Promise.all([
-          fetchKlines(sym, state.timeframe, 120),
-          fetchKlines(sym, '15m', 60).catch(() => null),
-          fetchKlines(sym, '1h', 60).catch(() => null),
-          fetchKlines(sym, '4h', 60).catch(() => null),
-          fetchKlines(sym, '1d', 60).catch(() => null)
+          fetchKlines(sym, state.timeframe, bgBars),
+          fetchKlines(sym, '15m', 220).catch(() => null),
+          fetchKlines(sym, '1h', 220).catch(() => null),
+          fetchKlines(sym, '4h', 220).catch(() => null),
+          fetchKlines(sym, '1d', 90).catch(() => null)
         ]);
         const mtf = {
           '15m': m15 ? calcBiasFromCandles(m15.candles) : 'TRUNG TÍNH',
@@ -2835,7 +3133,7 @@
     const beTriggerR = Number(state.config.beTriggerR) || 1.2;
     const tpShiftHours = Number(state.config.tpShiftHours) || 48;
     const timeStopHours = Number(state.config.timeStopHours) || 168;
-    const feePct = Number(state.config.feeRoundTripPct) || 0.0005;
+    const feePct = Number(state.config.feeRoundTripPct) || 0.0010;
 
     state.signals.forEach(s => {
       if (s.status === 'PENDING_APPROVAL') {
@@ -3238,8 +3536,8 @@
             <td class="py-2 pr-2">${s.score}/100 · ${s.model}</td>
             <td class="py-2 pr-2">${statusHtml}</td>
             <td class="py-2 text-right space-x-1">
-              ${isOpen ? `<button data-close-id="${s.id}" class="px-2.5 py-0.5 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[9px] font-semibold">Đóng lệnh</button>` : ''}
-              <button data-delete-id="${s.id}" class="px-2.5 py-0.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[9px] font-semibold">Xóa lệnh</button>
+              <button data-mark-tp="${s.id}" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-semibold">TP2</button>
+              <button data-mark-sl="${s.id}" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-semibold">SL</button>
             </td>
           </tr>`;
         }).join('')
@@ -3253,71 +3551,14 @@
   function renderEquityChart() {
     const canvas = document.getElementById('equity-chart');
     if (!canvas || typeof window.Chart === 'undefined') return;
-    const ctx = canvas.getContext('2d');
     let eq = state.config.balance || 100;
     const pts = [eq], lbls = ['Gốc'];
-    state.signals
-      .filter(s => s.status !== 'WAITING' && s.status !== 'PENDING_APPROVAL')
-      .slice()
-      .reverse()
-      .forEach((s, i) => {
-        const val = (s.status === 'OPEN') ? Number(s.floatingPnl || 0) : Number(s.net_pnl_usd ?? s.pnl ?? 0);
-        eq += val;
-        pts.push(+eq.toFixed(2));
-        lbls.push(`#${i + 1} ${String(s.symbol || '').replace('USDT', '')}`);
-      });
-
-    const isUp = pts[pts.length - 1] >= (state.config.balance || 100);
-    const grad = ctx.createLinearGradient(0, 0, 0, 220);
-    grad.addColorStop(0, isUp ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.28)');
-    grad.addColorStop(1, isUp ? 'rgba(16, 185, 129, 0.0)' : 'rgba(244, 63, 94, 0.0)');
-
+    state.signals.filter(s => s.status !== 'WAITING').slice().reverse().forEach((s, i) => { eq += (+s.pnl || 0); pts.push(+eq.toFixed(2)); lbls.push(`#${i + 1}`); });
     if (equityChart) equityChart.destroy();
-    equityChart = new Chart(ctx, {
+    equityChart = new Chart(canvas, {
       type: 'line',
-      data: {
-        labels: lbls,
-        datasets: [{
-          label: 'Vốn (USDT)',
-          data: pts,
-          borderColor: isUp ? '#10B981' : '#F43F5E',
-          borderWidth: 2.5,
-          backgroundColor: grad,
-          fill: true,
-          tension: 0.38,
-          pointRadius: 3,
-          pointHoverRadius: 6,
-          pointBackgroundColor: '#FFFFFF',
-          pointBorderWidth: 2,
-          pointBorderColor: isUp ? '#10B981' : '#F43F5E'
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#0F172A',
-            titleColor: '#94A3B8',
-            bodyColor: '#FFFFFF',
-            padding: 10,
-            cornerRadius: 10,
-            displayColors: false,
-            callbacks: {
-              label: c => `Vốn: $${Number(c.parsed.y).toFixed(2)}`
-            }
-          }
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 10 } } },
-          y: {
-            grid: { color: 'rgba(148, 163, 184, 0.14)', borderDash: [4, 4] },
-            ticks: { color: '#64748B', font: { size: 10 }, callback: v => '$' + v }
-          }
-        }
-      }
+      data: { labels: lbls, datasets: [{ label: 'Vốn (USDT)', data: pts, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.3 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
   }
 
@@ -3328,12 +3569,13 @@
     const symAtStart = state.symbol;
     setTopLoading(true);
     try {
+      const mainBars = Math.max(300, Math.min(1500, Number(state.chartBars) || 600));
       const [mainRes, m15Res, h1Res, h4Res, d1Res] = await Promise.all([
-        fetchKlines(symAtStart, state.timeframe, 160),
-        state.timeframe === '15m' ? Promise.resolve(null) : fetchKlines(symAtStart, '15m', 60).catch(() => null),
-        state.timeframe === '1h' ? Promise.resolve(null) : fetchKlines(symAtStart, '1h', 60).catch(() => null),
-        state.timeframe === '4h' ? Promise.resolve(null) : fetchKlines(symAtStart, '4h', 60).catch(() => null),
-        state.timeframe === '1d' ? Promise.resolve(null) : fetchKlines(symAtStart, '1d', 60).catch(() => null)
+        fetchKlines(symAtStart, state.timeframe, mainBars),
+        state.timeframe === '15m' ? Promise.resolve(null) : fetchKlines(symAtStart, '15m', 250).catch(() => null),
+        state.timeframe === '1h' ? Promise.resolve(null) : fetchKlines(symAtStart, '1h', 250).catch(() => null),
+        state.timeframe === '4h' ? Promise.resolve(null) : fetchKlines(symAtStart, '4h', 250).catch(() => null),
+        state.timeframe === '1d' ? Promise.resolve(null) : fetchKlines(symAtStart, '1d', 120).catch(() => null)
       ]);
       if (state.symbol !== symAtStart) return;
       const { candles, source } = mainRes;
@@ -3375,12 +3617,13 @@
   }
 
   function switchView(name) {
-    ['terminal', 'markets', 'dashboard', 'news', 'settings'].forEach(v => {
+    ['terminal', 'markets', 'dashboard', 'backtest', 'news', 'settings'].forEach(v => {
       document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
     });
     document.querySelectorAll('.nav-item, .mnav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
     if (name === 'dashboard') renderEquityChart();
     if (name === 'markets') renderMarketsUI();
+    if (name === 'backtest' && window.syncBtInputsFromConfig) window.syncBtInputsFromConfig();
   }
 
   function bindEvents() {
@@ -3415,6 +3658,18 @@
       saveState();
       loadAndRenderMarket(true);
     });
+
+    // Chart Candle Count Dropdown
+    const barsSelect = document.getElementById('chart-bars-select');
+    if (barsSelect) {
+      barsSelect.value = String(state.chartBars || 600);
+      barsSelect.addEventListener('change', () => {
+        state.chartBars = Number(barsSelect.value) || 600;
+        saveState();
+        loadAndRenderMarket(true);
+        showToast(`Đã đổi số nến biểu đồ & bot: ${state.chartBars.toLocaleString('vi-VN')} nến`, 'info');
+      });
+    }
 
     // Indicator Dropdown Menu
     const indBtn = document.getElementById('ind-dropdown-btn');
@@ -3551,47 +3806,17 @@
     });
 
     document.getElementById('signal-history-tbody').addEventListener('click', e => {
-      const closeBtn = e.target.closest('[data-close-id]');
-      const delBtn = e.target.closest('[data-delete-id]');
-      const id = Number(closeBtn?.dataset.closeId || delBtn?.dataset.deleteId);
-      const idx = state.signals.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const sig = state.signals[idx];
-
-      if (closeBtn) {
-        const livePx = getLivePriceForSymbol(sig.symbol) || Number(sig.entry);
-        const dir = sig.side === 'LONG' ? 1 : -1;
-        const entry = Number(sig.entry), sl = Number(sig.sl);
-        const slPct = Number(sig.sl_pct) > 0 ? Number(sig.sl_pct) / 100 : Math.abs(entry - sl) / Math.max(entry, 1e-8);
-        const slDist = Math.max(entry * slPct, Math.abs(entry - sl));
-        const feePct = Number(state.config.feeRoundTripPct) || 0.0005;
-        const feeR = slPct > 0 ? feePct / slPct : 0;
-        const grossR = slDist > 0 ? ((livePx - entry) * dir) / slDist : 0;
-        const netR = grossR - feeR;
-        const riskUsd = Number(sig.riskUsd) || (state.config.balance * state.config.riskPct / 100);
-
-        sig.status = 'MANUAL_CLOSE';
-        sig.close_reason = 'MANUAL_CLOSE';
-        sig.gross_r = Number(grossR.toFixed(2));
-        sig.fee_r = Number(feeR.toFixed(3));
-        sig.net_r = Number(netR.toFixed(2));
-        sig.pnl = Number((grossR * riskUsd).toFixed(2));
-        sig.net_pnl_usd = Number((netR * riskUsd).toFixed(2));
-        saveState(); renderAllUI();
-        saveSignalToGoogleSheet(sig, 'update_signal');
-        showToast(`Đã đóng lệnh ${sig.symbol} @ ${formatPx(livePx)} (${netR >= 0 ? '+' : ''}${netR.toFixed(2)}R)`, 'success');
-      }
-
-      if (delBtn) {
-        if (!confirm(`Xóa hoàn toàn lệnh ${sig.symbol} (${sig.side}) khỏi dữ liệu & Google Sheet?`)) return;
-        state.signals.splice(idx, 1);
-        saveState(); renderAllUI();
-        saveSignalToGoogleSheet(sig, 'delete_signal');
-        showToast(`Đã xóa lệnh ${sig.symbol} khỏi dữ liệu`, 'info');
-      }
+      const tpBtn = e.target.closest('[data-mark-tp]'), slBtn = e.target.closest('[data-mark-sl]');
+      const id = Number(tpBtn?.dataset.markTp || slBtn?.dataset.markSl);
+      const sig = state.signals.find(x => x.id === id); if (!sig) return;
+      if (tpBtn) { sig.status = 'TP2_WIN'; sig.pnl = +(sig.riskUsd * sig.rr).toFixed(2); }
+      if (slBtn) { sig.status = 'SL_LOSS'; sig.pnl = -sig.riskUsd; }
+      saveState(); renderAllUI();
+      saveSignalToGoogleSheet(sig, 'update_signal');
     });
 
     function applyConfigToInputs() {
+      sanitizeConfigNumbers(state.config);
       const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
       const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
       setVal('cfg-gemini-router', state.config.geminiRouter);
@@ -3612,7 +3837,7 @@
       setVal('cfg-time-stop-h', state.config.timeStopHours || 168);
       setVal('cfg-max-same-dir', state.config.maxSameDirPositions || 2);
       setVal('cfg-as-timeframe', state.config.asTimeframe || '15m');
-      setVal('cfg-min-rr', state.config.minRR || 2.0);
+      setVal('cfg-min-rr', state.config.minRR || 1.5);
       setVal('cfg-news-buffer', state.config.newsBufferMin || 30);
     }
 
@@ -3654,6 +3879,8 @@
           strCfgKeys.forEach(k => { if (st[k] !== undefined && st[k] !== '') state.config[k] = String(st[k]).trim(); });
           if (st.timeframe) state.config.asTimeframe = st.timeframe;
           state.config.minScore = Math.max(70, Number(state.config.minScore) || 70);
+          const fixedKeys = sanitizeConfigNumbers(state.config);
+          if (fixedKeys.length && !silent) showToast(`Đã tự khôi phục thông số lỗi từ Sheet: ${fixedKeys.join(', ')}`, 'info');
           applyConfigToInputs();
         }
         saveState(); renderAllUI();
@@ -3709,7 +3936,7 @@
     document.getElementById('cfg-time-stop-h').value = state.config.timeStopHours || 168;
     document.getElementById('cfg-max-same-dir').value = state.config.maxSameDirPositions || 2;
     document.getElementById('cfg-as-timeframe').value = state.config.asTimeframe || '15m';
-    document.getElementById('cfg-min-rr').value = state.config.minRR || 2.0;
+    document.getElementById('cfg-min-rr').value = state.config.minRR || 1.5;
     document.getElementById('cfg-news-buffer').value = state.config.newsBufferMin || 30;
     document.getElementById('cfg-apps-script-url').value = getAppsScriptUrl();
     document.getElementById('cfg-tg-token').value = getTgCreds().token;
@@ -3747,7 +3974,7 @@
       state.config.entryMode = document.getElementById('cfg-entry-mode').value || 'AUTO';
       state.config.enableFundingFilter = document.getElementById('cfg-funding-filter').checked;
       state.config.beTriggerR = +document.getElementById('cfg-be-trigger').value || 1.2;
-      state.config.feeRoundTripPct = (+document.getElementById('cfg-fee-pct').value || 0.05) / 100;
+      state.config.feeRoundTripPct = (+document.getElementById('cfg-fee-pct').value || 0.10) / 100;
       state.config.tpShiftHours = +document.getElementById('cfg-tp-shift-h').value || 48;
       state.config.timeStopHours = +document.getElementById('cfg-time-stop-h').value || 168;
       state.config.maxSameDirPositions = +document.getElementById('cfg-max-same-dir').value || 2;
@@ -3788,20 +4015,649 @@
     });
   }
 
+
+  // ===================== BACKTEST / MÔ PHỎNG LAB PRO (5000 NẾN + ĐA COIN + ĐẦY ĐỦ ĐK BOT) =====================
+  let btResult = null;
+  let btSnapshotA = null;
+  let btEquityChartInst = null;
+  let btFilterMode = 'ALL';
+
+  function syncBtInputsFromConfig() {
+    const el = id => document.getElementById(id);
+    if (!el('bt-symbol')) return;
+    if (!el('bt-symbol').value) el('bt-symbol').value = state.symbol || 'BTCUSDT';
+    el('bt-balance').value = state.config.balance || 100;
+    el('bt-risk-pct').value = state.config.riskPct || 1.0;
+    el('bt-fee-pct').value = ((state.config.feeRoundTripPct || 0.001) * 100).toFixed(2);
+    el('bt-min-score').value = Math.max(50, state.config.minScore || 70);
+    el('bt-rr').value = state.config.minRR || 1.5;
+    el('bt-be-r').value = state.config.beTriggerR || 1.2;
+    el('bt-use-662').checked = state.config.enable662Filter !== false;
+    el('bt-strict-662').checked = Boolean(state.config.strict662);
+  }
+  window.syncBtInputsFromConfig = syncBtInputsFromConfig;
+
+  async function fetchHistoricalMultiApi(symbol, tf, targetBars) {
+    const clean = normalizeSymbol(symbol);
+    const okxInst = toOkxInstId(clean);
+    const okxMap = { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H' };
+    const bybitMap = { '5m': '5', '15m': '15', '1h': '60', '4h': '240' };
+
+    // 1. Binance Futures (paginated up to 10,000 bars)
+    try {
+      let all = [], endTime = null;
+      for (let page = 0; page < Math.ceil(targetBars / 1500) + 1 && all.length < targetBars; page++) {
+        const lim = Math.min(1500, targetBars - all.length);
+        const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(clean)}&interval=${encodeURIComponent(tf)}&limit=${lim}${endTime ? '&endTime=' + endTime : ''}`;
+        const r = await fetch(url);
+        if (!r.ok) break;
+        const j = await r.json();
+        if (!Array.isArray(j) || !j.length) break;
+        all = j.concat(all);
+        endTime = Number(j[0][0]) - 1;
+        if (j.length < lim) break;
+      }
+      if (all.length >= 100) {
+        return {
+          source: 'Binance Futures',
+          candles: all.slice(-targetBars).map(k => ({ time: Math.floor(k[0] / 1000), ts: Number(k[0]), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }))
+        };
+      }
+    } catch (_) {}
+
+    // 2. Binance Spot (paginated)
+    try {
+      let all = [], endTime = null;
+      for (let page = 0; page < Math.ceil(targetBars / 1000) + 1 && all.length < targetBars; page++) {
+        const lim = Math.min(1000, targetBars - all.length);
+        const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(clean)}&interval=${encodeURIComponent(tf)}&limit=${lim}${endTime ? '&endTime=' + endTime : ''}`;
+        const r = await fetch(url);
+        if (!r.ok) break;
+        const j = await r.json();
+        if (!Array.isArray(j) || !j.length) break;
+        all = j.concat(all);
+        endTime = Number(j[0][0]) - 1;
+        if (j.length < lim) break;
+      }
+      if (all.length >= 100) {
+        return {
+          source: 'Binance Spot',
+          candles: all.slice(-targetBars).map(k => ({ time: Math.floor(k[0] / 1000), ts: Number(k[0]), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }))
+        };
+      }
+    } catch (_) {}
+
+    // 3. OKX History Candles (paginated up to 10,000 bars)
+    try {
+      let all = [], after = '';
+      for (let page = 0; page < Math.ceil(targetBars / 100) && page < 100; page++) {
+        const q = `https://www.okx.com/api/v5/market/history-candles?instId=${encodeURIComponent(okxInst)}&bar=${encodeURIComponent(okxMap[tf] || tf)}&limit=100${after ? '&after=' + after : ''}`;
+        const r = await fetch(q);
+        if (!r.ok) break;
+        const j = await r.json();
+        if (j.code !== '0' || !Array.isArray(j.data) || !j.data.length) break;
+        all.push(...j.data);
+        after = j.data[j.data.length - 1][0];
+        if (all.length >= targetBars) break;
+      }
+      if (all.length >= 100) {
+        all.reverse();
+        return {
+          source: 'OKX History',
+          candles: all.slice(-targetBars).map(k => ({ time: Math.floor(Number(k[0]) / 1000), ts: Number(k[0]), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }))
+        };
+      }
+    } catch (_) {}
+
+    // 4. Bybit Linear
+    try {
+      const r = await fetch(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${encodeURIComponent(clean)}&interval=${bybitMap[tf] || '15'}&limit=${Math.min(1000, targetBars)}`);
+      if (r.ok) {
+        const j = await r.json();
+        const list = j?.result?.list || [];
+        if (list.length >= 100) {
+          list.reverse();
+          return {
+            source: 'Bybit Linear',
+            candles: list.map(k => ({ time: Math.floor(Number(k[0]) / 1000), ts: Number(k[0]), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }))
+          };
+        }
+      }
+    } catch (_) {}
+
+    throw new Error('Không tải được nến lịch sử từ Binance/OKX/Bybit');
+  }
+
+  function calcAdxAt(candles, idx, period = 14) {
+    if (idx < period * 2) return 20;
+    let pDM = 0, mDM = 0, trSum = 0;
+    for (let k = idx - period + 1; k <= idx; k++) {
+      const upMove = candles[k].high - candles[k - 1].high;
+      const dnMove = candles[k - 1].low - candles[k].low;
+      if (upMove > dnMove && upMove > 0) pDM += upMove;
+      if (dnMove > upMove && dnMove > 0) mDM += dnMove;
+      trSum += Math.max(candles[k].high - candles[k].low, Math.abs(candles[k].high - candles[k - 1].close), Math.abs(candles[k].low - candles[k - 1].close));
+    }
+    if (trSum <= 0) return 0;
+    const pDI = (pDM / trSum) * 100, mDI = (mDM / trSum) * 100;
+    return (pDI + mDI) > 0 ? Math.abs(pDI - mDI) / (pDI + mDI) * 100 : 0;
+  }
+
+  function diagnoseSLCause(tr, futureBars) {
+    const reasons = [];
+    if (tr.counterEma200) reasons.push('Ngược EMA 200');
+    if (tr.inChop662) reasons.push('Kẹt Sideway kênh 62');
+    if (tr.counter662) reasons.push('Ngược kênh 6-62');
+    if (tr.badPdZone) reasons.push(tr.side === 'LONG' ? 'LONG đuổi vùng cao (>70%)' : 'SHORT đuổi vùng thấp (<30%)');
+    if (tr.badZone30) reasons.push('Đuổi đỉnh/đáy 30d');
+    if (tr.feeR >= 0.20) reasons.push('Phí cao (SL quá chặt)');
+    if (tr.outsideKz && tr.rvol < 1.1) reasons.push('Ngoài Killzone · KL mỏng');
+    let reversedTo1R = false;
+    const slDist = Math.abs(tr.entry - tr.sl);
+    if (slDist > 0 && futureBars && futureBars.length) {
+      for (const b of futureBars) {
+        const fav = tr.side === 'LONG' ? (b.high - tr.entry) / slDist : (tr.entry - b.low) / slDist;
+        if (fav >= 1.0) { reversedTo1R = true; break; }
+      }
+    }
+    if (reversedTo1R) reasons.push('Quét râu rồi chạy đúng hướng (Stop Hunt)');
+    if (tr.score < 74) reasons.push('Tín hiệu sát ngưỡng điểm');
+    if (!reasons.length) reasons.push('Nhiễu biến động / đảo chiều tự nhiên');
+    return reasons;
+  }
+
+  function simulateSingleSymbol(symbol, candles, cfg, startEq) {
+    const n = candles.length;
+    const closes = candles.map(c => c.close);
+    const ema34 = calcEMA_662(closes, 34);
+    const ema200 = calcEMA_662(closes, Math.min(200, Math.max(50, Math.floor(n / 3))));
+    const s662 = compute662Series(candles, {
+      fastLen: Number(state.config.fast662Len || 6),
+      fastType: state.config.fast662Type || 'EMA',
+      slowLen: Number(state.config.slow662Len || 62),
+      slowType: state.config.slow662Type || 'EMA',
+      cooldownBars: Number(state.config.cooldown662Bars ?? 3)
+    });
+
+    const trades = [];
+    const warmup = Math.max(70, Math.min(205, Math.floor(n / 5)));
+    let i = warmup;
+    let eq = startEq;
+
+    while (i < n - 3) {
+      const c = candles[i];
+      let trSum = 0;
+      for (let k = i - 13; k <= i; k++) {
+        const pc = candles[k - 1].close;
+        trSum += Math.max(candles[k].high - candles[k].low, Math.abs(candles[k].high - pc), Math.abs(candles[k].low - pc));
+      }
+      const atr = trSum / 14;
+      if (!(atr > 0)) { i++; continue; }
+
+      let vSum = 0;
+      for (let k = i - 20; k < i; k++) vSum += candles[k].volume || 0;
+      const avgV = vSum / 20;
+      const rvol = avgV > 0 ? (c.volume || 0) / avgV : 1;
+      if (rvol < cfg.minRvol) { i++; continue; }
+
+      const adx = cfg.minAdx > 0 ? calcAdxAt(candles, i, 14) : 20;
+      if (cfg.minAdx > 0 && adx < cfg.minAdx) { i++; continue; }
+
+      // Range 48 bars (PD) & 120 bars (zone_30d proxy)
+      let hi48 = -Infinity, lo48 = Infinity;
+      for (let k = Math.max(0, i - 48); k < i; k++) {
+        hi48 = Math.max(hi48, candles[k].high);
+        lo48 = Math.min(lo48, candles[k].low);
+      }
+      const pdPct = hi48 > lo48 ? ((c.close - lo48) / (hi48 - lo48)) * 100 : 50;
+
+      let hiZ = -Infinity, loZ = Infinity;
+      for (let k = Math.max(0, i - 160); k < i; k++) {
+        hiZ = Math.max(hiZ, candles[k].high);
+        loZ = Math.min(loZ, candles[k].low);
+      }
+      const zone30d = hiZ > loZ ? ((c.close - loZ) / (hiZ - loZ)) * 100 : 50;
+
+      // Candle close pos
+      const cPos = ((c.close - c.low) / Math.max(1e-9, c.high - c.low)) * 100;
+
+      // Sweep SSL/BSL (bars i-18..i-3)
+      let swH = -Infinity, swL = Infinity;
+      for (let k = i - 18; k < i - 2; k++) {
+        swH = Math.max(swH, candles[k].high);
+        swL = Math.min(swL, candles[k].low);
+      }
+      const sweptSell = c.low < swL && c.close > swL;
+      const sweptBuy = c.high > swH && c.close < swH;
+
+      // FVG 3-candle check near bar i
+      let hasBullFvg = false, hasBearFvg = false;
+      for (let k = Math.max(2, i - 4); k <= i; k++) {
+        if (candles[k].low - candles[k - 2].high >= 0.12 * atr) hasBullFvg = true;
+        if (candles[k - 2].low - candles[k].high >= 0.12 * atr) hasBearFvg = true;
+      }
+
+      const bullDisp = c.close > c.open && (c.close - c.open) >= 0.55 * atr;
+      const bearDisp = c.open > c.close && (c.open - c.close) >= 0.55 * atr;
+      const e34 = ema34[i] ?? c.close, e200 = ema200[i] ?? c.close;
+
+      let side = null;
+      if (sweptSell || (bullDisp && c.close >= e34) || hasBullFvg && c.close > c.open) side = 'LONG';
+      else if (sweptBuy || (bearDisp && c.close <= e34) || hasBearFvg && c.close < c.open) side = 'SHORT';
+      if (!side) { i++; continue; }
+
+      // Optional strict Bot Entry Conditions
+      if (cfg.reqSweep && !((side === 'LONG' && sweptSell) || (side === 'SHORT' && sweptBuy))) { i++; continue; }
+      if (cfg.reqFvg && !((side === 'LONG' && hasBullFvg) || (side === 'SHORT' && hasBearFvg))) { i++; continue; }
+      if (cfg.reqPd && !((side === 'LONG' && pdPct <= 50) || (side === 'SHORT' && pdPct >= 50))) { i++; continue; }
+      const badZone30 = ((side === 'LONG' && zone30d > 85) || (side === 'SHORT' && zone30d < 15));
+      if (cfg.reqZone30 && badZone30 && rvol < 1.8) { i++; continue; }
+      if (cfg.reqCpos && !((side === 'LONG' && cPos >= 60) || (side === 'SHORT' && cPos <= 40))) { i++; continue; }
+
+      const hrUtc = new Date(c.ts).getUTCHours();
+      const inKz = (hrUtc >= 7 && hrUtc <= 10) || (hrUtc >= 12 && hrUtc <= 16);
+      if (cfg.useKz && !inKz) { i++; continue; }
+
+      const counterEma200 = (side === 'LONG' && c.close < e200) || (side === 'SHORT' && c.close > e200);
+      if (cfg.useEma && counterEma200) { i++; continue; }
+
+      // ICT Score calculation (synced to live bot weights)
+      let score = 48;
+      if ((side === 'LONG' && sweptSell) || (side === 'SHORT' && sweptBuy)) score += 16;
+      if (bullDisp || bearDisp) score += 9;
+      if ((side === 'LONG' && hasBullFvg) || (side === 'SHORT' && hasBearFvg)) score += 9;
+      if ((side === 'LONG' && pdPct <= 50) || (side === 'SHORT' && pdPct >= 50)) score += 9;
+      if (rvol >= 1.2) score += 6;
+      if (inKz) score += 5;
+      if ((side === 'LONG' && c.close > e34) || (side === 'SHORT' && c.close < e34)) score += 5;
+
+      // 6-62 Filter
+      let delta662 = 0, label662 = 'Tắt', inChop662 = false, counter662 = false;
+      if (cfg.use662 && s662.ready) {
+        const trDir = s662.trendDir[i], up = s662.fastSlopeUp[i];
+        const sh = s662.slowHigh[i], slB = s662.slowLow[i];
+        inChop662 = sh != null && slB != null && c.close >= slB && c.close <= sh;
+        counter662 = (side === 'LONG' && trDir === -1) || (side === 'SHORT' && trDir === 1);
+        if (inChop662) { delta662 = -12; label662 = 'Sideway (-12)'; }
+        else if (side === 'LONG' && trDir === 1 && up) { delta662 = 15; label662 = 'TĂNG (+15)'; }
+        else if (side === 'SHORT' && trDir === -1 && !up) { delta662 = 15; label662 = 'GIẢM (+15)'; }
+        else if (counter662) { delta662 = -25; label662 = 'Ngược (-25)'; }
+        else { delta662 = -5; label662 = 'Lệch EMA6 (-5)'; }
+        if (cfg.strict662 && (counter662 || inChop662)) { i++; continue; }
+        score = Math.max(0, Math.min(100, score + delta662));
+      }
+      if (score < cfg.minScore) { i++; continue; }
+
+      const dir = side === 'LONG' ? 1 : -1;
+      const rawEntry = candles[i + 1].open;
+      const entry = rawEntry + dir * (rawEntry * (cfg.slipPct / 100));
+      const rawSlPct = Math.max((atr * 1.4) / entry, cfg.minSlPct / 100);
+      const slPct = Math.min(cfg.maxSlPct / 100, rawSlPct);
+      const slDist = entry * slPct;
+      const sl = entry - dir * slDist;
+      const tp1 = entry + dir * slDist * cfg.tp1R;
+      const tp2 = entry + dir * slDist * cfg.rr;
+      const feeR = (cfg.feePct / 100) / Math.max(slPct, 1e-6);
+
+      let exitIdx = Math.min(n - 1, i + 1 + cfg.maxHold);
+      let exitReason = 'TIME_STOP', grossR = 0, mfeR = 0, maeR = 0, beMoved = false, tp1Hit = false, curSl = sl;
+      let realizedR = 0, remSize = 1.0;
+
+      for (let j = i + 1; j <= Math.min(n - 1, i + 1 + cfg.maxHold); j++) {
+        const b = candles[j];
+        const favR = dir === 1 ? (b.high - entry) / slDist : (entry - b.low) / slDist;
+        const advR = dir === 1 ? (entry - b.low) / slDist : (b.high - entry) / slDist;
+        mfeR = Math.max(mfeR, favR);
+        maeR = Math.max(maeR, advR);
+
+        if (cfg.useTp1 && !tp1Hit && favR >= cfg.tp1R) {
+          tp1Hit = true;
+          realizedR += 0.5 * cfg.tp1R;
+          remSize = 0.5;
+        }
+        if (!beMoved && mfeR >= cfg.beR) {
+          beMoved = true;
+          curSl = entry + dir * (entry * 0.0012);
+        }
+
+        const hitSl = dir === 1 ? b.low <= curSl : b.high >= curSl;
+        const hitTp = dir === 1 ? b.high >= tp2 : b.low <= tp2;
+        if (hitSl && hitTp) {
+          exitIdx = j;
+          if (cfg.slFirst) {
+            grossR = realizedR + remSize * (beMoved ? 0.05 : -1.0);
+            exitReason = tp1Hit ? 'TP1+BE' : (beMoved ? 'BE' : 'SL');
+          } else {
+            grossR = realizedR + remSize * cfg.rr;
+            exitReason = 'TP';
+          }
+          break;
+        } else if (hitSl) {
+          exitIdx = j;
+          grossR = realizedR + remSize * (beMoved ? 0.05 : -1.0);
+          exitReason = tp1Hit ? 'TP1+BE' : (beMoved ? 'BE' : 'SL');
+          break;
+        } else if (hitTp) {
+          exitIdx = j;
+          grossR = realizedR + remSize * cfg.rr;
+          exitReason = 'TP';
+          break;
+        }
+        if (j === Math.min(n - 1, i + 1 + cfg.maxHold)) {
+          const endR = dir === 1 ? (b.close - entry) / slDist : (entry - b.close) / slDist;
+          grossR = realizedR + remSize * endR;
+          exitReason = 'TIME_STOP';
+        }
+      }
+
+      const netR = grossR - feeR;
+      const riskUsd = eq * (cfg.riskPct / 100);
+      const netPnl = riskUsd * netR;
+      const feeUsd = riskUsd * feeR;
+      eq = Math.max(0.01, eq + netPnl);
+
+      const tr = {
+        symbol, ts: c.ts,
+        time: new Date(c.ts).toLocaleString('vi-VN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        side, entry, sl, tp: tp2, score, label662,
+        mfeR, maeR, grossR, feeR, feeUsd, netR, netPnl, exitReason,
+        counterEma200, inChop662, counter662, badZone30,
+        badPdZone: (side === 'LONG' && pdPct > 70) || (side === 'SHORT' && pdPct < 30),
+        outsideKz: !inKz, rvol
+      };
+      if (exitReason === 'SL' || (exitReason === 'TIME_STOP' && netR < 0)) {
+        tr.diag = diagnoseSLCause(tr, candles.slice(exitIdx + 1, exitIdx + 13));
+      } else if (exitReason === 'BE' || exitReason === 'TP1+BE') {
+        tr.diag = [exitReason === 'TP1+BE' ? 'Chốt 50% TP1 + BE an toàn' : ('Đạt +' + cfg.beR + 'R → Bảo vệ vốn BE')];
+      } else {
+        tr.diag = ['Đúng cấu trúc & động lượng'];
+      }
+      trades.push(tr);
+      i = exitIdx + 1 + cfg.cooldownBars;
+    }
+    return trades;
+  }
+
+  function aggregateBacktestResults(allTrades, cfg) {
+    allTrades.sort((a, b) => a.ts - b.ts);
+    let eq = cfg.balance, peakEq = cfg.balance, maxDdPct = 0, totalFees = 0;
+    let curW = 0, curL = 0, maxW = 0, maxL = 0;
+    const eqCurve = [{ label: 'Bắt đầu', val: +eq.toFixed(2) }];
+
+    allTrades.forEach(t => {
+      const riskUsd = eq * (cfg.riskPct / 100);
+      t.feeUsd = riskUsd * t.feeR;
+      t.netPnl = riskUsd * t.netR;
+      totalFees += t.feeUsd;
+      eq = Math.max(0.01, eq + t.netPnl);
+      if (eq > peakEq) peakEq = eq;
+      maxDdPct = Math.max(maxDdPct, ((peakEq - eq) / peakEq) * 100);
+      if (t.netPnl > 0) { curW++; curL = 0; maxW = Math.max(maxW, curW); }
+      else if (t.netPnl < 0) { curL++; curW = 0; maxL = Math.max(maxL, curL); }
+      eqCurve.push({ label: t.time, val: +eq.toFixed(2) });
+    });
+
+    const wins = allTrades.filter(t => t.netPnl > 0 && t.exitReason !== 'BE');
+    const losses = allTrades.filter(t => t.exitReason === 'SL' || (t.exitReason === 'TIME_STOP' && t.netR <= 0));
+    const bes = allTrades.filter(t => t.exitReason === 'BE');
+    const winSum = allTrades.filter(t => t.netPnl > 0).reduce((a, b) => a + b.netPnl, 0);
+    const lossSum = Math.abs(allTrades.filter(t => t.netPnl < 0).reduce((a, b) => a + b.netPnl, 0));
+    const pf = lossSum > 0 ? winSum / lossSum : (winSum > 0 ? 9.99 : 0);
+    const expR = allTrades.length ? allTrades.reduce((a, b) => a + b.netR, 0) / allTrades.length : 0;
+    const avgMfe = allTrades.length ? allTrades.reduce((a, b) => a + b.mfeR, 0) / allTrades.length : 0;
+    const avgMae = allTrades.length ? allTrades.reduce((a, b) => a + b.maeR, 0) / allTrades.length : 0;
+    const longs = allTrades.filter(t => t.side === 'LONG');
+    const shorts = allTrades.filter(t => t.side === 'SHORT');
+    const longWr = longs.length ? (longs.filter(t => t.netPnl > 0).length / longs.length) * 100 : 0;
+    const shortWr = shorts.length ? (shorts.filter(t => t.netPnl > 0).length / shorts.length) * 100 : 0;
+
+    const causeMap = {};
+    losses.forEach(t => (t.diag || []).forEach(r => { causeMap[r] = (causeMap[r] || 0) + 1; }));
+    const slCauses = Object.entries(causeMap).sort((a, b) => b[1] - a[1]);
+
+    return {
+      cfg, trades: allTrades, eqCurve,
+      summary: {
+        startBal: cfg.balance, endBal: eq, netPnl: eq - cfg.balance,
+        roiPct: ((eq - cfg.balance) / cfg.balance) * 100,
+        winRate: allTrades.length ? (wins.length / allTrades.length) * 100 : 0,
+        wins: wins.length, losses: losses.length, bes: bes.length,
+        total: allTrades.length, pf, expR, maxDdPct, totalFees, avgMfe, avgMae,
+        maxW, maxL, longWr, shortWr, longN: longs.length, shortN: shorts.length
+      },
+      slCauses
+    };
+  }
+
+  function renderBacktestTrades() {
+    const tbody = document.getElementById('bt-trades-tbody');
+    if (!tbody || !btResult) return;
+    const list = btResult.trades.filter(t => {
+      if (btFilterMode === 'WIN') return t.netPnl > 0 && t.exitReason !== 'BE';
+      if (btFilterMode === 'SL') return t.exitReason === 'SL' || (t.exitReason === 'TIME_STOP' && t.netR <= 0);
+      if (btFilterMode === 'BE') return t.exitReason === 'BE';
+      return true;
+    });
+    tbody.innerHTML = list.length ? list.map(t => {
+      const sideCls = t.side === 'LONG' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-rose-500/15 text-rose-700';
+      const pnlCls = t.netPnl >= 0 ? 'text-emerald-600' : 'text-rose-600';
+      return `<tr class="hover:bg-slate-50/80">
+        <td class="py-1.5 px-2 whitespace-nowrap num text-slate-500"><strong class="text-slate-800">${t.symbol}</strong> · ${t.time}</td>
+        <td class="py-1.5 px-2"><span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${sideCls}">${t.side}</span></td>
+        <td class="py-1.5 px-2 num text-slate-700">${formatPx(t.entry)} / <span class="text-rose-500">${formatPx(t.sl)}</span> / <span class="text-emerald-600">${formatPx(t.tp)}</span></td>
+        <td class="py-1.5 px-2 num font-bold">${t.score}</td>
+        <td class="py-1.5 px-2 text-[9.5px] font-semibold text-slate-600">${t.label662}</td>
+        <td class="py-1.5 px-2 num text-slate-600">+${t.mfeR.toFixed(2)} / -${t.maeR.toFixed(2)}R</td>
+        <td class="py-1.5 px-2 num font-bold ${pnlCls}">${t.netR >= 0 ? '+' : ''}${t.netR.toFixed(2)}R (${t.netPnl >= 0 ? '+' : ''}${t.netPnl.toFixed(2)}$)</td>
+        <td class="py-1.5 px-2 font-bold text-[9.5px]">${t.exitReason}</td>
+        <td class="py-1.5 px-2 text-[9.5px] ${t.netPnl < 0 ? 'text-rose-600 font-semibold' : 'text-slate-500'}">${(t.diag || []).join(' · ')}</td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="9" class="py-6 text-center text-slate-400">Không có lệnh nào khớp bộ lọc. Hãy thử bật "Chế độ Nhiều lệnh" hoặc tăng Số nến lịch sử.</td></tr>`;
+  }
+
+  function renderBacktestResults(res, sourceLabel, barsCount) {
+    btResult = res;
+    const s = res.summary;
+    const pnlEl = document.getElementById('bt-k-pnl');
+    pnlEl.textContent = `${s.netPnl >= 0 ? '+' : ''}${s.netPnl.toFixed(2)}$`;
+    pnlEl.className = `text-[13px] font-extrabold num mt-0.5 ${s.netPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+    document.getElementById('bt-k-roi').textContent = `${s.roiPct >= 0 ? '+' : ''}${s.roiPct.toFixed(1)}% ROI`;
+    document.getElementById('bt-k-wr').textContent = `${s.winRate.toFixed(1)}%`;
+    document.getElementById('bt-k-wlb').textContent = `${s.wins}W·${s.losses}L·${s.bes}BE`;
+    document.getElementById('bt-k-pf').textContent = s.pf.toFixed(2);
+    document.getElementById('bt-k-exp').textContent = `${s.expR >= 0 ? '+' : ''}${s.expR.toFixed(2)}R`;
+    document.getElementById('bt-k-dd').textContent = `-${s.maxDdPct.toFixed(1)}%`;
+    document.getElementById('bt-k-trades').textContent = s.total;
+    document.getElementById('bt-k-bars').textContent = `${barsCount} nến`;
+    document.getElementById('bt-k-fee').textContent = `-${s.totalFees.toFixed(2)}$`;
+    document.getElementById('bt-k-mfemae').textContent = `+${s.avgMfe.toFixed(2)} / -${s.avgMae.toFixed(2)}`;
+    document.getElementById('bt-k-streak').textContent = `${s.maxW}W / ${s.maxL}L`;
+    document.getElementById('bt-k-ls').textContent = `${s.longWr.toFixed(0)}% / ${s.shortWr.toFixed(0)}%`;
+    document.getElementById('bt-source-badge').textContent = `${sourceLabel} · ${barsCount} nến`;
+    document.getElementById('bt-sl-count-badge').textContent = `${s.losses} lệnh SL/Lỗ`;
+
+    const diagBox = document.getElementById('bt-sl-diagnostics');
+    if (res.slCauses.length && s.losses > 0) {
+      diagBox.innerHTML = res.slCauses.slice(0, 6).map(([cause, cnt]) => {
+        const pct = Math.min(100, Math.round((cnt / s.losses) * 100));
+        return `<div class="space-y-0.5">
+          <div class="flex justify-between text-[10px] font-semibold"><span class="text-slate-700">${cause}</span><span class="num text-rose-600">${cnt} (${pct}%)</span></div>
+          <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+    } else {
+      diagBox.innerHTML = `<div class="text-emerald-600 font-semibold text-[10.5px]">Chưa ghi nhận lệnh SL nào trong mẫu dữ liệu này!</div>`;
+    }
+
+    const cmpBar = document.getElementById('bt-compare-bar');
+    if (btSnapshotA) {
+      const a = btSnapshotA.summary;
+      const dPnl = s.netPnl - a.netPnl, dWr = s.winRate - a.winRate, dPf = s.pf - a.pf;
+      cmpBar.classList.remove('hidden');
+      cmpBar.innerHTML = `<span><strong>So với Mốc A:</strong> PnL <strong class="${dPnl >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${dPnl >= 0 ? '+' : ''}${dPnl.toFixed(2)}$</strong> · Winrate <strong class="${dWr >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${dWr >= 0 ? '+' : ''}${dWr.toFixed(1)}%</strong> · PF <strong class="${dPf >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${dPf >= 0 ? '+' : ''}${dPf.toFixed(2)}</strong></span><span class="text-[9.5px] text-amber-800">Mốc A: ${a.total} lệnh, ${a.netPnl >= 0 ? '+' : ''}${a.netPnl.toFixed(2)}$</span>`;
+    }
+
+    const cv = document.getElementById('bt-equity-chart');
+    if (cv && window.Chart) {
+      if (btEquityChartInst) btEquityChartInst.destroy();
+      btEquityChartInst = new Chart(cv, {
+        type: 'line',
+        data: {
+          labels: res.eqCurve.map(x => x.label),
+          datasets: [{
+            label: 'Vốn ($)', data: res.eqCurve.map(x => x.val),
+            borderColor: s.netPnl >= 0 ? '#10B981' : '#EF4444',
+            backgroundColor: s.netPnl >= 0 ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
+            fill: true, tension: 0.22, borderWidth: 1.8, pointRadius: res.eqCurve.length > 80 ? 0 : 1.5
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { maxTicksLimit: 8, font: { size: 9 } }, grid: { display: false } },
+            y: { ticks: { font: { size: 9 } }, grid: { color: 'rgba(15,23,42,0.05)' } }
+          }
+        }
+      });
+    }
+    renderBacktestTrades();
+  }
+
+  function wireBacktestEvents() {
+    const runBtn = document.getElementById('bt-run-btn');
+    if (!runBtn) return;
+    syncBtInputsFromConfig();
+    document.getElementById('bt-sync-cfg-btn').addEventListener('click', () => { syncBtInputsFromConfig(); showToast('Đã nạp thông số từ Bot sang Mô phỏng!', 'success'); });
+    document.getElementById('bt-preset-more-btn').addEventListener('click', () => {
+      document.getElementById('bt-bars').value = '3000';
+      document.getElementById('bt-min-score').value = '60';
+      document.getElementById('bt-min-rvol').value = '0.5';
+      document.getElementById('bt-min-adx').value = '0';
+      document.getElementById('bt-cooldown').value = '1';
+      document.getElementById('bt-req-sweep').checked = false;
+      document.getElementById('bt-req-fvg').checked = false;
+      document.getElementById('bt-req-pd').checked = false;
+      document.getElementById('bt-req-zone30').checked = false;
+      document.getElementById('bt-req-cpos').checked = false;
+      document.getElementById('bt-use-ema').checked = false;
+      document.getElementById('bt-use-kz').checked = false;
+      document.getElementById('bt-strict-662').checked = false;
+      showToast('Đã bật chế độ Nhiều lệnh (3.000 nến, lọc nhẹ)!', 'info');
+    });
+    document.getElementById('bt-preset-strict-btn').addEventListener('click', () => {
+      document.getElementById('bt-bars').value = '3000';
+      document.getElementById('bt-min-score').value = '70';
+      document.getElementById('bt-rr').value = '1.5';
+      document.getElementById('bt-min-rvol').value = '1.0';
+      document.getElementById('bt-cooldown').value = '3';
+      document.getElementById('bt-req-sweep').checked = true;
+      document.getElementById('bt-req-fvg').checked = true;
+      document.getElementById('bt-req-pd').checked = true;
+      document.getElementById('bt-req-zone30').checked = true;
+      document.getElementById('bt-req-cpos').checked = true;
+      document.getElementById('bt-use-662').checked = true;
+      document.getElementById('bt-use-ema').checked = true;
+      document.getElementById('bt-use-kz').checked = false;
+      showToast('Đã bật đầy đủ Điều kiện vào lệnh chuẩn Bot V8!', 'success');
+    });
+    document.getElementById('bt-save-snap-btn').addEventListener('click', () => {
+      if (!btResult) return showToast('Hãy chạy mô phỏng trước khi lưu Mốc A', 'info');
+      btSnapshotA = btResult;
+      showToast('Đã lưu Mốc so sánh A! Hãy đổi thông số và chạy lại.', 'success');
+    });
+    document.getElementById('bt-apply-cfg-btn').addEventListener('click', () => {
+      state.config.balance = +document.getElementById('bt-balance').value || 100;
+      state.config.riskPct = +document.getElementById('bt-risk-pct').value || 1.0;
+      state.config.feeRoundTripPct = (+document.getElementById('bt-fee-pct').value || 0.10) / 100;
+      state.config.minScore = Math.max(70, +document.getElementById('bt-min-score').value || 70);
+      state.config.minRR = +document.getElementById('bt-rr').value || 1.5;
+      state.config.beTriggerR = +document.getElementById('bt-be-r').value || 1.2;
+      state.config.enable662Filter = document.getElementById('bt-use-662').checked;
+      state.config.strict662 = document.getElementById('bt-strict-662').checked;
+      saveState();
+      showToast('Đã áp dụng thông số mô phỏng vào Cấu hình Web App!', 'success');
+    });
+    document.getElementById('bt-export-csv-btn').addEventListener('click', () => {
+      if (!btResult || !btResult.trades.length) return showToast('Chưa có dữ liệu lệnh để xuất CSV', 'info');
+      const hdr = ['Symbol','Time','Side','Entry','SL','TP','Score','Filter662','MFE_R','MAE_R','GrossR','FeeR','NetR','NetPnL_USD','ExitReason','Diagnostic'];
+      const rows = btResult.trades.map(t => [t.symbol, t.time, t.side, t.entry, t.sl, t.tp, t.score, t.label662, t.mfeR.toFixed(2), t.maeR.toFixed(2), t.grossR.toFixed(2), t.feeR.toFixed(3), t.netR.toFixed(2), t.netPnl.toFixed(2), t.exitReason, `"${(t.diag || []).join(' | ')}"`].join(','));
+      const blob = new Blob([[hdr.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backtest_${document.getElementById('bt-symbol').value}_${document.getElementById('bt-tf').value}.csv`; a.click();
+    });
+    document.querySelectorAll('.bt-flt-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.bt-flt-btn').forEach(x => { x.classList.remove('pill-active'); x.classList.add('text-slate-600'); });
+      b.classList.add('pill-active'); b.classList.remove('text-slate-600');
+      btFilterMode = b.dataset.btFilter;
+      renderBacktestTrades();
+    }));
+    runBtn.addEventListener('click', async () => {
+      const symInput = (document.getElementById('bt-symbol').value || 'BTCUSDT').trim().toUpperCase();
+      const useMulti = document.getElementById('bt-multi-wl').checked || symInput === 'ALL';
+      const syms = useMulti ? (state.watchlist.length ? state.watchlist.slice() : ['BTCUSDT', 'ETHUSDT', 'SOLUSDT']) : [symInput];
+      const tf = document.getElementById('bt-tf').value || '15m';
+      const bars = +document.getElementById('bt-bars').value || 1500;
+      const cfg = {
+        balance: Math.max(10, +document.getElementById('bt-balance').value || 100),
+        riskPct: Math.max(0.1, +document.getElementById('bt-risk-pct').value || 1.0),
+        feePct: Math.max(0, +document.getElementById('bt-fee-pct').value || 0.10),
+        slipPct: Math.max(0, +document.getElementById('bt-slip-pct').value || 0.02),
+        minScore: Math.max(40, +document.getElementById('bt-min-score').value || 70),
+        rr: Math.max(1.0, +document.getElementById('bt-rr').value || 1.5),
+        tp1R: Math.max(0.5, +document.getElementById('bt-tp1-r').value || 1.0),
+        beR: Math.max(0.5, +document.getElementById('bt-be-r').value || 1.2),
+        maxHold: Math.max(12, +document.getElementById('bt-max-hold').value || 96),
+        minSlPct: Math.max(0.2, +document.getElementById('bt-min-sl').value || 0.6),
+        maxSlPct: Math.max(1.0, +document.getElementById('bt-max-sl').value || 6.0),
+        minRvol: Math.max(0, +document.getElementById('bt-min-rvol').value || 0),
+        minAdx: Math.max(0, +document.getElementById('bt-min-adx').value || 0),
+        cooldownBars: Math.max(0, +document.getElementById('bt-cooldown').value || 0),
+        reqSweep: document.getElementById('bt-req-sweep').checked,
+        reqFvg: document.getElementById('bt-req-fvg').checked,
+        reqPd: document.getElementById('bt-req-pd').checked,
+        reqZone30: document.getElementById('bt-req-zone30').checked,
+        reqCpos: document.getElementById('bt-req-cpos').checked,
+        use662: document.getElementById('bt-use-662').checked,
+        strict662: document.getElementById('bt-strict-662').checked,
+        useEma: document.getElementById('bt-use-ema').checked,
+        useKz: document.getElementById('bt-use-kz').checked,
+        useTp1: document.getElementById('bt-use-tp1').checked,
+        slFirst: document.getElementById('bt-sl-first').checked
+      };
+      runBtn.disabled = true;
+      document.getElementById('bt-source-badge').textContent = `Đang tải ${syms.length} coin × ${bars} nến...`;
+      try {
+        let allTrades = [], totalBars = 0, usedSrc = [];
+        for (const s of syms) {
+          try {
+            const data = await fetchHistoricalMultiApi(s, tf, bars);
+            totalBars += data.candles.length;
+            if (!usedSrc.includes(data.source)) usedSrc.push(data.source);
+            const tList = simulateSingleSymbol(s, data.candles, cfg, cfg.balance);
+            allTrades.push(...tList);
+          } catch (_) {}
+        }
+        if (!totalBars) throw new Error('Không tải được nến lịch sử nào từ Binance/OKX/Bybit');
+        const res = aggregateBacktestResults(allTrades, cfg);
+        renderBacktestResults(res, `${usedSrc.join('+')} (${syms.length} coin)`, totalBars);
+        showToast(`Hoàn tất mô phỏng ${res.summary.total} lệnh trên ${syms.length} coin!`, 'success');
+      } catch (err) {
+        document.getElementById('bt-source-badge').textContent = 'Lỗi tải dữ liệu';
+        showToast(err.message || 'Không chạy được mô phỏng', 'error');
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     if (window.lucide) lucide.createIcons();
     updateClock();
     setInterval(updateClock, 1000);
-    initChart(); setupDrawingEvents(); bindEvents();
+    initChart(); setupDrawingEvents(); bindEvents(); wireBacktestEvents();
     loadNewsCalendar(); loadMarketTickers(); loadAndRenderMarket(true);
     if (window.syncAllFromGoogleSheet) window.syncAllFromGoogleSheet(true);
     pollTimer = setInterval(() => loadAndRenderMarket(false), 5000);
-    setInterval(async () => {
-      await loadMarketTickers();
-      checkAndAutoCloseOpenSignals();
-      renderAllUI();
-      if (window.syncAllFromGoogleSheet) window.syncAllFromGoogleSheet(true);
-    }, 300000);
   });
 })();
 </script>
