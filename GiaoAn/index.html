@@ -339,7 +339,16 @@ button:disabled { opacity: .5; cursor: not-allowed; }
       </div>
 
       <nav class="space-y-1" id="nav-list">
-        <button class="nav-item active" data-tab="overview">
+        <button class="nav-item active" data-tab="licenses">
+          <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1">Quản lý License</span>
+          <span id="nav-badge-licenses" class="text-[11px] opacity-80 mono">0</span>
+        </button>
+        <button class="nav-item" data-tab="transactions">
+          <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1">Doanh thu &amp; Lượt</span>
+        </button>
+        <button class="nav-item" data-tab="overview">
           <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
           <span>Tổng quan</span>
         </button>
@@ -534,7 +543,7 @@ let activeTab = 'overview';
 let logSubTab = 'logs';
 let filters = {
   userSearch: '', userPlan: 'ALL', userStatus: 'ALL', userVerified: 'ALL',
-  orderStatus: 'ALL', orderSearch: '',
+  orderStatus: 'ALL', orderSearch: '', orderPeriod: 'ALL', orderMonth: new Date().toISOString().slice(0, 7),
   reviewSearch: '', reviewPlan: 'ALL',
   logSearch: '', logAction: 'ALL'
 };
@@ -809,6 +818,8 @@ function openConnectModal() {
  * NAVIGATION & RENDER
  * ===================================================================== */
 const PAGE_META = {
+  licenses: ['Quản lý License & HWID', 'Tạo khóa ngẫu nhiên [GÓI]-[2 CHỮ 3 SỐ]-[DDMM], cộng lượt lẻ theo HWID, hẹn hạn & tự khóa'],
+  transactions: ['Doanh thu & Giao dịch', 'Theo dõi toàn bộ tiền bán License, gia hạn & cộng lượt lẻ (xuất CSV)'],
   overview: ['Tổng quan hệ thống', 'Dữ liệu thực tế từ 6 bảng Google Sheets'],
   users: ['Người dùng (Users)', 'Đọc & cập nhật trực tiếp tab Users trên Google Sheets'],
   orders: ['Đơn nâng cấp (Orders)', 'Duyệt / từ chối đơn và tự động nâng gói 30 ngày trên Google Sheets'],
@@ -907,7 +918,9 @@ function renderCurrentTab() {
   updateBadges();
   destroyCharts();
   const root = document.getElementById('view-root');
-  if (activeTab === 'overview') renderOverview(root);
+  if (activeTab === 'licenses') renderLicenses(root);
+  else if (activeTab === 'transactions') renderTransactions(root);
+  else if (activeTab === 'overview') renderOverview(root);
   else if (activeTab === 'users') renderUsers(root);
   else if (activeTab === 'orders') renderOrders(root);
   else if (activeTab === 'reviews') renderReviews(root);
@@ -1365,25 +1378,83 @@ function openResetPasswordModal(email) {
 /* =====================================================================
  * TAB 3: ĐƠN NÂNG CẤP
  * ===================================================================== */
+function matchOrderPeriod(o, period, monthVal) {
+  if (period === 'ALL') return true;
+  const raw = o.approved_at || o.time || '';
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return false;
+  const now = new Date();
+  if (period === 'THIS_MONTH') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  if (period === 'THIS_QUARTER') return d.getFullYear() === now.getFullYear() && Math.floor(d.getMonth() / 3) === Math.floor(now.getMonth() / 3);
+  if (period === 'THIS_YEAR') return d.getFullYear() === now.getFullYear();
+  if (period === 'MONTH' && monthVal) {
+    const [yy, mm] = monthVal.split('-').map(Number);
+    return d.getFullYear() === yy && (d.getMonth() + 1) === mm;
+  }
+  return true;
+}
+
+function exportOrdersRevenueCsv() {
+  const rows = state.data.orders.filter(o =>
+    String(o.status).toUpperCase() === 'APPROVED' &&
+    matchOrderPeriod(o, filters.orderPeriod, filters.orderMonth)
+  ).sort((a, b) => new Date(a.approved_at || a.time || 0) - new Date(b.approved_at || b.time || 0));
+
+  if (!rows.length) {
+    toast('Không có đơn APPROVED nào trong kỳ đã chọn để xuất CSV.', 'warn');
+    return;
+  }
+  const csvEsc = v => {
+    const s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
+    return /[",;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  let total = 0;
+  const lines = [
+    ['STT', 'Ngay_duyet', 'Ma_don', 'Email_khach', 'Noi_dung_CK', 'Loai_goi_luot', 'So_tien_VND', 'Ghi_chu'].join(',')
+  ];
+  rows.forEach((o, i) => {
+    const amt = Number(o.amount) || 0;
+    total += amt;
+    const dt = o.approved_at || o.time || '';
+    const dateStr = dt ? fmtShortDate(dt) : '';
+    const extra = parseExtraQuotaOrder(o.plan);
+    const planLabel = extra > 0 ? `Mua them +${extra} luot` : String(o.plan || '');
+    lines.push([i + 1, dateStr, o.order_id, o.email, o.memo, planLabel, amt, o.note || ''].map(csvEsc).join(','));
+  });
+  lines.push(['', 'TONG CONG', '', '', '', `${rows.length} don`, total, 'Doi chieu sao ke ngan hang (S1a-HKD)'].map(csvEsc).join(','));
+
+  const bom = '\uFEFF';
+  const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const tag = filters.orderPeriod === 'MONTH' ? filters.orderMonth : filters.orderPeriod.toLowerCase();
+  a.href = url;
+  a.download = `so_doanh_thu_S1a_HKD_${tag}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`Đã xuất ${rows.length} đơn APPROVED (${fmtMoney(total)})`, 'success');
+}
+
 function renderOrders(root) {
   const list = state.data.orders.filter(o => {
     const q = filters.orderSearch.trim().toLowerCase();
     if (q && !`${o.order_id} ${o.email} ${o.memo} ${o.note}`.toLowerCase().includes(q)) return false;
     if (filters.orderStatus !== 'ALL' && String(o.status).toUpperCase() !== filters.orderStatus) return false;
+    if (!matchOrderPeriod(o, filters.orderPeriod, filters.orderMonth)) return false;
     return true;
   });
-  const approvedSum = state.data.orders.filter(o => String(o.status).toUpperCase() === 'APPROVED').reduce((s, o) => s + (Number(o.amount) || 0), 0);
-  const pendingSum = state.data.orders.filter(o => String(o.status).toUpperCase() === 'PENDING').reduce((s, o) => s + (Number(o.amount) || 0), 0);
+  const approvedSum = state.data.orders.filter(o => String(o.status).toUpperCase() === 'APPROVED' && matchOrderPeriod(o, filters.orderPeriod, filters.orderMonth)).reduce((s, o) => s + (Number(o.amount) || 0), 0);
+  const pendingSum = state.data.orders.filter(o => String(o.status).toUpperCase() === 'PENDING' && matchOrderPeriod(o, filters.orderPeriod, filters.orderMonth)).reduce((s, o) => s + (Number(o.amount) || 0), 0);
 
   root.innerHTML = `
     <div class="space-y-4">
       ${renderEmptyBanner()}
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="glass-card p-4"><div class="text-xs t-mut">Đã duyệt (Orders.APPROVED)</div><div class="text-xl font-extrabold text-emerald-500 mt-1">${fmtMoney(approvedSum)}</div></div>
-        <div class="glass-card p-4"><div class="text-xs t-mut">Đang chờ duyệt (Orders.PENDING)</div><div class="text-xl font-extrabold text-amber-500 mt-1">${fmtMoney(pendingSum)}</div></div>
+        <div class="glass-card p-4"><div class="text-xs t-mut">Đã duyệt trong kỳ (Orders.APPROVED)</div><div class="text-xl font-extrabold text-emerald-500 mt-1">${fmtMoney(approvedSum)}</div></div>
+        <div class="glass-card p-4"><div class="text-xs t-mut">Đang chờ duyệt trong kỳ (Orders.PENDING)</div><div class="text-xl font-extrabold text-amber-500 mt-1">${fmtMoney(pendingSum)}</div></div>
       </div>
 
-      <div class="glass-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="glass-card p-4 flex flex-col lg:flex-row lg:items-center gap-3">
         <div class="relative flex-1 min-w-0">
           <i data-lucide="search" class="w-4 h-4 t-mut absolute left-3 top-1/2 -translate-y-1/2"></i>
           <input id="f-ord-q" class="field w-full pl-9 pr-3" placeholder="Tìm mã đơn, email, nội dung CK..." value="${esc(filters.orderSearch)}">
@@ -1394,6 +1465,15 @@ function renderOrders(root) {
           <option value="APPROVED" ${filters.orderStatus==='APPROVED'?'selected':''}>APPROVED</option>
           <option value="REJECTED" ${filters.orderStatus==='REJECTED'?'selected':''}>REJECTED</option>
         </select>
+        <select id="f-ord-period" class="field px-3">
+          <option value="ALL" ${filters.orderPeriod==='ALL'?'selected':''}>Mọi thời gian</option>
+          <option value="THIS_MONTH" ${filters.orderPeriod==='THIS_MONTH'?'selected':''}>Tháng này</option>
+          <option value="THIS_QUARTER" ${filters.orderPeriod==='THIS_QUARTER'?'selected':''}>Quý này</option>
+          <option value="THIS_YEAR" ${filters.orderPeriod==='THIS_YEAR'?'selected':''}>Năm nay</option>
+          <option value="MONTH" ${filters.orderPeriod==='MONTH'?'selected':''}>Chọn tháng...</option>
+        </select>
+        ${filters.orderPeriod === 'MONTH' ? `<input id="f-ord-month" type="month" class="field px-3" value="${esc(filters.orderMonth)}">` : ''}
+        <button id="btn-export-ord-csv" class="btn-soft btn-sm whitespace-nowrap" title="Xuất danh sách đơn APPROVED chuẩn sổ doanh thu S1a-HKD (.csv)"><i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất CSV (S1a-HKD)</button>
       </div>
 
       <div class="glass-card overflow-hidden">
@@ -1428,6 +1508,10 @@ function renderOrders(root) {
 
   document.getElementById('f-ord-q').addEventListener('input', e => { filters.orderSearch = e.target.value; renderOrders(root); const el = document.getElementById('f-ord-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
   document.getElementById('f-ord-st').addEventListener('change', e => { filters.orderStatus = e.target.value; renderOrders(root); });
+  document.getElementById('f-ord-period').addEventListener('change', e => { filters.orderPeriod = e.target.value; renderOrders(root); });
+  const mEl = document.getElementById('f-ord-month');
+  if (mEl) mEl.addEventListener('change', e => { filters.orderMonth = e.target.value; renderOrders(root); });
+  document.getElementById('btn-export-ord-csv').addEventListener('click', exportOrdersRevenueCsv);
   root.querySelectorAll('[data-ord-app]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_approve_order', { orderId: b.dataset.ordApp })));
   root.querySelectorAll('[data-ord-rej]').forEach(b => b.addEventListener('click', () => runAdminMutation('admin_reject_order', { orderId: b.dataset.ordRej })));
 }
@@ -1990,5 +2074,668 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 </script>
+
+<script>
+/* =====================================================================
+ * MODULE QUẢN LÝ LICENSE KEY, HWID, CỘNG LƯỢT LẺ & DOANH THU
+ * ===================================================================== */
+const LIC_LOCAL_DB_KEY = 'wk_admin_licenses_local_v1';
+const TX_LOCAL_DB_KEY  = 'wk_admin_license_tx_local_v1';
+let licState = {
+  licenses: [],
+  transactions: [],
+  search: '',
+  filterPlan: 'ALL',
+  filterStatus: 'ALL'
+};
+
+function fmtVnd(n) {
+  return (Number(n) || 0).toLocaleString('vi-VN') + 'đ';
+}
+
+function getLicPlanCfg(plan) {
+  const k = String(plan || 'FREE').toUpperCase();
+  const map = {
+    FREE:  { name: 'Free',  daily: 1,  cycleLabel: 'ngày',   price: 0,      listPrice: 0,      color: '#64748b', desc: 'Nhận xét web (không File 1)' },
+    PLUS:  { name: 'Plus',  daily: 20, cycleLabel: '7 ngày', price: 69000,  listPrice: 99000,  color: '#16a34a', desc: 'File 1 + File 2 (Skill AI)' },
+    PRO:   { name: 'Pro',   daily: 25, cycleLabel: '7 ngày', price: 79000,  listPrice: 119000, color: '#9333ea', desc: 'File 1 + File 3 (Skill AI)' },
+    ULTRA: { name: 'Ultra', daily: 60, cycleLabel: '7 ngày', price: 149000, listPrice: 249000, color: '#d97706', desc: 'File 1+2+3 + Hỗ trợ thiết lập' }
+  };
+  return (state.config && state.config.PLAN_LIMITS && state.config.PLAN_LIMITS[k]) ? Object.assign({}, map[k], state.config.PLAN_LIMITS[k]) : (map[k] || map.FREE);
+}
+
+function genLocalLicenseKey(plan) {
+  const p = ['FREE','PLUS','PRO','ULTRA'].includes(String(plan).toUpperCase()) ? String(plan).toUpperCase() : 'PLUS';
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const digits = '0123456789';
+  const now = new Date();
+  const ddmm = String(now.getDate()).padStart(2,'0') + String(now.getMonth()+1).padStart(2,'0');
+  const existing = new Set(licState.licenses.map(r => String(r.license_key||'').toUpperCase()));
+  for (let i = 0; i < 100; i++) {
+    let mid = '';
+    for (let a = 0; a < 2; a++) mid += letters[Math.floor(Math.random()*letters.length)];
+    for (let d = 0; d < 3; d++) mid += digits[Math.floor(Math.random()*digits.length)];
+    const k = `${p}-${mid}-${ddmm}`;
+    if (!existing.has(k)) return k;
+  }
+  return `${p}-XY${String(Date.now()).slice(-3)}-${ddmm}`;
+}
+
+function saveLocalLicDb() {
+  try {
+    localStorage.setItem(LIC_LOCAL_DB_KEY, JSON.stringify(licState.licenses));
+    localStorage.setItem(TX_LOCAL_DB_KEY, JSON.stringify(licState.transactions));
+  } catch (e) {}
+}
+
+function loadLocalLicDb() {
+  try {
+    const l = JSON.parse(localStorage.getItem(LIC_LOCAL_DB_KEY) || '[]');
+    const t = JSON.parse(localStorage.getItem(TX_LOCAL_DB_KEY) || '[]');
+    if (Array.isArray(l)) licState.licenses = l;
+    if (Array.isArray(t)) licState.transactions = t;
+  } catch (e) {}
+  autoExpireLocalLicenses();
+}
+
+function autoExpireLocalLicenses() {
+  const now = Date.now();
+  let changed = false;
+  licState.licenses.forEach(r => {
+    if (String(r.status||'active').toLowerCase() === 'active' && r.expires_at) {
+      const ms = new Date(r.expires_at).getTime();
+      if (!isNaN(ms) && now > ms) {
+        r.status = 'expired';
+        changed = true;
+      }
+    }
+  });
+  if (changed) saveLocalLicDb();
+}
+
+async function syncLicensesFromServer(silent = true) {
+  const apiUrl = (state.config && (state.config.API_URL || state.config.APPS_SCRIPT_URL)) || '';
+  const adminKey = (state.config && state.config.ADMIN_KEY) || '';
+  if (!apiUrl || !adminKey) {
+    loadLocalLicDb();
+    updateLicBadge();
+    return;
+  }
+  try {
+    const r = await apiPost('admin_get_license_all', {});
+    if (r && r.ok) {
+      licState.licenses = Array.isArray(r.licenses) ? r.licenses : [];
+      licState.transactions = Array.isArray(r.transactions) ? r.transactions : [];
+      autoExpireLocalLicenses();
+      saveLocalLicDb();
+      updateLicBadge();
+      if (!silent) toast('Đã đồng bộ ' + licState.licenses.length + ' khóa License từ Google Sheets!', 'ok');
+      if (activeTab === 'licenses' || activeTab === 'transactions') renderCurrentTab();
+    }
+  } catch (e) {
+    loadLocalLicDb();
+    updateLicBadge();
+  }
+}
+
+function updateLicBadge() {
+  const b = document.getElementById('nav-badge-licenses');
+  if (b) b.textContent = licState.licenses.length;
+}
+
+function isLiveLicApi() {
+  return state.sourceMode === 'live' && !!(state.config && (state.config.API_URL || state.config.APPS_SCRIPT_URL) && state.config.ADMIN_KEY);
+}
+
+function renderLicStatusPill(status, expiresAt) {
+  const s = String(status || 'active').toLowerCase();
+  if (s === 'locked' || s === 'banned') return '<span class="pill bad">Đã khóa</span>';
+  if (s === 'expired') return '<span class="pill bad">Hết hạn</span>';
+  if (expiresAt) {
+    const daysLeft = Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 86400000);
+    if (daysLeft <= 0) return '<span class="pill bad">Hết hạn</span>';
+    if (daysLeft <= 3) return `<span class="pill" style="background:rgba(245,158,11,.18);color:#d97706">Còn ${daysLeft} ngày</span>`;
+    return `<span class="pill ok">Hoạt động (${daysLeft}n)</span>`;
+  }
+  return '<span class="pill ok">Hoạt động</span>';
+}
+
+function renderLicPlanPill(plan) {
+  const p = String(plan || 'FREE').toUpperCase();
+  const styles = {
+    FREE: 'background:rgba(100,116,139,.15);color:#64748b',
+    PLUS: 'background:rgba(34,197,94,.16);color:#16a34a',
+    PRO: 'background:rgba(168,85,247,.16);color:#9333ea',
+    ULTRA: 'background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(236,72,153,.18));color:#d97706'
+  };
+  return `<span class="pill font-bold" style="${styles[p]||styles.FREE}">${esc(p)}</span>`;
+}
+
+function copyLicText(txt, msg) {
+  navigator.clipboard?.writeText(String(txt || '')).then(() => toast(msg || 'Đã sao chép!', 'ok')).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = String(txt || ''); document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg || 'Đã sao chép!', 'ok'); } catch (_) {}
+    ta.remove();
+  });
+}
+
+function renderLicenses(root) {
+  autoExpireLocalLicenses();
+  updateLicBadge();
+
+  const totalRev = licState.transactions.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const activeCount = licState.licenses.filter(r => String(r.status).toLowerCase() === 'active').length;
+  const expiredCount = licState.licenses.filter(r => String(r.status).toLowerCase() === 'expired').length;
+  const soonCount = licState.licenses.filter(r => {
+    if (String(r.status).toLowerCase() !== 'active' || !r.expires_at) return false;
+    const d = Math.ceil((new Date(r.expires_at).getTime() - Date.now()) / 86400000);
+    return d > 0 && d <= 3;
+  }).length;
+
+  const q = licState.search.trim().toLowerCase();
+  const filtered = licState.licenses.filter(r => {
+    if (licState.filterPlan !== 'ALL' && String(r.plan||'FREE').toUpperCase() !== licState.filterPlan) return false;
+    if (licState.filterStatus !== 'ALL' && String(r.status||'active').toLowerCase() !== licState.filterStatus) return false;
+    if (q) {
+      const hay = `${r.license_key} ${r.hwid} ${r.customer_name} ${r.customer_contact} ${r.note}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const hwidOptions = [...new Set(licState.licenses.map(r => r.hwid).filter(Boolean))]
+    .map(h => `<option value="${esc(h)}">`).join('');
+
+  root.innerHTML = `
+    <div class="space-y-4">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-card p-4">
+          <div class="text-xs t-mut">Tổng doanh thu</div>
+          <div class="text-xl font-extrabold t-ink mt-1" style="color:#16a34a">${fmtVnd(totalRev)}</div>
+          <div class="text-[11px] t-mut mt-0.5">${licState.transactions.length} giao dịch</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-xs t-mut">License đang chạy</div>
+          <div class="text-xl font-extrabold t-ink mt-1">${activeCount}</div>
+          <div class="text-[11px] t-mut mt-0.5">Tổng ${licState.licenses.length} khóa</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-xs t-mut">Sắp hết hạn (≤3 ngày)</div>
+          <div class="text-xl font-extrabold mt-1" style="color:#d97706">${soonCount}</div>
+          <div class="text-[11px] t-mut mt-0.5">Cần nhắc gia hạn Zalo</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-xs t-mut">Đã hết hạn / Tự khóa</div>
+          <div class="text-xl font-extrabold mt-1" style="color:#ef4444">${expiredCount}</div>
+          <div class="text-[11px] t-mut mt-0.5">Tự động chuyển về Free</div>
+        </div>
+      </div>
+
+      <!-- 2 Forms: Tạo License & Cộng lượt lẻ -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <!-- Form 1: Tạo License Key mới -->
+        <div class="glass-card p-4 sm:p-5 space-y-3 xl:col-span-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold t-ink flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4"></i>Tạo khóa License mới</h2>
+            <span class="text-[11px] t-mut mono">[GÓI]-[2 CHỮ 3 SỐ]-[DDMM]</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold t-mut mb-1">Chọn gói License</label>
+              <select id="lic-new-plan" class="field w-full px-3">
+                <option value="PLUS">PLUS — 69.000đ (File 1 + 2)</option>
+                <option value="PRO">PRO — 79.000đ (File 1 + 3)</option>
+                <option value="ULTRA">ULTRA — 149.000đ (Đủ 3 + HT)</option>
+                <option value="FREE">FREE — 0đ (Xem web)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold t-mut mb-1">Mã HWID của khách *</label>
+              <input id="lic-new-hwid" list="hwid-datalist" class="field w-full px-3 mono uppercase" placeholder="VD: HWID-A7F3-92C4">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold t-mut mb-1">Thời hạn (số ngày)</label>
+              <div class="flex gap-1.5">
+                <input id="lic-new-days" type="number" min="0" value="30" class="field w-24 px-2.5">
+                <button type="button" class="chip !h-9 text-[11px]" onclick="document.getElementById('lic-new-days').value=7">7n</button>
+                <button type="button" class="chip !h-9 text-[11px]" onclick="document.getElementById('lic-new-days').value=30">30n</button>
+                <button type="button" class="chip !h-9 text-[11px]" onclick="document.getElementById('lic-new-days').value=90">90n</button>
+                <button type="button" class="chip !h-9 text-[11px]" onclick="document.getElementById('lic-new-days').value=365">1n</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold t-mut mb-1">Tên khách / Giáo viên</label>
+              <input id="lic-new-name" class="field w-full px-3" placeholder="VD: Cô Lan - Mầm 1">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold t-mut mb-1">SĐT / Zalo khách</label>
+              <input id="lic-new-contact" class="field w-full px-3" placeholder="09xx xxx xxx">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold t-mut mb-1">Số tiền thực thu (VNĐ)</label>
+              <input id="lic-new-price" type="number" min="0" step="1000" value="69000" class="field w-full px-3 font-bold">
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <input id="lic-new-note" class="field flex-1 min-w-[180px] px-3 text-xs" placeholder="Ghi chú (không bắt buộc)...">
+            <button type="button" id="btn-create-lic" class="btn px-5"><i data-lucide="sparkles" class="w-4 h-4"></i>Tạo License &amp; Sao chép gửi Zalo</button>
+          </div>
+        </div>
+
+        <!-- Form 2: Cộng lượt lẻ nhanh theo HWID -->
+        <div class="glass-card p-4 sm:p-5 space-y-3">
+          <h2 class="text-sm font-bold t-ink flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-emerald-500"></i>Cộng lượt lẻ theo HWID</h2>
+          <p class="text-[11px] t-mut">Khách sẽ <strong>tự động nhận lượt</strong> mà không cần nhập lại Key.</p>
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold t-mut mb-1">Mã HWID khách *</label>
+              <input id="bq-admin-hwid" list="hwid-datalist" class="field w-full px-3 mono uppercase" placeholder="HWID-...">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold t-mut mb-1">Số lượt cộng</label>
+                <input id="bq-admin-count" type="number" min="1" value="5" class="field w-full px-3 font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold t-mut mb-1">Thành tiền (VNĐ)</label>
+                <input id="bq-admin-amount" type="number" min="0" step="1000" value="25000" class="field w-full px-3 font-bold">
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="chip !h-7 text-[11px]" onclick="setAdminExtraPreset(2)">+2 (10k)</button>
+              <button type="button" class="chip !h-7 text-[11px]" onclick="setAdminExtraPreset(5)">+5 (25k)</button>
+              <button type="button" class="chip !h-7 text-[11px]" onclick="setAdminExtraPreset(10)">+10 (50k)</button>
+            </div>
+            <button type="button" id="btn-add-extra-quota" class="btn w-full" style="background:#16a34a;color:#fff"><i data-lucide="plus" class="w-4 h-4"></i>Cộng lượt ngay</button>
+          </div>
+        </div>
+      </div>
+
+      <datalist id="hwid-datalist">${hwidOptions}</datalist>
+
+      <!-- Bảng danh sách License -->
+      <div class="glass-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input id="lic-search" value="${esc(licState.search)}" class="field px-3 text-xs min-w-[200px] flex-1 max-w-xs" placeholder="Tìm Key, HWID, tên khách, SĐT...">
+            <select id="lic-filter-plan" class="field px-2.5 text-xs">
+              <option value="ALL" ${licState.filterPlan==='ALL'?'selected':''}>Mọi gói</option>
+              <option value="FREE" ${licState.filterPlan==='FREE'?'selected':''}>FREE</option>
+              <option value="PLUS" ${licState.filterPlan==='PLUS'?'selected':''}>PLUS</option>
+              <option value="PRO" ${licState.filterPlan==='PRO'?'selected':''}>PRO</option>
+              <option value="ULTRA" ${licState.filterPlan==='ULTRA'?'selected':''}>ULTRA</option>
+            </select>
+            <select id="lic-filter-status" class="field px-2.5 text-xs">
+              <option value="ALL" ${licState.filterStatus==='ALL'?'selected':''}>Mọi trạng thái</option>
+              <option value="active" ${licState.filterStatus==='active'?'selected':''}>Đang hoạt động</option>
+              <option value="expired" ${licState.filterStatus==='expired'?'selected':''}>Hết hạn</option>
+              <option value="locked" ${licState.filterStatus==='locked'?'selected':''}>Đã khóa</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn-soft btn-sm" onclick="syncLicensesFromServer(false)"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Đồng bộ</button>
+            <button type="button" class="btn-soft btn-sm" onclick="exportLicensesCsv()"><i data-lucide="download" class="w-3.5 h-3.5"></i>Xuất CSV</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="t-mut border-b" style="border-color:var(--line)">
+                <th class="py-2.5 px-2">Khóa License</th>
+                <th class="py-2.5 px-2">Gói</th>
+                <th class="py-2.5 px-2">HWID</th>
+                <th class="py-2.5 px-2">Khách hàng</th>
+                <th class="py-2.5 px-2">Lượt / Lẻ</th>
+                <th class="py-2.5 px-2">Hết hạn / TT</th>
+                <th class="py-2.5 px-2 text-right">Đã thu</th>
+                <th class="py-2.5 px-2 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.length ? filtered.map(r => {
+                const cfg = getLicPlanCfg(r.plan);
+                const expTxt = r.expires_at ? new Date(r.expires_at).toLocaleDateString('vi-VN') : '∞';
+                return `
+                  <tr class="border-b hover:bg-black/5 dark:hover:bg-white/5" style="border-color:var(--line)">
+                    <td class="py-2.5 px-2">
+                      <button type="button" class="mono font-bold t-ink hover:underline" onclick="copyLicText('${esc(r.license_key)}','Đã copy Key!')">${esc(r.license_key)}</button>
+                    </td>
+                    <td class="py-2.5 px-2">${renderLicPlanPill(r.plan)}</td>
+                    <td class="py-2.5 px-2">
+                      <button type="button" class="mono text-[11px] t-soft hover:underline" onclick="copyLicText('${esc(r.hwid)}','Đã copy HWID!')">${esc(r.hwid || '—')}</button>
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <div class="font-semibold t-ink">${esc(r.customer_name || '—')}</div>
+                      <div class="text-[11px] t-mut">${esc(r.customer_contact || '')}</div>
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <span class="t-ink font-semibold">${Math.max(0, (Number(cfg.daily)||1) - (Number(r.quota_used)||0))}/${cfg.daily}</span>
+                      ${Number(r.extra_quota) > 0 ? `<span class="ml-1 font-bold" style="color:#16a34a">+${r.extra_quota} lẻ</span>` : ''}
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <div class="mb-0.5">${renderLicStatusPill(r.status, r.expires_at)}</div>
+                      <div class="text-[10.5px] t-mut">${expTxt}</div>
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-semibold t-ink">${fmtVnd(r.price_paid)}</td>
+                    <td class="py-2.5 px-2 text-right whitespace-nowrap space-x-1">
+                      <button type="button" class="chip !h-7 !px-2 text-[11px]" title="Cộng lượt lẻ" onclick="document.getElementById('bq-admin-hwid').value='${esc(r.hwid)}';document.getElementById('bq-admin-hwid').focus()">+Lượt</button>
+                      <button type="button" class="chip !h-7 !px-2 text-[11px]" title="Gia hạn +30 ngày" onclick="adminRenewLicPrompt('${esc(r.license_key)}','${esc(r.plan)}')">Gia hạn</button>
+                      <button type="button" class="chip !h-7 !px-2 text-[11px]" title="Khóa / Mở khóa" onclick="adminToggleLockLic('${esc(r.license_key)}')">${String(r.status).toLowerCase()==='locked'?'Mở':'Khóa'}</button>
+                      <button type="button" class="chip !h-7 !px-2 text-[11px]" style="color:#ef4444" title="Xóa khóa" onclick="adminDeleteLic('${esc(r.license_key)}')">Xóa</button>
+                    </td>
+                  </tr>`;
+              }).join('') : `<tr><td colspan="8" class="py-8 text-center t-mut">Chưa có khóa License nào. Hãy tạo khóa mới ở khung bên trên!</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+
+  // Bind controls
+  document.getElementById('lic-new-plan')?.addEventListener('change', e => {
+    const cfg = getLicPlanCfg(e.target.value);
+    document.getElementById('lic-new-price').value = cfg.price || 0;
+  });
+  document.getElementById('bq-admin-count')?.addEventListener('input', e => {
+    const c = Math.max(0, Number(e.target.value) || 0);
+    const unit = (state.config && state.config.EXTRA_QUOTA_PRICE) || 5000;
+    document.getElementById('bq-admin-amount').value = c * unit;
+  });
+  document.getElementById('btn-create-lic')?.addEventListener('click', handleCreateLicense);
+  document.getElementById('btn-add-extra-quota')?.addEventListener('click', handleAddExtraQuota);
+  document.getElementById('lic-search')?.addEventListener('input', e => { licState.search = e.target.value; renderLicenses(root); });
+  document.getElementById('lic-filter-plan')?.addEventListener('change', e => { licState.filterPlan = e.target.value; renderLicenses(root); });
+  document.getElementById('lic-filter-status')?.addEventListener('change', e => { licState.filterStatus = e.target.value; renderLicenses(root); });
+  refreshIcons();
+}
+
+function setAdminExtraPreset(cnt) {
+  const unit = (state.config && state.config.EXTRA_QUOTA_PRICE) || 5000;
+  document.getElementById('bq-admin-count').value = cnt;
+  document.getElementById('bq-admin-amount').value = cnt * unit;
+}
+
+async function handleCreateLicense() {
+  const plan = document.getElementById('lic-new-plan').value;
+  const hwid = String(document.getElementById('lic-new-hwid').value || '').trim().toUpperCase();
+  const durationDays = Number(document.getElementById('lic-new-days').value || 30);
+  const customerName = String(document.getElementById('lic-new-name').value || '').trim();
+  const customerContact = String(document.getElementById('lic-new-contact').value || '').trim();
+  const pricePaid = Number(document.getElementById('lic-new-price').value || 0);
+  const note = String(document.getElementById('lic-new-note').value || '').trim();
+
+  if (!hwid) { toast('Vui lòng nhập mã HWID của khách hàng!', 'err'); return; }
+
+  const cfg = getLicPlanCfg(plan);
+  let created = null;
+  let zaloMsg = '';
+
+  if (isLiveLicApi()) {
+    try {
+      const r = await apiPost('admin_create_license', { plan, hwid, durationDays, customerName, customerContact, pricePaid, note });
+      if (!r || !r.ok) { toast((r && r.error) || 'Lỗi tạo License trên Sheets', 'err'); return; }
+      created = r.license;
+      zaloMsg = r.zaloMessage || '';
+    } catch (e) { toast('Lỗi API: ' + (e.message || e), 'err'); return; }
+  } else {
+    const key = genLocalLicenseKey(plan);
+    const now = new Date();
+    const exp = durationDays > 0 ? new Date(now.getTime() + durationDays * 86400000).toISOString() : '';
+    created = {
+      license_key: key, hwid, plan, customer_name: customerName, customer_contact: customerContact,
+      quota_used: 0, extra_quota: 0, extra_quota_total: 0, expires_at: exp, duration_days: durationDays,
+      price_paid: pricePaid, status: 'active', created_at: now.toISOString(), note
+    };
+    licState.licenses.unshift(created);
+    if (pricePaid > 0 || plan !== 'FREE') {
+      licState.transactions.unshift({
+        tx_id: 'TX' + Date.now().toString().slice(-6),
+        time: now.toISOString(), type: 'LICENSE_NEW', license_key: key, hwid, plan,
+        quota_added: 0, duration_days: durationDays, amount: pricePaid, note: note || ('Cấp mới gói ' + plan)
+      });
+    }
+    saveLocalLicDb();
+    const expStr = exp ? new Date(exp).toLocaleDateString('vi-VN') : 'Không giới hạn';
+    zaloMsg = `🎉 CẢM ƠN BẠN ĐÃ ĐĂNG KÝ AI DUYỆT GIÁO ÁN!\n• Gói: ${cfg.name} (${cfg.daily} lượt/${cfg.cycleLabel})\n• HWID: ${hwid}\n• Khóa License: ${key}\n• Hạn sử dụng: ${expStr}\n👉 Quay lại web -> bấm "Kích hoạt License" -> dán mã trên để dùng ngay!`;
+  }
+
+  openModal('Đã tạo License Key thành công!', `
+    <div class="space-y-3 text-sm">
+      <div class="glass-inset p-4 rounded-2xl text-center space-y-1">
+        <div class="text-xs t-mut">Khóa License vừa cấp</div>
+        <div class="mono text-2xl font-extrabold t-ink tracking-wider">${esc(created.license_key)}</div>
+        <div class="text-xs t-soft">HWID: <span class="mono font-bold">${esc(created.hwid)}</span> · Gói ${esc(created.plan)} · ${fmtVnd(created.price_paid)}</div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold t-mut mb-1">Tin nhắn gửi khách qua Zalo</label>
+        <textarea rows="6" class="field w-full p-3 text-xs mono" readonly>${esc(zaloMsg)}</textarea>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" class="btn-soft btn-sm" onclick="copyLicText('${esc(created.license_key)}','Đã copy Key!')">Copy chỉ Key</button>
+        <button type="button" class="btn btn-sm" onclick="copyLicText(${JSON.stringify(zaloMsg)},'Đã copy tin nhắn Zalo!')">Copy tin nhắn gửi Zalo</button>
+      </div>
+    </div>
+  `);
+
+  if (isLiveLicApi()) syncLicensesFromServer(true);
+  else renderCurrentTab();
+}
+
+async function handleAddExtraQuota() {
+  const hwid = String(document.getElementById('bq-admin-hwid').value || '').trim().toUpperCase();
+  const count = Math.floor(Number(document.getElementById('bq-admin-count').value || 0));
+  const amount = Math.max(0, Number(document.getElementById('bq-admin-amount').value || 0));
+  if (!hwid || count <= 0) { toast('Nhập đúng HWID và số lượt > 0!', 'err'); return; }
+
+  if (isLiveLicApi()) {
+    try {
+      const r = await apiPost('admin_add_extra_quota', { hwid, count, amount });
+      if (!r || !r.ok) { toast((r && r.error) || 'Không cộng được lượt', 'err'); return; }
+      toast(`Đã cộng +${count} lượt lẻ cho ${hwid}!`, 'ok');
+      await syncLicensesFromServer(true);
+    } catch (e) { toast('Lỗi API: ' + (e.message || e), 'err'); }
+    return;
+  }
+
+  let lic = licState.licenses.find(r => String(r.hwid||'').toUpperCase() === hwid);
+  if (!lic) {
+    lic = {
+      license_key: 'FREE-AUTO-' + hwid.replace(/[^A-Z0-9]/g,'').slice(-6),
+      hwid, plan: 'FREE', customer_name: 'Khách Free', customer_contact: '',
+      quota_used: 0, extra_quota: 0, extra_quota_total: 0, expires_at: '',
+      duration_days: 0, price_paid: 0, status: 'active', created_at: new Date().toISOString()
+    };
+    licState.licenses.unshift(lic);
+  }
+  lic.extra_quota = (Number(lic.extra_quota) || 0) + count;
+  lic.extra_quota_total = (Number(lic.extra_quota_total) || 0) + count;
+  licState.transactions.unshift({
+    tx_id: 'TX' + Date.now().toString().slice(-6),
+    time: new Date().toISOString(), type: 'EXTRA_QUOTA', license_key: lic.license_key, hwid,
+    plan: lic.plan, quota_added: count, duration_days: 0, amount, note: `Cộng +${count} lượt lẻ`
+  });
+  saveLocalLicDb();
+  toast(`Đã cộng +${count} lượt lẻ cho ${hwid}! Khách tự động cập nhật.`, 'ok');
+  renderCurrentTab();
+}
+
+async function adminRenewLicPrompt(key, curPlan) {
+  openModal('Gia hạn License: ' + key, `
+    <div class="space-y-3 text-sm">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold t-mut mb-1">Số ngày gia hạn</label>
+          <input id="rn-days" type="number" min="1" value="30" class="field w-full px-3">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold t-mut mb-1">Gói gia hạn</label>
+          <select id="rn-plan" class="field w-full px-3">
+            ${['PLUS','PRO','ULTRA','FREE'].map(p => `<option value="${p}" ${p===curPlan?'selected':''}>${p}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold t-mut mb-1">Số tiền thu (VNĐ)</label>
+        <input id="rn-amount" type="number" min="0" step="1000" value="${getLicPlanCfg(curPlan).price || 0}" class="field w-full px-3 font-bold">
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn-soft btn-sm" onclick="closeModal()">Hủy</button>
+        <button type="button" class="btn btn-sm" onclick="confirmRenewLic('${esc(key)}')">Xác nhận gia hạn</button>
+      </div>
+    </div>
+  `);
+}
+
+async function confirmRenewLic(key) {
+  const durationDays = Math.max(1, Number(document.getElementById('rn-days').value || 30));
+  const plan = document.getElementById('rn-plan').value;
+  const amount = Math.max(0, Number(document.getElementById('rn-amount').value || 0));
+
+  if (isLiveLicApi()) {
+    try {
+      const r = await apiPost('admin_renew_license', { licenseKey: key, durationDays, plan, amount });
+      if (!r || !r.ok) { toast((r && r.error) || 'Lỗi gia hạn', 'err'); return; }
+      closeModal();
+      toast('Đã gia hạn +' + durationDays + ' ngày!', 'ok');
+      await syncLicensesFromServer(true);
+    } catch (e) { toast('Lỗi API: ' + (e.message || e), 'err'); }
+    return;
+  }
+  const lic = licState.licenses.find(r => r.license_key === key);
+  if (lic) {
+    const base = (lic.expires_at && new Date(lic.expires_at).getTime() > Date.now()) ? new Date(lic.expires_at).getTime() : Date.now();
+    lic.expires_at = new Date(base + durationDays * 86400000).toISOString();
+    lic.plan = plan;
+    lic.status = 'active';
+    lic.price_paid = (Number(lic.price_paid) || 0) + amount;
+    licState.transactions.unshift({
+      tx_id: 'TX' + Date.now().toString().slice(-6),
+      time: new Date().toISOString(), type: 'LICENSE_RENEW', license_key: key, hwid: lic.hwid,
+      plan, quota_added: 0, duration_days: durationDays, amount, note: `Gia hạn +${durationDays} ngày (${plan})`
+    });
+    saveLocalLicDb();
+  }
+  closeModal();
+  toast('Đã gia hạn +' + durationDays + ' ngày!', 'ok');
+  renderCurrentTab();
+}
+
+async function adminToggleLockLic(key) {
+  if (isLiveLicApi()) {
+    try {
+      const r = await apiPost('admin_toggle_lock_license', { licenseKey: key });
+      if (!r || !r.ok) { toast((r && r.error) || 'Lỗi khóa/mở', 'err'); return; }
+      toast('Đã chuyển trạng thái: ' + r.status, 'ok');
+      await syncLicensesFromServer(true);
+    } catch (e) { toast('Lỗi API: ' + (e.message || e), 'err'); }
+    return;
+  }
+  const lic = licState.licenses.find(r => r.license_key === key);
+  if (lic) {
+    lic.status = String(lic.status).toLowerCase() === 'locked' ? 'active' : 'locked';
+    saveLocalLicDb();
+    toast('Đã chuyển trạng thái: ' + lic.status, 'ok');
+    renderCurrentTab();
+  }
+}
+
+async function adminDeleteLic(key) {
+  if (!confirm('Xóa khóa License ' + key + '?')) return;
+  if (isLiveLicApi()) {
+    try {
+      const r = await apiPost('admin_delete_license', { licenseKey: key });
+      if (!r || !r.ok) { toast((r && r.error) || 'Lỗi xóa', 'err'); return; }
+      toast('Đã xóa khóa ' + key, 'ok');
+      await syncLicensesFromServer(true);
+    } catch (e) { toast('Lỗi API: ' + (e.message || e), 'err'); }
+    return;
+  }
+  licState.licenses = licState.licenses.filter(r => r.license_key !== key);
+  saveLocalLicDb();
+  toast('Đã xóa khóa ' + key, 'ok');
+  renderCurrentTab();
+}
+
+function renderTransactions(root) {
+  const byPlan = { PLUS: 0, PRO: 0, ULTRA: 0, EXTRA: 0 };
+  let total = 0;
+  licState.transactions.forEach(t => {
+    const amt = Number(t.amount) || 0;
+    total += amt;
+    if (t.type === 'EXTRA_QUOTA') byPlan.EXTRA += amt;
+    else {
+      const p = String(t.plan || '').toUpperCase();
+      if (byPlan[p] !== undefined) byPlan[p] += amt;
+    }
+  });
+
+  root.innerHTML = `
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="glass-card p-4"><div class="text-xs t-mut">Tổng doanh thu</div><div class="text-lg font-extrabold mt-1" style="color:#16a34a">${fmtVnd(total)}</div></div>
+        <div class="glass-card p-4"><div class="text-xs t-mut">Gói PLUS</div><div class="text-lg font-extrabold t-ink mt-1">${fmtVnd(byPlan.PLUS)}</div></div>
+        <div class="glass-card p-4"><div class="text-xs t-mut">Gói PRO</div><div class="text-lg font-extrabold t-ink mt-1">${fmtVnd(byPlan.PRO)}</div></div>
+        <div class="glass-card p-4"><div class="text-xs t-mut">Gói ULTRA</div><div class="text-lg font-extrabold t-ink mt-1">${fmtVnd(byPlan.ULTRA)}</div></div>
+        <div class="glass-card p-4"><div class="text-xs t-mut">Bán lượt lẻ</div><div class="text-lg font-extrabold t-ink mt-1">${fmtVnd(byPlan.EXTRA)}</div></div>
+      </div>
+      <div class="glass-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold t-ink">Lịch sử giao dịch (${licState.transactions.length})</h2>
+          <button type="button" class="btn-soft btn-sm" onclick="exportTxCsv()"><i data-lucide="download" class="w-3.5 h-3.5"></i>Xuất CSV</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead><tr class="t-mut border-b" style="border-color:var(--line)">
+              <th class="py-2 px-2">Thời gian</th><th class="py-2 px-2">Loại</th><th class="py-2 px-2">Khóa / HWID</th><th class="py-2 px-2">Gói / Lượt</th><th class="py-2 px-2 text-right">Số tiền</th><th class="py-2 px-2">Ghi chú</th>
+            </tr></thead>
+            <tbody>
+              ${licState.transactions.length ? licState.transactions.map(t => `
+                <tr class="border-b" style="border-color:var(--line)">
+                  <td class="py-2 px-2 t-mut">${new Date(t.time).toLocaleString('vi-VN')}</td>
+                  <td class="py-2 px-2"><span class="pill ${t.type==='EXTRA_QUOTA'?'ok':t.type==='LICENSE_RENEW'?'plus':'pro'}">${t.type==='EXTRA_QUOTA'?'+Lượt lẻ':t.type==='LICENSE_RENEW'?'Gia hạn':'Cấp mới'}</span></td>
+                  <td class="py-2 px-2 mono text-[11px]">${esc(t.license_key)}<br><span class="t-mut">${esc(t.hwid)}</span></td>
+                  <td class="py-2 px-2">${t.type==='EXTRA_QUOTA' ? ('+'+t.quota_added+' lượt') : (esc(t.plan)+' · '+t.duration_days+'n')}</td>
+                  <td class="py-2 px-2 text-right font-bold" style="color:#16a34a">${fmtVnd(t.amount)}</td>
+                  <td class="py-2 px-2 t-soft">${esc(t.note||'')}</td>
+                </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center t-mut">Chưa có giao dịch nào.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  refreshIcons();
+}
+
+function downloadCsv(filename, rows) {
+  const csv = rows.map(r => r.map(v => '"' + String(v??'').replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+}
+
+function exportLicensesCsv() {
+  const rows = [['License Key','HWID','Plan','Khách hàng','Liên hệ','Lượt đã dùng','Lượt lẻ','Hết hạn','Đã thu','Trạng thái','Ghi chú']];
+  licState.licenses.forEach(r => rows.push([r.license_key, r.hwid, r.plan, r.customer_name, r.customer_contact, r.quota_used, r.extra_quota, r.expires_at, r.price_paid, r.status, r.note]));
+  downloadCsv('licenses_duyet_giao_an.csv', rows);
+}
+
+function exportTxCsv() {
+  const rows = [['Mã GD','Thời gian','Loại','License Key','HWID','Gói','Lượt cộng','Số ngày','Số tiền','Ghi chú']];
+  licState.transactions.forEach(t => rows.push([t.tx_id, t.time, t.type, t.license_key, t.hwid, t.plan, t.quota_added, t.duration_days, t.amount, t.note]));
+  downloadCsv('doanh_thu_license.csv', rows);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadLocalLicDb();
+  updateLicBadge();
+  setTimeout(() => {
+    switchTab('licenses');
+    if (isLiveLicApi()) syncLicensesFromServer(true);
+  }, 120);
+});
+</script>
+
 </body>
 </html>
